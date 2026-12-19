@@ -7,6 +7,7 @@ Small fixes for other repositories that cannot be made from this one.
 | `packages/apps/Launcher3/0001-ignore-invalid-scales.patch` | An invalid icon or folder scale crashed the launcher |
 | `packages/apps/Launcher3/0002-add-dock-drawer-and-density-options.patch` | Applies the options of `launcher/` |
 | `packages/apps/Launcher3/0003-hide-hidden-apps-from-suggestions.patch` | Hidden apps could show up among the most used apps |
+| `packages/apps/Launcher3/0004-apply-the-first-suggestions.patch` | The most used apps stayed after turning them off |
 
 Add one only when there is no other way, and keep it as small as possible, at
 `patches/<project path>/0001-name.patch`, for example

@@ -1,0 +1,39 @@
+Apply the first suggestions even if there are none
+
+An empty first answer counted as no change, so the stored suggestions of the last
+session stayed in the app drawer after they were turned off.
+
+diff --git a/quickstep/src/com/android/launcher3/model/PredictedItemFactory.kt b/quickstep/src/com/android/launcher3/model/PredictedItemFactory.kt
+index 1d439bc..8155426 100644
+--- a/quickstep/src/com/android/launcher3/model/PredictedItemFactory.kt
++++ b/quickstep/src/com/android/launcher3/model/PredictedItemFactory.kt
+@@ -125,7 +125,8 @@ class PredictorState(
+ 
+     @VisibleForTesting var predictor: AppPredictor? = null
+ 
+-    private var lastTargets: List<AppTarget> = emptyList()
++    /** Null until the first answer, which may be empty and still has to replace stored items. */
++    private var lastTargets: List<AppTarget>? = null
+ 
+     /** Creates and registers a predictor, and destroys any previously created predictor */
+     fun registerPredictor(
+@@ -137,7 +138,7 @@ class PredictorState(
+         destroyPredictor()
+ 
+         val apm = ctx.getSystemService(AppPredictionManager::class.java) ?: return
+-        lastTargets = emptyList()
++        lastTargets = null
+ 
+         predictor =
+             apm.createAppPredictionSession(predictionContext).apply {
+@@ -147,8 +148,8 @@ class PredictorState(
+ 
+                     // If no diff, skip
+                     if (
+-                        oldTargets.size != lastTargets.size ||
+-                            oldTargets.zip(lastTargets).any { (a1, a2) ->
++                        oldTargets?.size != it.size ||
++                            oldTargets.zip(it).any { (a1, a2) ->
+                                 !areAppTargetsSame(a1, a2)
+                             }
+                     ) {
