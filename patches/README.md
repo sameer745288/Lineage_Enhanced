@@ -1,8 +1,12 @@
 # Patches
 
-Empty on purpose: this version changes no other repository.
+Small fixes for other repositories that cannot be made from this one.
 
-If an upstream change ever leaves no other way, add the smallest possible patch at
+| Patch | Why |
+| --- | --- |
+| `packages/apps/Launcher3/0001-ignore-invalid-scales.patch` | An invalid icon or folder scale crashed the launcher |
+
+Add one only when there is no other way, and keep it as small as possible, at
 `patches/<project path>/0001-name.patch`, for example
 `patches/packages/apps/Settings/0001-name.patch`, made with `git diff` in that project.
 

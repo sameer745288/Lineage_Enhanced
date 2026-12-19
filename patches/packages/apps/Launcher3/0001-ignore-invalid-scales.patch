@@ -1,0 +1,24 @@
+Ignore invalid icon and folder scales
+
+View.setScaleX() throws on NaN and infinity, so one bad value in an animation
+crashes the launcher. Use the normal size instead.
+
+Based on the scale check in
+https://github.com/fuzailmansuri/Launcher3/commit/eb4976ff2cf0753ebf0530b70f193a196186fb83
+by Fuzail Mansuri.
+
+diff --git a/src/com/android/launcher3/LauncherAnimUtils.java b/src/com/android/launcher3/LauncherAnimUtils.java
+index a67017d..00bfe54 100644
+--- a/src/com/android/launcher3/LauncherAnimUtils.java
++++ b/src/com/android/launcher3/LauncherAnimUtils.java
+@@ -88,7 +88,9 @@ public class LauncherAnimUtils {
+         }
+ 
+         @Override
+-        public void setValue(View view, float scale) {
++        public void setValue(View view, float value) {
++            // View throws on NaN and infinity, which would crash the launcher.
++            final float scale = Float.isFinite(value) ? value : 1f;
+             try {
+                 if (view.getHandler() != null
+                         && view.getHandler().getLooper() != android.os.Looper.myLooper()) {

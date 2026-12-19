@@ -155,8 +155,6 @@ def check(top):
     if fingerprint(top) != expected:
         problems.append('Android.bp: the upstream "Settings" app module changed. Mirror the change '
                         'in LineageEnhancedSettings, then run "accept"')
-    if patches() and patch_states(top) != {'applied'}:
-        problems.append('patches/ is not fully applied. Run "patch apply"')
     if problems:
         print('Lineage_Enhanced does not match this Settings source:')
         for problem in problems:
@@ -164,6 +162,9 @@ def check(top):
         print('Update the files above, or build with LINEAGE_ENHANCED_ABOUT := false.')
         return 1
     print('Lineage_Enhanced matches this Settings source.')
+    if patches() and patch_states(top) != {'applied'}:
+        print('patches/ is not fully applied. Run "patch apply" before a build.')
+        return 1
     return 0
 
 

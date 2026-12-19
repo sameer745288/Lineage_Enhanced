@@ -50,7 +50,7 @@ does not keep the old apps.
 | `clocks/` | Pixel clocks import and the SystemUI overlay that allows them |
 | `settings/` | App manifest and the replaced Settings resources |
 | `tools/enhanced.py`, `compat/` | Compatibility check and its baseline |
-| `patches/` | Optional patches, none needed now |
+| `patches/` | Small fixes for other repositories, see below |
 
 The device card appears only when the activities in `devices/asteroids` are installed. It opens
 them and changes nothing in that app. For another device, replace that directory in `Android.bp`.
@@ -103,6 +103,17 @@ vendor/Lineage_Enhanced/tools/enhanced.py check
 It names every preference, attribute, method or app module setting that changed in Settings.
 Update the file it names. If the app module changed, mirror that in `Android.bp` and run
 `tools/enhanced.py accept`. To build before that is done, turn the feature off.
+
+## Patches
+
+`patches/` holds one Launcher3 crash fix. The build does not apply it. Run this after every sync
+and before a build. It is safe to repeat, and `patch revert` removes it again:
+
+```sh
+vendor/Lineage_Enhanced/tools/enhanced.py patch apply
+```
+
+If a sync stops at Launcher3 because of local changes, revert, sync and apply again.
 
 ## Tests
 
