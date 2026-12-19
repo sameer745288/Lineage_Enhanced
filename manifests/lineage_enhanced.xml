@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copy to .repo/local_manifests/. If a local manifest already has this remote, copy only
+     the project line into that file. -->
+<manifest>
+  <remote name="asteroids" fetch="https://github.com/sameer745288" />
+
+  <project path="vendor/Lineage_Enhanced" name="Lineage_Enhanced" remote="asteroids" revision="refs/heads/main" />
+</manifest>
