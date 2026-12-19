@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Single entry point. Include it once from a product makefile:
-#   $(call inherit-product, Lineage_Enhanced/lineage_enhanced.mk)
+#   $(call inherit-product, vendor/Lineage_Enhanced/lineage_enhanced.mk)
 
 # Redesigned About phone. Set to false before the inclusion to build stock Settings.
 LINEAGE_ENHANCED_ABOUT ?= true
