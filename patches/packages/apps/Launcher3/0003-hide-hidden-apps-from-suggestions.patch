@@ -1,0 +1,65 @@
+Do not suggest hidden apps
+
+The suggestion row of the app drawer also showed apps that the user hid from the
+drawer. Skip them, both in new suggestions and in stored ones.
+
+diff --git a/quickstep/src/com/android/launcher3/model/PredictionUpdateTask.java b/quickstep/src/com/android/launcher3/model/PredictionUpdateTask.java
+index c95eb11..adbd5e5 100644
+--- a/quickstep/src/com/android/launcher3/model/PredictionUpdateTask.java
++++ b/quickstep/src/com/android/launcher3/model/PredictionUpdateTask.java
+@@ -34,6 +34,7 @@ import com.android.launcher3.ConstantItem;
+ import com.android.launcher3.LauncherModel.ModelUpdateTask;
+ import com.android.launcher3.LauncherPrefs;
+ import com.android.launcher3.icons.IconCache;
++import com.android.launcher3.lineage.trust.db.TrustDatabaseHelper;
+ import com.android.launcher3.model.BgDataModel.ModificationSource.ModelTask;
+ import com.android.launcher3.model.data.AppInfo;
+ import com.android.launcher3.model.data.ItemInfo;
+@@ -83,7 +84,11 @@ public class PredictionUpdateTask implements ModelUpdateTask {
+                         .collect(Collectors.toSet());
+ 
+         List<ItemInfo> items = new ArrayList<>(mTargets.size());
++        TrustDatabaseHelper trustDb = TrustDatabaseHelper.getInstance(context);
+         for (AppTarget target : mTargets) {
++            if (trustDb.isPackageHidden(target.getPackageName())) {
++                continue;
++            }
+             WorkspaceItemInfo itemInfo;
+             ShortcutInfo si = target.getShortcutInfo();
+             if (si != null) {
+diff --git a/quickstep/src/com/android/launcher3/model/QuickstepModelDelegate.java b/quickstep/src/com/android/launcher3/model/QuickstepModelDelegate.java
+index 3bbd5cb..3c183f2 100644
+--- a/quickstep/src/com/android/launcher3/model/QuickstepModelDelegate.java
++++ b/quickstep/src/com/android/launcher3/model/QuickstepModelDelegate.java
+@@ -44,6 +44,7 @@ import com.android.launcher3.ConstantItem;
+ import com.android.launcher3.InvariantDeviceProfile;
+ import com.android.launcher3.LauncherPrefs;
+ import com.android.launcher3.dagger.ApplicationContext;
++import com.android.launcher3.lineage.trust.db.TrustDatabaseHelper;
+ import com.android.launcher3.logger.LauncherAtom;
+ import com.android.launcher3.logging.InstanceId;
+ import com.android.launcher3.logging.InstanceIdSequence;
+@@ -58,6 +59,8 @@ import com.android.quickstep.logging.StatsLogCompatManager;
+ import com.android.quickstep.util.ContextualSearchStateManager;
+ import com.android.systemui.shared.system.SysUiStatsLog;
+ 
++import java.util.List;
++
+ import javax.inject.Inject;
+ import javax.inject.Named;
+ 
+@@ -119,8 +122,12 @@ public class QuickstepModelDelegate extends ModelDelegate {
+     private void loadAndBindPredictedItems(int numColumns,
+             @NonNull PredictorState state, @NonNull IntSparseArrayMap<ItemInfo> outLoadedItems) {
+         PredictedItemFactory parser = mItemParserFactory.newParser(numColumns, state);
+-        PredictedContainerInfo fci = new PredictedContainerInfo(state.containerId,
+-                state.storage.read(mContext, parser));
++        List<ItemInfo> items = state.storage.read(mContext, parser);
++        // The app may have been hidden after it was stored
++        TrustDatabaseHelper trustDb = TrustDatabaseHelper.getInstance(mContext);
++        items.removeIf(item -> item.getTargetPackage() != null
++                && trustDb.isPackageHidden(item.getTargetPackage()));
++        PredictedContainerInfo fci = new PredictedContainerInfo(state.containerId, items);
+         outLoadedItems.put(state.containerId, fci);
+     }
+ 
