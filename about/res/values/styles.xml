@@ -4,13 +4,13 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <style name="About.TileValue" parent="@style/TextAppearance.SettingsLib.TitleMedium.Emphasized">
+    <style name="AboutTileValue" parent="@style/TextAppearance.SettingsLib.TitleMedium.Emphasized">
         <item name="android:textColor">@color/about_tile_text</item>
     </style>
-    <style name="About.TileLabel" parent="@style/TextAppearance.SettingsLib.BodySmall">
+    <style name="AboutTileLabel" parent="@style/TextAppearance.SettingsLib.BodySmall">
         <item name="android:textColor">@color/about_tile_label</item>
     </style>
-    <style name="About.Chip">
+    <style name="AboutChip">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:minWidth">48dp</item>

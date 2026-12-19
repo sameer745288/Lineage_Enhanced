@@ -52,7 +52,7 @@
 
             <TextView
                 android:id="@+id/about_hero_chip"
-                style="@style/About.Chip"
+                style="@style/AboutChip"
                 android:layout_marginTop="10dp"
                 android:background="@drawable/about_hero_chip"
                 android:drawableTint="@color/lineage_card_chip_text"

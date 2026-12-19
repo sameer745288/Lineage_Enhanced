@@ -32,13 +32,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textAlignment="viewStart"
-            android:textAppearance="@style/About.TileValue" />
+            android:textAppearance="@style/AboutTileValue" />
 
         <TextView
             android:id="@+id/about_tile_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textAlignment="viewStart"
-            android:textAppearance="@style/About.TileLabel" />
+            android:textAppearance="@style/AboutTileLabel" />
     </LinearLayout>
 </LinearLayout>

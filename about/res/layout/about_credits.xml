@@ -26,11 +26,11 @@
         android:layout_marginTop="4dp"
         android:gravity="center"
         android:text="@string/about_signature"
-        android:textAppearance="@style/About.TileLabel" />
+        android:textAppearance="@style/AboutTileLabel" />
 
     <TextView
         android:id="@+id/about_credits_chip"
-        style="@style/About.Chip"
+        style="@style/AboutChip"
         android:background="@drawable/about_outlined_chip"
         android:text="@string/about_author"
         android:textColor="@color/about_icon" />
