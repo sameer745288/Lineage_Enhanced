@@ -1,0 +1,37 @@
+//
+// SPDX-FileCopyrightText: 2026 sameer745288
+// SPDX-License-Identifier: Apache-2.0
+//
+
+package {
+    default_applicable_licenses: ["Lineage_Enhanced_license"],
+}
+
+// Extra home screen options, and the suggestion service behind the "most used" row.
+android_app {
+    name: "LineageEnhancedLauncher",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    platform_apis: true,
+    certificate: "platform",
+    system_ext_specific: true,
+    static_libs: [
+        "SettingsLibCollapsingToolbarBaseActivity",
+        "SettingsLibSettingsTheme",
+        "SettingsLibSliderPreference",
+        "androidx.preference_preference",
+    ],
+    use_resource_processor: true,
+}
+
+java_test_host {
+    name: "LineageEnhancedLauncherTests",
+    srcs: [
+        "src/org/lineageos/enhanced/launcher/AppUsage.java",
+        "tests/src/**/*.java",
+    ],
+    static_libs: ["junit"],
+    test_options: {
+        unit_test: true,
+    },
+}

@@ -26,3 +26,10 @@ LINEAGE_ENHANCED_CLOCKS ?= true
 ifeq ($(LINEAGE_ENHANCED_CLOCKS),true)
 include vendor/Lineage_Enhanced/clocks/clocks.mk
 endif
+
+# Home screen options and most used apps. Set to false before the inclusion to build without them.
+LINEAGE_ENHANCED_LAUNCHER ?= true
+
+ifeq ($(LINEAGE_ENHANCED_LAUNCHER),true)
+include vendor/Lineage_Enhanced/launcher/launcher.mk
+endif

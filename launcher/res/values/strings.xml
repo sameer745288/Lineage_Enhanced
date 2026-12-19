@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="options_title">Dock, app drawer and size</string>
+    <string name="options_summary">Icons in the dock, drawer columns, most used apps, launcher DPI</string>
+
+    <string name="dock_icons_title">Icons in the dock</string>
+    <string name="dock_icons_note">If they do not fit at this DPI, fewer are shown. Apps that no longer fit return when there is room again.</string>
+
+    <string name="drawer_category">App drawer</string>
+    <string name="drawer_columns_title">Apps per row</string>
+    <string name="most_used_title">Show most used apps</string>
+    <string name="most_used_summary">One row at the top, sorted by how often you open them</string>
+
+    <string name="home_category">Home screen</string>
+    <string name="density_title">Launcher DPI</string>
+    <string name="density_summary"><xliff:g id="dpi" example="357">%1$d</xliff:g> dpi (<xliff:g id="percent" example="85">%2$d</xliff:g>%% of the system). Changes icons, labels and spacing in the launcher only.</string>
+
+    <string name="follow_grid">Same as the grid</string>
+    <string-array name="count_entries" translatable="false">
+        <item>@string/follow_grid</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+    </string-array>
+    <string-array name="count_values" translatable="false">
+        <item>0</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+    </string-array>
+</resources>

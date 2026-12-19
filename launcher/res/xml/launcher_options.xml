@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:key="home"
+        android:title="@string/home_category">
+
+        <com.android.settingslib.widget.SliderPreference
+            android:key="enhanced_launcher_density"
+            android:max="120"
+            android:persistent="false"
+            android:title="@string/density_title"
+            app:min="70" />
+
+        <ListPreference
+            android:dialogTitle="@string/dock_icons_title"
+            android:entries="@array/count_entries"
+            android:entryValues="@array/count_values"
+            android:key="enhanced_launcher_dock_icons"
+            android:persistent="false"
+            android:title="@string/dock_icons_title" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="drawer"
+        android:title="@string/drawer_category">
+
+        <ListPreference
+            android:dialogTitle="@string/drawer_columns_title"
+            android:entries="@array/count_entries"
+            android:entryValues="@array/count_values"
+            android:key="enhanced_launcher_drawer_columns"
+            android:persistent="false"
+            android:title="@string/drawer_columns_title"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            android:key="enhanced_launcher_most_used"
+            android:persistent="false"
+            android:summary="@string/most_used_summary"
+            android:title="@string/most_used_title" />
+    </PreferenceCategory>
+</PreferenceScreen>

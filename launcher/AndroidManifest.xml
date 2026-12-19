@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lineageos.enhanced.launcher">
+
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/options_title"
+        android:supportsRtl="true">
+
+        <!-- The Launcher3 patch looks this action up and lists the screen in Home settings. -->
+        <activity
+            android:name=".LauncherOptionsActivity"
+            android:description="@string/options_summary"
+            android:exported="true"
+            android:label="@string/options_title"
+            android:theme="@style/Theme.SubSettingsBase.Expressive">
+            <intent-filter>
+                <action android:name="org.lineageos.enhanced.action.LAUNCHER_OPTIONS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Selected by LineageEnhancedLauncherOverlay. -->
+        <service
+            android:name=".MostUsedAppsService"
+            android:exported="true"
+            android:permission="android.permission.MANAGE_APP_PREDICTIONS">
+            <intent-filter>
+                <action android:name="android.service.appprediction.AppPredictionService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

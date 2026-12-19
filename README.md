@@ -2,8 +2,9 @@
 
 Additions to LineageOS 24 (Android 17) that stay out of the LineageOS repositories.
 It has a redesigned **About phone** page, optional **Google apps**
-(BiTGApps Core) and the **Pixel lock screen clocks**. This is an unofficial project and not a
-LineageOS release. The page shows the version and release type that the build itself reports.
+(BiTGApps Core), the **Pixel lock screen clocks** and more **home screen options**. This is an
+unofficial project and not a LineageOS release. The page shows the version and release type that the
+build itself reports.
 
 ## Add it to a build
 
@@ -17,13 +18,14 @@ LineageOS release. The page shows the version and release type that the build it
 
 3. Create the Google apps and clock files (see below), or set `LINEAGE_ENHANCED_GAPPS := false`
    and `LINEAGE_ENHANCED_CLOCKS := false` before that line.
-4. Run `vendor/Lineage_Enhanced/tools/enhanced.py check`, then build as usual.
+4. Run `vendor/Lineage_Enhanced/tools/enhanced.py patch apply` for the home screen options.
+5. Run `vendor/Lineage_Enhanced/tools/enhanced.py check`, then build as usual.
 
 ## Turn it off or remove it
 
-- **Off:** set `LINEAGE_ENHANCED_ABOUT`, `LINEAGE_ENHANCED_GAPPS` or `LINEAGE_ENHANCED_CLOCKS` to
-  `false` before the line above.
-- **Removed:** delete that line and the manifest entry.
+- **Off:** set `LINEAGE_ENHANCED_ABOUT`, `LINEAGE_ENHANCED_GAPPS`, `LINEAGE_ENHANCED_CLOCKS` or
+  `LINEAGE_ENHANCED_LAUNCHER` to `false` before the line above.
+- **Removed:** run `tools/enhanced.py patch revert`, then delete that line and the manifest entry.
 
 Without the About phone feature, the build has the stock Settings app again. Run `m installclean` before the next build, so the output
 does not keep the old apps.
@@ -48,6 +50,7 @@ does not keep the old apps.
 | `devices/asteroids/` | Nothing Phone (3a): device app entries and processor name |
 | `gapps/` | BiTGApps Core import, see above |
 | `clocks/` | Pixel clocks import and the SystemUI overlay that allows them |
+| `launcher/` | Home screen options, the most used apps service and the overlay that selects it |
 | `settings/` | App manifest and the replaced Settings resources |
 | `tools/enhanced.py`, `compat/` | Compatibility check and its baseline |
 | `patches/` | Small fixes for other repositories, see below |
@@ -94,6 +97,20 @@ and have to come from the same Android release as the source. Run `clocks/setup_
 after a LineageOS update. After an upgrade to a new Android release, for example QPR2, set the
 matching branch in `clocks.json`, run `import --update` and commit the new file.
 
+## Home screen options
+
+**Home settings > Dock, app drawer and size** sets the number of dock icons (3 to 7), the apps per
+row in the drawer (3 to 7), the launcher DPI (70 to 120% of the system) and the most used apps row.
+Changes apply at once, on phones only.
+
+- The dock shows as many icons as fit next to each other. Apps in hidden places stay stored and
+  return when the dock has room again.
+- The launcher DPI covers icons, labels and spacing. Widgets and pop-up menus keep the system DPI.
+- Most used apps are the ones opened most in the last 14 days. Android collects that usage on the
+  device anyway; the service stores and sends nothing. Apps hidden from the drawer are left out.
+
+The first three need the Launcher3 patches below.
+
 ## After a LineageOS update
 
 ```sh
@@ -106,8 +123,9 @@ Update the file it names. If the app module changed, mirror that in `Android.bp`
 
 ## Patches
 
-`patches/` holds one Launcher3 crash fix. The build does not apply it. Run this after every sync
-and before a build. It is safe to repeat, and `patch revert` removes it again:
+`patches/` holds a Launcher3 crash fix and the launcher side of the home screen options. The build
+does not apply them. Run this after every sync
+and before a build. It is safe to repeat, and `patch revert` removes them again:
 
 ```sh
 vendor/Lineage_Enhanced/tools/enhanced.py patch apply
@@ -117,7 +135,7 @@ If a sync stops at Launcher3 because of local changes, revert, sync and apply ag
 
 ## Tests
 
-`atest LineageEnhancedAboutTests` runs the host tests.
+`atest LineageEnhancedAboutTests LineageEnhancedLauncherTests` runs the host tests.
 
 ## Licenses
 

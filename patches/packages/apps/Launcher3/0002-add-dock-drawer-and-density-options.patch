@@ -1,0 +1,238 @@
+Add options for the dock, the app drawer and the density
+
+Read three secure settings that the LineageEnhancedLauncher app writes: the number
+of dock icons, the apps per row in the drawer, and the density of the launcher as
+a percentage of the system. They apply at once, on phones only. Without the app
+nothing is set and the grid stays as it is.
+
+The launcher deletes dock items in slots that the grid does not have. Always keep
+seven slots in the database, so that a smaller dock hides apps instead.
+
+diff --git a/src/com/android/launcher3/DeviceProfile.java b/src/com/android/launcher3/DeviceProfile.java
+index fd203ab..b7c038b 100644
+--- a/src/com/android/launcher3/DeviceProfile.java
++++ b/src/com/android/launcher3/DeviceProfile.java
+@@ -236,7 +236,9 @@ public class DeviceProfile {
+         Context context = getContext(info, isLandscapeOrientation()
+                         ? Configuration.ORIENTATION_LANDSCAPE
+                         : Configuration.ORIENTATION_PORTRAIT,
+-                mDeviceProperties.createWindowBounds());
++                mDeviceProperties.createWindowBounds(),
++                mDeviceProperties.getDeviceConfiguration().isExternalDisplay()
++                        ? 1f : inv.densityScale);
+ 
+         mIsHotseatQsbEnabled = LauncherPrefs.isHotseatQsbEnabled(context);
+ 
+@@ -929,6 +931,10 @@ public class DeviceProfile {
+             float hotseatCellWidth = (float) mDeviceProperties.getWidthPx()
+                     / mHotseatProfile.getNumShownIcons();
+             int hotseatAdjustment = Math.round((workspaceCellWidth - hotseatCellWidth) / 2);
++            if (getHotseatProfile().getNumShownIcons() > inv.numColumns) {
++                // Use the full width, or the icons would overlap
++                hotseatAdjustment = 0;
++            }
+             hotseatBarPadding.set(
+                     hotseatAdjustment + mWorkspaceProfile.getWorkspacePadding().left
+                             + mWorkspaceProfile.getCellLayoutPaddingPx().left
+@@ -1546,10 +1552,10 @@ public class DeviceProfile {
+     }
+ 
+     private static Context getContext(
+-            LauncherDisplayInfo info, int orientation, WindowBounds bounds) {
++            LauncherDisplayInfo info, int orientation, WindowBounds bounds, float densityScale) {
+         Configuration config = new Configuration(info.context.getResources().getConfiguration());
+         config.orientation = orientation;
+-        config.densityDpi = info.getDensityDpi();
++        config.densityDpi = Math.round(info.getDensityDpi() * densityScale);
+         config.smallestScreenWidthDp = (int) info.smallestSizeDp(bounds);
+         return info.context.createConfigurationContext(config);
+     }
+diff --git a/src/com/android/launcher3/EnhancedOptions.java b/src/com/android/launcher3/EnhancedOptions.java
+new file mode 100644
+index 0000000..7ab6b19
+--- /dev/null
++++ b/src/com/android/launcher3/EnhancedOptions.java
+@@ -0,0 +1,126 @@
++/*
++ * SPDX-FileCopyrightText: 2026 sameer745288
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.launcher3;
++
++import static com.android.launcher3.InvariantDeviceProfile.TYPE_PHONE;
++
++import android.content.ComponentName;
++import android.content.ContentResolver;
++import android.content.Context;
++import android.content.Intent;
++import android.content.pm.ActivityInfo;
++import android.content.pm.PackageManager;
++import android.content.pm.ResolveInfo;
++import android.database.ContentObserver;
++import android.os.Handler;
++import android.os.Looper;
++import android.provider.Settings;
++
++import androidx.preference.Preference;
++import androidx.preference.PreferenceScreen;
++
++import com.android.launcher3.display.LauncherDisplayInfo;
++import com.android.launcher3.util.SafeCloseable;
++
++/**
++ * Applies the home screen options of vendor/Lineage_Enhanced/launcher. Without that app nothing is
++ * set, and the grid stays as it is.
++ */
++public final class EnhancedOptions {
++
++    private static final String ACTION_OPTIONS =
++            "org.lineageos.enhanced.action.LAUNCHER_OPTIONS";
++
++    private static final String DENSITY = "enhanced_launcher_density";
++    private static final String DOCK_ICONS = "enhanced_launcher_dock_icons";
++    private static final String DRAWER_COLUMNS = "enhanced_launcher_drawer_columns";
++
++    private static final int MIN_COUNT = 3;
++    private static final int MAX_COUNT = 7;
++    private static final int MIN_DENSITY = 70;
++    private static final int MAX_DENSITY = 120;
++
++    /** Space that the margins at both sides of the dock and the drawer take. */
++    private static final int SIDE_MARGINS_DP = 32;
++    /** Part of a drawer cell that the icon may fill. */
++    private static final float MAX_DRAWER_ICON_FILL = 0.88f;
++
++    private EnhancedOptions() { }
++
++    /** Changes a grid that was just read from its XML. */
++    static void apply(InvariantDeviceProfile idp, LauncherDisplayInfo info) {
++        idp.densityScale = 1f;
++        if (idp.deviceType != TYPE_PHONE) {
++            return;
++        }
++        // The loader deletes dock items beyond this number. Keep it at the maximum, so that apps
++        // which do not fit in a smaller dock stay stored and return later.
++        idp.numDatabaseHotseatIcons = Math.max(idp.numDatabaseHotseatIcons, MAX_COUNT);
++
++        ContentResolver resolver = info.context.getContentResolver();
++        int density = Settings.Secure.getInt(resolver, DENSITY, 100);
++        idp.densityScale = Utilities.boundToRange(density, MIN_DENSITY, MAX_DENSITY) / 100f;
++        float width = info.smallestSizeDp(info.realBounds) - SIDE_MARGINS_DP;
++
++        int dockIcons = Settings.Secure.getInt(resolver, DOCK_ICONS, 0);
++        if (dockIcons > 0) {
++            int fitting = (int) (width / (idp.iconSize[0] * idp.densityScale));
++            idp.numShownHotseatIcons = Math.max(1, Math.min(fitting,
++                    Utilities.boundToRange(dockIcons, MIN_COUNT, MAX_COUNT)));
++        }
++
++        int columns = Settings.Secure.getInt(resolver, DRAWER_COLUMNS, 0);
++        if (columns > 0) {
++            idp.numAllAppsColumns = Utilities.boundToRange(columns, MIN_COUNT, MAX_COUNT);
++            idp.numDatabaseAllAppsColumns = idp.numAllAppsColumns;
++            float maxIconSize = width / idp.numAllAppsColumns * MAX_DRAWER_ICON_FILL
++                    / idp.densityScale;
++            idp.allAppsIconSize = idp.allAppsIconSize.clone();
++            for (int i = 0; i < idp.allAppsIconSize.length; i++) {
++                idp.allAppsIconSize[i] = Math.min(idp.allAppsIconSize[i], maxIconSize);
++            }
++        }
++    }
++
++    /** Calls back on the main thread after every change of an option that {@link #apply} reads. */
++    static SafeCloseable observe(Context context, Runnable onChanged) {
++        ContentResolver resolver = context.getContentResolver();
++        ContentObserver observer = new ContentObserver(new Handler(Looper.getMainLooper())) {
++            @Override
++            public void onChange(boolean selfChange) {
++                onChanged.run();
++            }
++        };
++        for (String key : new String[] {DENSITY, DOCK_ICONS, DRAWER_COLUMNS}) {
++            resolver.registerContentObserver(Settings.Secure.getUriFor(key), false, observer);
++        }
++        return () -> resolver.unregisterContentObserver(observer);
++    }
++
++    /** Lists the options screen at the top of Home settings if its app is installed. */
++    public static void addPreference(PreferenceScreen screen) {
++        Context context = screen.getContext();
++        PackageManager pm = context.getPackageManager();
++        ResolveInfo resolved = pm.resolveActivity(new Intent(ACTION_OPTIONS),
++                PackageManager.MATCH_SYSTEM_ONLY);
++        if (resolved == null) {
++            return;
++        }
++        ActivityInfo activity = resolved.activityInfo;
++        Preference preference = new Preference(context);
++        preference.setKey("pref_enhanced_options");
++        preference.setPersistent(false);
++        preference.setOrder(-1);
++        preference.setTitle(resolved.loadLabel(pm));
++        if (activity.descriptionRes != 0) {
++            preference.setSummary(pm.getText(activity.packageName, activity.descriptionRes,
++                    activity.applicationInfo));
++        }
++        preference.setIntent(new Intent(ACTION_OPTIONS)
++                .setComponent(new ComponentName(activity.packageName, activity.name)));
++        screen.addPreference(preference);
++    }
++}
+diff --git a/src/com/android/launcher3/InvariantDeviceProfile.java b/src/com/android/launcher3/InvariantDeviceProfile.java
+index 92528c0..efb231c 100644
+--- a/src/com/android/launcher3/InvariantDeviceProfile.java
++++ b/src/com/android/launcher3/InvariantDeviceProfile.java
+@@ -238,6 +238,9 @@ public class InvariantDeviceProfile {
+      */
+     public boolean isFixedLandscape = false;
+ 
++    /** Scales the density of the launcher layout, see {@link EnhancedOptions}. */
++    public float densityScale = 1f;
++
+     @GridType
+     public int gridType;
+     public String dbFile;
+@@ -323,6 +326,7 @@ public class InvariantDeviceProfile {
+                 mMainExecutor, i -> onConfigChanged());
+         localeReceiver.register(actionsFilter(Intent.ACTION_LOCALE_CHANGED));
+         lifeCycle.addCloseable(localeReceiver);
++        lifeCycle.addCloseable(EnhancedOptions.observe(context, this::onConfigChanged));
+     }
+ 
+     /**
+@@ -486,6 +490,12 @@ public class InvariantDeviceProfile {
+         // Fixed Landscape mode
+         isFixedLandscape = closestProfile.isFixedLandscape;
+ 
++        EnhancedOptions.apply(this, displayInfo);
++        if (densityScale != 1f) {
++            iconBitmapSize = ResourceUtils.pxFromDp(maxIconSize, metrics, densityScale);
++            fillResIconDpi = getLauncherIconDensity(iconBitmapSize);
++        }
++
+         // If the partner customization apk contains any grid overrides, apply them
+         // Supported overrides: numRows, numColumns, iconSize
+         applyPartnerDeviceProfileOverrides(context, metrics);
+diff --git a/src/com/android/launcher3/settings/SettingsActivity.java b/src/com/android/launcher3/settings/SettingsActivity.java
+index fdcdfda..3e8e430 100644
+--- a/src/com/android/launcher3/settings/SettingsActivity.java
++++ b/src/com/android/launcher3/settings/SettingsActivity.java
+@@ -58,6 +58,7 @@ import androidx.preference.PreferenceScreen;
+ import androidx.recyclerview.widget.RecyclerView;
+ 
+ import com.android.launcher3.BuildConfig;
++import com.android.launcher3.EnhancedOptions;
+ import com.android.launcher3.InvariantDeviceProfile;
+ import com.android.launcher3.LauncherFiles;
+ import com.android.launcher3.R;
+@@ -251,6 +252,9 @@ public class SettingsActivity extends FragmentActivity
+                     screen.removePreference(preference);
+                 }
+             }
++            if (rootKey == null) {
++                EnhancedOptions.addPreference(screen);
++            }
+ 
+             // If the target preference is not in the current preference screen, find the parent
+             // preference screen that contains the target preference and set it as the preference
