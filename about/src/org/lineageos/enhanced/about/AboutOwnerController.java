@@ -42,6 +42,7 @@ public class AboutOwnerController extends BasePreferenceController {
                     .setPackage(mContext.getPackageName()));
         } else {
             preference.setSelectable(false);
+            preference.setWidgetLayoutResource(0);
         }
     }
 }

@@ -31,6 +31,7 @@
             android:layout_marginTop="8dp"
             android:textAlignment="viewStart"
             android:textAppearance="@style/TextAppearance.SettingsLib.HeadlineSmall"
+            android:textFontWeight="600"
             android:textColor="@color/about_tonal_tile_text" />
 
         <TextView

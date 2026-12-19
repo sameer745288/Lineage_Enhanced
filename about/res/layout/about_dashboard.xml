@@ -32,7 +32,7 @@
         android:layout_marginTop="@dimen/about_gap"
         android:background="@drawable/about_tile_background"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
+        android:paddingHorizontal="14dp"
         android:paddingVertical="14dp">
 
         <LinearLayout
@@ -43,10 +43,7 @@
             android:orientation="horizontal">
 
             <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginEnd="12dp"
-                android:importantForAccessibility="no"
+                style="@style/AboutTileIcon"
                 android:src="@drawable/ic_about_storage" />
 
             <LinearLayout
@@ -145,6 +142,7 @@
             android:maxLines="1"
             android:rotation="-6"
             android:textAppearance="@style/TextAppearance.SettingsLib.DisplayLarge.Emphasized"
+            android:textFontWeight="700"
             android:textColor="@color/about_tonal_tile_text" />
 
         <LinearLayout
@@ -157,6 +155,7 @@
                 android:id="@+id/about_android_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:text="@string/firmware_version"
                 android:textAlignment="viewStart"
                 android:textAppearance="@style/AboutTileValue"
                 android:textColor="@color/about_tonal_tile_text" />

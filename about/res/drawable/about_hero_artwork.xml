@@ -7,6 +7,7 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="340dp"
     android:height="145dp"
+    android:autoMirrored="true"
     android:viewportWidth="340"
     android:viewportHeight="145">
     <path

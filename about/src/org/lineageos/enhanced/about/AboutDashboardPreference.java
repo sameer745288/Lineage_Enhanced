@@ -78,10 +78,6 @@ public class AboutDashboardPreference extends Preference implements GroupSection
         bindStorage(holder, state);
 
         setText(holder, R.id.about_android_number, state.androidVersion);
-        holder.findViewById(R.id.about_android_number)
-                .setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        setText(holder, R.id.about_android_title,
-                context.getString(R.string.about_android_version, state.androidVersion));
         bindClick(holder.findViewById(R.id.about_android), state.openSoftware);
     }
 
@@ -115,6 +111,7 @@ public class AboutDashboardPreference extends Preference implements GroupSection
         if (tonal) {
             int color = getContext().getColor(R.color.about_tonal_tile_text);
             tile.setBackgroundResource(R.drawable.about_tonal_tile_background);
+            iconView.setBackground(null);
             iconView.setColorFilter(color);
             valueView.setTextColor(color);
             labelView.setTextColor(color);

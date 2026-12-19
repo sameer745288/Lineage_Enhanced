@@ -42,10 +42,11 @@
     <PreferenceCategory
         android:key="enhanced_home_category"
         android:order="-70"
-        android:layout="@layout/about_plain_category">
+        settings:layout="@layout/about_plain_category">
 
         <Preference
             android:key="enhanced_owner"
+            settings:widgetLayout="@layout/about_chevron"
             android:icon="@drawable/ic_about_owner"
             android:order="1"
             android:title="@string/about_owner"
@@ -63,6 +64,7 @@
 
         <Preference
             android:key="enhanced_open_sim"
+            settings:widgetLayout="@layout/about_chevron"
             android:icon="@drawable/ic_about_phone"
             android:order="10"
             android:title="@string/about_section_sim"
@@ -74,6 +76,7 @@
 
         <Preference
             android:key="enhanced_open_identifiers"
+            settings:widgetLayout="@layout/about_chevron"
             android:icon="@drawable/ic_about_identifiers"
             android:order="11"
             android:title="@string/about_section_identifiers"
@@ -85,6 +88,7 @@
 
         <Preference
             android:key="enhanced_open_legal"
+            settings:widgetLayout="@layout/about_chevron"
             android:icon="@drawable/ic_about_legal"
             android:order="12"
             android:title="@string/about_section_legal"
@@ -98,10 +102,11 @@
     <PreferenceCategory
         android:key="enhanced_device_card_category"
         android:order="-60"
-        android:layout="@layout/about_plain_category">
+        settings:layout="@layout/about_plain_category">
 
         <Preference
             android:key="enhanced_device_card"
+            settings:widgetLayout="@layout/about_chevron"
             android:icon="@drawable/ic_about_orbit"
             android:title="@string/config_about_device_title"
             android:fragment="org.lineageos.enhanced.about.AboutSectionFragment"
@@ -347,7 +352,7 @@
 
     <PreferenceCategory
         android:key="enhanced_device_category"
-        android:layout="@layout/about_plain_category" />
+        settings:layout="@layout/about_plain_category" />
 
     <!-- Never shown. The dashboard presents these and forwards taps to them. -->
     <PreferenceCategory
