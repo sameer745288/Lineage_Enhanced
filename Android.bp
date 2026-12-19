@@ -1,0 +1,83 @@
+//
+// SPDX-FileCopyrightText: 2026 sameer745288
+// SPDX-License-Identifier: Apache-2.0
+//
+
+package {
+    default_applicable_licenses: ["Lineage_Enhanced_license"],
+}
+
+license {
+    name: "Lineage_Enhanced_license",
+    visibility: [":__subpackages__"],
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-ISC",
+        "SPDX-license-identifier-MIT",
+    ],
+    license_text: [
+        "LICENSE",
+        "NOTICE",
+    ],
+}
+
+// About phone code and its own resources, built against the unmodified Settings-core.
+android_library {
+    name: "LineageEnhancedAbout",
+    manifest: "about/AndroidManifest.xml",
+    srcs: ["about/src/**/*.java"],
+    resource_dirs: [
+        "about/res",
+        "devices/asteroids/res",
+    ],
+    static_libs: ["Settings-core"],
+    libs: ["telephony-common"],
+    platform_apis: true,
+    use_resource_processor: true,
+}
+
+// Stock Settings with the About phone library. Mirrors the "Settings" module in
+// packages/apps/Settings/Android.bp; tools/enhanced.py check reports when that one changes.
+android_app {
+    name: "LineageEnhancedSettings",
+    overrides: ["Settings"],
+    defaults: [
+        "platform_app_defaults",
+        "SpaPrivilegedLib-defaults",
+        "Settings_optimized_defaults",
+    ],
+    manifest: "settings/AndroidManifest.xml",
+    // Replaces the Settings resources of the same name. An app's own resources win over its libraries.
+    resource_dirs: ["settings/res"],
+    platform_apis: true,
+    certificate: "platform",
+    system_ext_specific: true,
+    privileged: true,
+    required: [
+        "privapp_whitelist_com.android.settings",
+        "settings-platform-compat-config",
+    ],
+    static_libs: [
+        "LineageEnhancedAbout",
+        "Settings-core",
+    ],
+    uses_libs: ["org.apache.http.legacy"],
+    use_resource_processor: true,
+    flags_packages: ["android.app.flags-aconfig"],
+    optimize: {
+        proguard_flags_files: ["settings/proguard.flags"],
+    },
+}
+
+java_test_host {
+    name: "LineageEnhancedAboutTests",
+    srcs: [
+        "about/src/org/lineageos/enhanced/about/AboutInfo.java",
+        "about/src/org/lineageos/enhanced/about/AboutSection.java",
+        "about/tests/src/**/*.java",
+    ],
+    static_libs: ["junit"],
+    test_options: {
+        unit_test: true,
+    },
+}

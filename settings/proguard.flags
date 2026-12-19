@@ -1,0 +1,2 @@
+# Created by name from preference XML, layouts and fragment arguments.
+-keep class org.lineageos.enhanced.about.** { *; }

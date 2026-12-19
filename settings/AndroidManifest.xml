@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+
+     Everything else is merged from Settings-core. The manifest merger does not merge
+     root attributes, so they have to match packages/apps/Settings/AndroidManifest.xml.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.android.settings"
+    coreApp="true"
+    android:sharedUserId="android.uid.system">
+
+    <original-package android:name="com.android.settings" />
+
+</manifest>
