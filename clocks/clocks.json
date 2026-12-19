@@ -1,0 +1,15 @@
+{
+  "repository": "https://gitlab.com/pixelos-aosp/proprietary_vendor_pixel_clocks",
+  "branch": "seventeen",
+  "commit": "ac4dbf812786b6fc4dc2295a2da89e7ad0006031",
+  "pixel_build": "cp2a.260605.012",
+  "files": {
+    "SystemUIClocks-BigNum.apk": "258cb913fc9335b25cc28bf7c50f03c86632f0aefc0c975deae9365ba77a80fb",
+    "SystemUIClocks-Calligraphy.apk": "00544d915c3a0789a0da035fae613f7ffe654f0640f94f498101d17435a0e468",
+    "SystemUIClocks-Growth.apk": "5b320559436a592f3171039cb26d9e577d5faec4951a25fec0f89c5635d93d8c",
+    "SystemUIClocks-Inflate.apk": "cf131a314696b3803f84d6d8548b5b6cbf59f50c5e73bce1a0c45c0b365e3bdb",
+    "SystemUIClocks-Metro.apk": "5c19fb63c1b678920eab92224953235876d02daa1a71b93591204c967553716c",
+    "SystemUIClocks-NumOverlap.apk": "a69c125c3c10f03e3b914bddb0ca0f0d70965bcbe977b47092cb6a79ff06672f",
+    "SystemUIClocks-Weather.apk": "fccd67e4958d8a6956574eafc0d318682f1e50c0c238a55b73dfe214f88822f9"
+  }
+}

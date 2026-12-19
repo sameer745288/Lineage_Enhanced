@@ -1,7 +1,8 @@
 # Lineage_Enhanced
 
 Additions to LineageOS 24 (Android 17) that stay out of the LineageOS repositories.
-It has a redesigned **About phone** page and optional **Google apps** (BiTGApps Core). This is an unofficial project and not a
+It has a redesigned **About phone** page, optional **Google apps**
+(BiTGApps Core) and the **Pixel lock screen clocks**. This is an unofficial project and not a
 LineageOS release. The page shows the version and release type that the build itself reports.
 
 ## Add it to a build
@@ -14,14 +15,14 @@ LineageOS release. The page shows the version and release type that the build it
    $(call inherit-product, vendor/Lineage_Enhanced/lineage_enhanced.mk)
    ```
 
-3. Create the Google apps files (see below), or set `LINEAGE_ENHANCED_GAPPS := false` before
-   that line.
+3. Create the Google apps and clock files (see below), or set `LINEAGE_ENHANCED_GAPPS := false`
+   and `LINEAGE_ENHANCED_CLOCKS := false` before that line.
 4. Run `vendor/Lineage_Enhanced/tools/enhanced.py check`, then build as usual.
 
 ## Turn it off or remove it
 
-- **Off:** set `LINEAGE_ENHANCED_ABOUT := false` or `LINEAGE_ENHANCED_GAPPS := false` before the
-  line above.
+- **Off:** set `LINEAGE_ENHANCED_ABOUT`, `LINEAGE_ENHANCED_GAPPS` or `LINEAGE_ENHANCED_CLOCKS` to
+  `false` before the line above.
 - **Removed:** delete that line and the manifest entry.
 
 Without the About phone feature, the build has the stock Settings app again. Run `m installclean` before the next build, so the output
@@ -46,6 +47,7 @@ does not keep the old apps.
 | `about/` | Code, resources and tests, for any device |
 | `devices/asteroids/` | Nothing Phone (3a): device app entries and processor name |
 | `gapps/` | BiTGApps Core import, see above |
+| `clocks/` | Pixel clocks import and the SystemUI overlay that allows them |
 | `settings/` | App manifest and the replaced Settings resources |
 | `tools/enhanced.py`, `compat/` | Compatibility check and its baseline |
 | `patches/` | Optional patches, none needed now |
@@ -75,6 +77,22 @@ permissions that nothing allows or denies. Android does not boot with one of tho
 Installing a build with Google apps over one without them needs a factory reset. Do not also flash
 a GApps ZIP, and do not set `WITH_GMS`, which is for another package. Builds that contain these
 files are for personal use. The BiTGApps terms do not allow mirroring its packages.
+
+## Pixel clocks
+
+`clocks/` adds seven lock screen clocks from the
+[PixelOS repository](https://gitlab.com/pixelos-aosp/proprietary_vendor_pixel_clocks): BigNum,
+Calligraphy, Growth, Inflate, Metro, NumOverlap and Weather. Choose one in Wallpaper & style. Git
+ignores the Google files, so create them once for each source tree:
+
+```sh
+vendor/Lineage_Enhanced/clocks/setup_clocks.py import
+```
+
+`clocks/clocks.json` records the commit and the checksum of every clock. They run inside SystemUI
+and have to come from the same Android release as the source. Run `clocks/setup_clocks.py check`
+after a LineageOS update. After an upgrade to a new Android release, for example QPR2, set the
+matching branch in `clocks.json`, run `import --update` and commit the new file.
 
 ## After a LineageOS update
 

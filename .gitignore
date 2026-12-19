@@ -1,5 +1,7 @@
-# Proprietary Google files, created by gapps/setup_gapps.py
+# Proprietary Google files, created by the setup scripts
 /gapps/prebuilts/
 /gapps/.stage-*/
+/clocks/prebuilts/
+/clocks/.stage-*/
 *.zip
 __pycache__/

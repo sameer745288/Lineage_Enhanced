@@ -19,3 +19,10 @@ LINEAGE_ENHANCED_GAPPS ?= true
 ifeq ($(LINEAGE_ENHANCED_GAPPS),true)
 include vendor/Lineage_Enhanced/gapps/gapps.mk
 endif
+
+# Pixel lock screen clocks. Set to false before the inclusion to build without them.
+LINEAGE_ENHANCED_CLOCKS ?= true
+
+ifeq ($(LINEAGE_ENHANCED_CLOCKS),true)
+include vendor/Lineage_Enhanced/clocks/clocks.mk
+endif
