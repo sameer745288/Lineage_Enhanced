@@ -1,0 +1,5 @@
+# Proprietary Google files, created by gapps/setup_gapps.py
+/gapps/prebuilts/
+/gapps/.stage-*/
+*.zip
+__pycache__/

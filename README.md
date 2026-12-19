@@ -1,7 +1,7 @@
 # Lineage_Enhanced
 
 Additions to LineageOS 24 (Android 17) that stay out of the LineageOS repositories.
-The first one is a redesigned **About phone** page. This is an unofficial project and not a
+It has a redesigned **About phone** page and optional **Google apps** (BiTGApps Core). This is an unofficial project and not a
 LineageOS release. The page shows the version and release type that the build itself reports.
 
 ## Add it to a build
@@ -14,15 +14,18 @@ LineageOS release. The page shows the version and release type that the build it
    $(call inherit-product, vendor/Lineage_Enhanced/lineage_enhanced.mk)
    ```
 
-3. Run `vendor/Lineage_Enhanced/tools/enhanced.py check`, then build as usual.
+3. Create the Google apps files (see below), or set `LINEAGE_ENHANCED_GAPPS := false` before
+   that line.
+4. Run `vendor/Lineage_Enhanced/tools/enhanced.py check`, then build as usual.
 
 ## Turn it off or remove it
 
-- **Off:** set `LINEAGE_ENHANCED_ABOUT := false` before the line above.
+- **Off:** set `LINEAGE_ENHANCED_ABOUT := false` or `LINEAGE_ENHANCED_GAPPS := false` before the
+  line above.
 - **Removed:** delete that line and the manifest entry.
 
-Both bring back the stock Settings app. Run `m installclean` before the next build, so the output
-does not keep the other Settings app.
+Without the About phone feature, the build has the stock Settings app again. Run `m installclean` before the next build, so the output
+does not keep the old apps.
 
 ## How it works
 
@@ -42,12 +45,36 @@ does not keep the other Settings app.
 | --- | --- |
 | `about/` | Code, resources and tests, for any device |
 | `devices/asteroids/` | Nothing Phone (3a): device app entries and processor name |
+| `gapps/` | BiTGApps Core import, see above |
 | `settings/` | App manifest and the replaced Settings resources |
 | `tools/enhanced.py`, `compat/` | Compatibility check and its baseline |
 | `patches/` | Optional patches, none needed now |
 
 The device card appears only when the activities in `devices/asteroids` are installed. It opens
 them and changes nothing in that app. For another device, replace that directory in `Android.bp`.
+
+## Google apps
+
+`gapps/` adds the **CORE** package of [BiTGApps](https://bitgapps.io): Play services, Play Store,
+Google services framework, setup wizard, restore, and contacts and calendar sync. eSIM parts are
+left out.
+
+The Google files are proprietary, so Git ignores them. Download the Android 17 arm64 CORE ZIP from
+bitgapps.io and create them once for each source tree:
+
+```sh
+vendor/Lineage_Enhanced/gapps/setup_gapps.py import ~/Downloads/BiTGApps-arm64-17.0.0-<date>-CORE.zip
+```
+
+`gapps/coverage.json` records the ZIP and the checksum of every file, so another ZIP is refused.
+For a newer release, add `--update` and commit the new `coverage.json`.
+
+Run `gapps/setup_gapps.py check` after every LineageOS or BiTGApps update. It finds privileged
+permissions that nothing allows or denies. Android does not boot with one of those.
+
+Installing a build with Google apps over one without them needs a factory reset. Do not also flash
+a GApps ZIP, and do not set `WITH_GMS`, which is for another package. Builds that contain these
+files are for personal use. The BiTGApps terms do not allow mirroring its packages.
 
 ## After a LineageOS update
 

@@ -12,3 +12,10 @@ ifeq ($(LINEAGE_ENHANCED_ABOUT),true)
 PRODUCT_PACKAGES += \
     LineageEnhancedSettings
 endif
+
+# BiTGApps Core. Set to false before the inclusion to build without Google apps.
+LINEAGE_ENHANCED_GAPPS ?= true
+
+ifeq ($(LINEAGE_ENHANCED_GAPPS),true)
+include vendor/Lineage_Enhanced/gapps/gapps.mk
+endif

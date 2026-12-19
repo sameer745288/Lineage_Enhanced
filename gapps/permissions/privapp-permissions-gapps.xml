@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+
+     Privileged permissions that the BiTGApps lists leave out. Android does not boot while one is
+     neither allowed nor denied. eSIM is not part of this integration, so these are denied.
+-->
+<permissions>
+    <privapp-permissions package="com.google.android.gms">
+        <deny-permission name="android.permission.WRITE_EMBEDDED_SUBSCRIPTIONS" />
+    </privapp-permissions>
+
+    <privapp-permissions package="com.google.android.apps.restore">
+        <deny-permission name="android.permission.WRITE_EMBEDDED_SUBSCRIPTIONS" />
+    </privapp-permissions>
+</permissions>

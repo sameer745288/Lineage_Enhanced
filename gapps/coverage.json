@@ -1,0 +1,262 @@
+{
+  "zip_file": "BiTGApps-arm64-17.0.0-20260822-193203-CORE.zip",
+  "zip_sha256": "cee64b01af3215479ebab709ad7a74867d69ecb2a3604bc42185a0d2a56223ed",
+  "imported_archives": [
+    {
+      "archive": "tar/Certificate.tar.xz",
+      "files": [
+        "etc/security/fsverity/play_store_fsi_cert.der",
+        "etc/security/fsverity/gms_fsverity_cert.der"
+      ]
+    },
+    {
+      "archive": "tar/Default.tar.xz",
+      "files": [
+        "etc/default-permissions/bitgapps-permissions.xml",
+        "etc/default-permissions/default-permissions-google.xml"
+      ]
+    },
+    {
+      "archive": "tar/Permissions.tar.xz",
+      "files": [
+        "etc/permissions/android.ext.services.xml",
+        "etc/permissions/com.google.android.dialer.framework.xml",
+        "etc/permissions/com.google.android.dialer.support.xml",
+        "etc/permissions/com.google.android.gmssystem.xml",
+        "etc/permissions/com.google.android.maps.xml",
+        "etc/permissions/privapp-permissions-gmssystem-p.xml",
+        "etc/permissions/privapp-permissions-gmssystem-se.xml",
+        "etc/permissions/privapp-permissions-google-cn.xml",
+        "etc/permissions/privapp-permissions-google-cs.xml",
+        "etc/permissions/privapp-permissions-google-ms.xml",
+        "etc/permissions/privapp-permissions-google-mu.xml",
+        "etc/permissions/privapp-permissions-google-os.xml",
+        "etc/permissions/privapp-permissions-google-ou.xml",
+        "etc/permissions/privapp-permissions-google-ov.xml",
+        "etc/permissions/privapp-permissions-google-ow.xml",
+        "etc/permissions/privapp-permissions-google-oz.xml",
+        "etc/permissions/privapp-permissions-google-rc.xml",
+        "etc/permissions/privapp-permissions-google-rs.xml",
+        "etc/permissions/privapp-permissions-google-rv.xml",
+        "etc/permissions/privapp-permissions-google-rx.xml",
+        "etc/permissions/privapp-permissions-google-sc.xml",
+        "etc/permissions/privapp-permissions-google-sm.xml",
+        "etc/permissions/privapp-permissions-google-sn.xml",
+        "etc/permissions/privapp-permissions-google-so.xml",
+        "etc/permissions/privapp-permissions-google-sv.xml",
+        "etc/permissions/privapp-permissions-google-sw.xml",
+        "etc/permissions/privapp-permissions-google-sz.xml",
+        "etc/permissions/privapp-permissions-google-uc.xml",
+        "etc/permissions/privapp-permissions-google-uv.xml",
+        "etc/permissions/privapp-permissions-google-vc.xml",
+        "etc/permissions/privapp-permissions-google-ve.xml",
+        "etc/permissions/privapp-permissions-google-vm.xml",
+        "etc/permissions/privapp-permissions-google-vn.xml",
+        "etc/permissions/privapp-permissions-google-wc.xml",
+        "etc/permissions/privapp-permissions-google.xml",
+        "etc/permissions/split-permissions-google.xml",
+        "etc/permissions/variants-permissions-google.xml"
+      ]
+    },
+    {
+      "archive": "tar/Preferred.tar.xz",
+      "files": [
+        "etc/preferred-apps/google.xml"
+      ]
+    },
+    {
+      "archive": "tar/Sysconfig.tar.xz",
+      "files": [
+        "etc/sysconfig/google_build.xml",
+        "etc/sysconfig/google_exclusives_enable.xml",
+        "etc/sysconfig/google-hiddenapi-package-whitelist.xml",
+        "etc/sysconfig/google-initial-package-stopped-states.xml",
+        "etc/sysconfig/google-install-constraints-allowlist.xml",
+        "etc/sysconfig/google-rollback-package-whitelist.xml",
+        "etc/sysconfig/google-staged-installer-whitelist.xml",
+        "etc/sysconfig/google.xml"
+      ]
+    },
+    {
+      "archive": "tar/core/ConfigUpdater.tar.xz",
+      "files": [
+        "priv-app/BiTGApps_ConfigUpdater/ConfigUpdater.apk"
+      ]
+    },
+    {
+      "archive": "tar/core/GoogleExtServices.tar.xz",
+      "files": [
+        "priv-app/BiTGApps_GoogleExtServices/GoogleExtServices.apk"
+      ]
+    },
+    {
+      "archive": "tar/core/GoogleRestore.tar.xz",
+      "files": [
+        "priv-app/BiTGApps_GoogleRestore/GoogleRestore.apk"
+      ]
+    },
+    {
+      "archive": "tar/core/GoogleServicesFramework.tar.xz",
+      "files": [
+        "priv-app/BiTGApps_GoogleServicesFramework/GoogleServicesFramework.apk"
+      ]
+    },
+    {
+      "archive": "tar/core/Phonesky.tar.xz",
+      "files": [
+        "priv-app/BiTGApps_Phonesky/Phonesky.apk",
+        "priv-app/BiTGApps_Phonesky/Phonesky.apk.prof"
+      ]
+    },
+    {
+      "archive": "tar/core/PrebuiltGmsCore.tar.xz",
+      "files": [
+        "priv-app/BiTGApps_PrebuiltGmsCore/PrebuiltGmsCore.apk"
+      ]
+    },
+    {
+      "archive": "tar/core/SetupWizardPrebuilt.tar.xz",
+      "files": [
+        "priv-app/BiTGApps_SetupWizardPrebuilt/SetupWizardPrebuilt.apk"
+      ]
+    },
+    {
+      "archive": "tar/etc/GoogleCalendarSyncAdapter.tar.xz",
+      "files": [
+        "app/BiTGApps_GoogleCalendarSyncAdapter/GoogleCalendarSyncAdapter.apk"
+      ]
+    },
+    {
+      "archive": "tar/etc/GoogleContactsSyncAdapter.tar.xz",
+      "files": [
+        "app/BiTGApps_GoogleContactsSyncAdapter/GoogleContactsSyncAdapter.apk"
+      ]
+    },
+    {
+      "archive": "tar/etc/GoogleExtShared.tar.xz",
+      "files": [
+        "app/BiTGApps_GoogleExtShared/GoogleExtShared.apk"
+      ]
+    },
+    {
+      "archive": "tar/framework/Framework.tar.xz",
+      "files": [
+        "framework/com.google.android.dialer.support.jar",
+        "framework/com.google.android.maps.jar"
+      ]
+    },
+    {
+      "archive": "tar/overlay/PlayStoreOverlay.tar.xz",
+      "files": [
+        "overlay/PlayStoreOverlay.apk"
+      ]
+    }
+  ],
+  "excluded_euicc_archives": [],
+  "excluded_euicc_files": [],
+  "scrubbed_euicc_xml_or_properties": [
+    "tar/Permissions.tar.xz/com.google.android.gmssystem.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-gmssystem-p.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-gmssystem-se.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-google-cn.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-google-mu.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-google-ou.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-google-ov.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-google-oz.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-google-rs.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-google-rv.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-google-sv.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-google-sw.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-google-sz.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-google-uc.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-google-vc.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-google-ve.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-google-vm.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-google-wc.xml",
+    "tar/Permissions.tar.xz/privapp-permissions-google.xml"
+  ],
+  "skipped_files": [
+    "etc/default-permissions/bitgapps-permissions-q.xml"
+  ],
+  "modules": [
+    "BiTGApps_ConfigUpdater",
+    "BiTGApps_GoogleCalendarSyncAdapter",
+    "BiTGApps_GoogleContactsSyncAdapter",
+    "BiTGApps_GoogleExtServices",
+    "BiTGApps_GoogleExtShared",
+    "BiTGApps_GoogleRestore",
+    "BiTGApps_GoogleServicesFramework",
+    "BiTGApps_Phonesky",
+    "BiTGApps_PlayStoreOverlay",
+    "BiTGApps_PrebuiltGmsCore",
+    "BiTGApps_SetupWizardPrebuilt"
+  ],
+  "files": {
+    "Android.bp": "86f1170449bef457d3f356070af2b64e216bdda795bc0f0ff67dc2c2b640a521",
+    "app/BiTGApps_GoogleCalendarSyncAdapter/GoogleCalendarSyncAdapter.apk": "2cb20b7ce57d0894a64a4dc1620673862634a135baddd66804ccb2a2af2416ae",
+    "app/BiTGApps_GoogleContactsSyncAdapter/GoogleContactsSyncAdapter.apk": "ac9a40ac64a82629e5e5bc6063efe064c679bb549999dd06d1c517e4620b662d",
+    "app/BiTGApps_GoogleExtShared/GoogleExtShared.apk": "9ce869198489b5593aceb10737d074bc5bd47abf13327890274dd6e09eb15fff",
+    "etc/default-permissions/bitgapps-permissions.xml": "551da15117b450882b3dbf0ee45a936a08b4de2b27e3e01444826d26f10bf91b",
+    "etc/default-permissions/default-permissions-google.xml": "531547f0dff49cefe2e61dcd130a5a7a95099e40abf40de34475e55fd975dda3",
+    "etc/permissions/android.ext.services.xml": "18f13445f75fd7938cd68a19f62b197a95f68fd71a1945ea024c78d82c249cc7",
+    "etc/permissions/com.google.android.dialer.framework.xml": "e312952b65a3a10f8aeb21fe1271745f8133e3033048aa784a9b29c9f79bb284",
+    "etc/permissions/com.google.android.dialer.support.xml": "0a10eab6f547f237adba25e65dae3a71cdafea2cc137837cfc3edecd2c48fd54",
+    "etc/permissions/com.google.android.gmssystem.xml": "b960201fd610b8abdebd2be3ec8e258984ab70b94d1ecabea8c73cee07fec5be",
+    "etc/permissions/com.google.android.maps.xml": "fe24f4a88aea08508f94b3bc21532ff607031c2516fc41e3565f72f0024b0b6d",
+    "etc/permissions/privapp-permissions-gmssystem-p.xml": "5bf781df0a6ffab31e61b4890cfaac35203bef407d4f08b6955e7705d0ba0efe",
+    "etc/permissions/privapp-permissions-gmssystem-se.xml": "bd365d9f57f2ca50758f1591b9ae514eba85b28729467a26e0096430322d7e23",
+    "etc/permissions/privapp-permissions-google-cn.xml": "c589518f11bc4d44f281bfebb51b70868b4629cf6471e67230167c36ac01178a",
+    "etc/permissions/privapp-permissions-google-cs.xml": "568cc17b7dea3ef50b3bdaed80693bba7cb96cc71d14901462ca945b16313586",
+    "etc/permissions/privapp-permissions-google-ms.xml": "e9c256b2a6eece49835602fb469133d1601f401363f3fb186893084f6ab3f1b4",
+    "etc/permissions/privapp-permissions-google-mu.xml": "6fffe813d742bbfcd846761ab0e1a057d3ccdf7623f54bc6339216862155727e",
+    "etc/permissions/privapp-permissions-google-os.xml": "936ad7cb4bc2a81b96033e266d5661c2bc32f419de199f092dfdcc3b7ea92684",
+    "etc/permissions/privapp-permissions-google-ou.xml": "6ef7f668f2810186400d996dab1fb54860a8b6812da03498103838b84820f793",
+    "etc/permissions/privapp-permissions-google-ov.xml": "94335f782ee4871c533eddb32b77f4c385b2f9a5bc1fcc41166bef25093332cd",
+    "etc/permissions/privapp-permissions-google-ow.xml": "e9346bccb23926f3f862bd54d030bcd8230481d60fabf5cdf2ada55846e7cc32",
+    "etc/permissions/privapp-permissions-google-oz.xml": "0270ac73e8d6f1f0888a5a93ea973272d04913ddb8a007985484c0c12088f65a",
+    "etc/permissions/privapp-permissions-google-rc.xml": "936ad7cb4bc2a81b96033e266d5661c2bc32f419de199f092dfdcc3b7ea92684",
+    "etc/permissions/privapp-permissions-google-rs.xml": "7e06722b122c2e6ac5f69ec66addb5f2a309a58242921266b7e9e5b83168bf68",
+    "etc/permissions/privapp-permissions-google-rv.xml": "5c54f4a598dd079af1feab84368ee6c1ada0b8f64203207166ab613bb4801954",
+    "etc/permissions/privapp-permissions-google-rx.xml": "f2d40f4fd0293ca1ca5f2e26f20d879322d8576e163755ff5b0ef0bccefc5d76",
+    "etc/permissions/privapp-permissions-google-sc.xml": "dc4e778150a3675d9e6c439dd0f8ffe1f0f00fbb3cc79c654af6b3bc6e0702b3",
+    "etc/permissions/privapp-permissions-google-sm.xml": "936ad7cb4bc2a81b96033e266d5661c2bc32f419de199f092dfdcc3b7ea92684",
+    "etc/permissions/privapp-permissions-google-sn.xml": "936ad7cb4bc2a81b96033e266d5661c2bc32f419de199f092dfdcc3b7ea92684",
+    "etc/permissions/privapp-permissions-google-so.xml": "f2d40f4fd0293ca1ca5f2e26f20d879322d8576e163755ff5b0ef0bccefc5d76",
+    "etc/permissions/privapp-permissions-google-sv.xml": "4f6951f8d03c2cac41f426f123433f7315961d13182dd4eff6368833d566792a",
+    "etc/permissions/privapp-permissions-google-sw.xml": "ea399144ccb2e9293c627c44e758a3912ca6404fbb9cfbec4b1d15e6b18a6b4d",
+    "etc/permissions/privapp-permissions-google-sz.xml": "5c54f4a598dd079af1feab84368ee6c1ada0b8f64203207166ab613bb4801954",
+    "etc/permissions/privapp-permissions-google-uc.xml": "501d7d83f17518d49fbd2fc906b22c39da6c350b6537f533b30dc71888e91b14",
+    "etc/permissions/privapp-permissions-google-uv.xml": "e9c256b2a6eece49835602fb469133d1601f401363f3fb186893084f6ab3f1b4",
+    "etc/permissions/privapp-permissions-google-vc.xml": "90627d8bc7f004808bf6537e0c7f6f493e53c02d193260388c43ddfe8997f325",
+    "etc/permissions/privapp-permissions-google-ve.xml": "36af49046ad4902b5475f17a72779a4a8b31f3431b4fe778942a2368a3858c49",
+    "etc/permissions/privapp-permissions-google-vm.xml": "0140bd9f1fe600d6f106053aa38bc591057b206ac657610dd49e0835cba8d53b",
+    "etc/permissions/privapp-permissions-google-vn.xml": "31cca8e3000bb3511c7bd8a001537d6ab205e36d1e34dac279c1fed04662449b",
+    "etc/permissions/privapp-permissions-google-wc.xml": "c5fa2bde870c0bb1ea91a08b8843ad9b7f006fbff16fb11b85a5d50fec8e622d",
+    "etc/permissions/privapp-permissions-google.xml": "0b5804ad9d4a7466163a3743cd6b1c027171c38e8d6f65fd58714dc3febada4c",
+    "etc/permissions/split-permissions-google.xml": "259cae2124ee93641d38812f0d25b62785d40ad514f78faad45473a984aad8dd",
+    "etc/permissions/variants-permissions-google.xml": "a234a8b53bb1faab240cc08a2c59b1f1018aa4fd17ca98c003a059be9ecdb43b",
+    "etc/preferred-apps/google.xml": "043798b5ceec52ac0651261c146f8414589bba66602db3ca85fb9ffcdc56a500",
+    "etc/security/fsverity/gms_fsverity_cert.der": "1a78f5d70b87441c7d13384179e377f4f3105be25814eef05cd95d1b736775b9",
+    "etc/security/fsverity/play_store_fsi_cert.der": "37aabd485044e3af6d84755268faf8392e226ca0d188be6a80335525ce0ec6ff",
+    "etc/sysconfig/google-hiddenapi-package-whitelist.xml": "85127a7a7f00e0a9fbc25d2504fd3f979a81caa07b4ac5ed54d6d7904a604a37",
+    "etc/sysconfig/google-initial-package-stopped-states.xml": "1a7a08c87e9fe4dc0b8b33794f69ffd5244ff737e7475c76066f7f02720f6a62",
+    "etc/sysconfig/google-install-constraints-allowlist.xml": "a81e0197f3b635521560b7f8a8c48479a7e0953f5df5a4c41078511ae1c59d0e",
+    "etc/sysconfig/google-rollback-package-whitelist.xml": "b3e63a82e9ce5367fb46c199a7859a8c74e46caa5122dd03c923dd0401061691",
+    "etc/sysconfig/google-staged-installer-whitelist.xml": "5bfd4ecb7e4fcbd635923192d784afe68dcccbf4cdd1aaee8cfb1f607844d881",
+    "etc/sysconfig/google.xml": "4f74d5bf1fcbfc5806d044e5aea3d48c2aa5a71608cb0418278a7bc466c44b38",
+    "etc/sysconfig/google_build.xml": "449a2db490f9c6554ed3dd44506f2a6f6988762f86f11baad203c258b5a3f74c",
+    "etc/sysconfig/google_exclusives_enable.xml": "93f5a9dddf43842853eb30557a8775ef6eccfc945d614ccbfdfe93a9e64275a6",
+    "files.mk": "3447013af861762a4b1a9f982371943dcc1a390e857b8caf5d2bec79eee44916",
+    "framework/com.google.android.dialer.support.jar": "537b24175102ed5ed878398babf39894c047483cb6c1754dcf7155eade3decfe",
+    "framework/com.google.android.maps.jar": "c84f5cc509404eaaae3bbe735eb8ce5646b0717b01ff2bdce99e0a49ee100670",
+    "overlay/PlayStoreOverlay.apk": "99be1a741fb23d86b091a60021efab0391e868118f9468cff1b92f3013abae9c",
+    "priv-app/BiTGApps_ConfigUpdater/ConfigUpdater.apk": "441ce7e8e360a454d2361e19f4122739ec9050abd1d94d2454793593c3b457c6",
+    "priv-app/BiTGApps_GoogleExtServices/GoogleExtServices.apk": "b0a4ba0a33df66bb5c2652e6bb0cb6b30910168e02d9248e2335e0caa31b4f7a",
+    "priv-app/BiTGApps_GoogleRestore/GoogleRestore.apk": "e9d8128e3347d29c1d93e3284d8200f594713aa9be82c22fb999b03320c55e1c",
+    "priv-app/BiTGApps_GoogleServicesFramework/GoogleServicesFramework.apk": "83a373fc9df4d59114b6cd4a3bd5ef04162541af68f166815bf0f0424fc0a7fb",
+    "priv-app/BiTGApps_Phonesky/Phonesky.apk": "780493a9d0636d0ec30c5d6f9ef5969d27422b2ed6329bfe34b021188e9bc703",
+    "priv-app/BiTGApps_Phonesky/Phonesky.apk.prof": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "priv-app/BiTGApps_PrebuiltGmsCore/PrebuiltGmsCore.apk": "4be2e414fd57bff5bdafbd401f02d589aad2e93968d49ef3a1a2914954e810e6",
+    "priv-app/BiTGApps_SetupWizardPrebuilt/SetupWizardPrebuilt.apk": "6038ea3a4146c5a9de2dd48fb9baeb13db0e288177f5f7a75dcb963bf27b0048"
+  }
+}
