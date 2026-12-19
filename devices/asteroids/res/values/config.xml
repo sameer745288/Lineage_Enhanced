@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Nothing Phone (3a). Nothing here shows on a device without these activities or this SoC. -->
+<resources>
+    <string name="config_about_device_title" translatable="false">AsteroidsParts</string>
+    <string name="config_about_device_summary">Device-specific features for Phone (3a).</string>
+
+    <!-- Exported Settings entries of AsteroidsParts. Title, summary and icon come from them. -->
+    <string-array name="config_about_device_entries" translatable="false">
+        <item>dev.sam.asteroidsparts/.GlyphSettingsEntry</item>
+        <item>dev.sam.asteroidsparts/.AssistSettingsEntry</item>
+    </string-array>
+
+    <!-- ro.soc.model prefix|marketing name. Unlisted models show as reported. -->
+    <string-array name="config_about_soc_names" translatable="false">
+        <item>SM7635|Snapdragon 7s Gen 3</item>
+    </string-array>
+</resources>

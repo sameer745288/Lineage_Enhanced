@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bluetooth from Lucide, ISC License. See NOTICE. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="@color/about_icon"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="m7 7 10 10-5 5V2l5 5L7 17"
+        android:strokeColor="@android:color/white"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.8" />
+</vector>

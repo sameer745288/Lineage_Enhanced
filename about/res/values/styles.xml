@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <style name="About.TileValue" parent="@style/TextAppearance.SettingsLib.TitleMedium.Emphasized">
+        <item name="android:textColor">@color/about_tile_text</item>
+    </style>
+    <style name="About.TileLabel" parent="@style/TextAppearance.SettingsLib.BodySmall">
+        <item name="android:textColor">@color/about_tile_label</item>
+    </style>
+    <style name="About.Chip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:drawableEnd">@drawable/ic_about_open</item>
+        <item name="android:textAppearance">@style/TextAppearance.SettingsLib.LabelLarge.Emphasized</item>
+    </style>
+</resources>

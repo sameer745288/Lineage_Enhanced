@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Names, not translated -->
+    <string name="about_brand" translatable="false">LineageOS</string>
+    <string name="about_brand_suffix" translatable="false">Enhanced</string>
+    <string name="about_author" translatable="false">SAM.</string>
+    <string name="about_author_url" translatable="false">https://github.com/sameer745288</string>
+
+    <string name="about_by_author">By <xliff:g id="author" example="SAM." xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
+    <string name="about_open_profile">Open GitHub profile</string>
+    <string name="about_no_browser">No app can open this link</string>
+    <string name="about_tagline">From source code to silicon.</string>
+    <string name="about_signature">Built with love, engineered with care by</string>
+
+    <string name="about_rename">Rename</string>
+    <string name="about_processor">Processor</string>
+    <string name="about_memory">RAM</string>
+    <string name="about_codename">Codename</string>
+    <string name="about_storage_value"><xliff:g id="used" example="128 GB" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g> / <xliff:g id="total" example="256 GB" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%2$s</xliff:g></string>
+    <string name="about_storage_used"><xliff:g id="percent" example="50%" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g> used</string>
+    <string name="about_storage_available"><xliff:g id="free" example="128 GB" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g> available</string>
+
+    <string name="about_owner">Owner</string>
+    <string name="about_section_sim">SIM &amp; phone numbers</string>
+    <string name="about_section_identifiers">Device identifiers</string>
+    <string name="about_section_software">Software information</string>
+    <string name="about_section_legal">Legal &amp; contributors</string>
+    <string name="about_phone_numbers">Phone numbers</string>
+    <string name="about_sim_status">SIM status</string>
+    <string name="about_network">Network information</string>
+    <string name="about_android_version">Android <xliff:g id="version" example="17" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
+</resources>

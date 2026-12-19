@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <dimen name="about_card_radius">28dp</dimen>
+    <dimen name="about_tile_radius">24dp</dimen>
+    <dimen name="about_gap">4dp</dimen>
+</resources>

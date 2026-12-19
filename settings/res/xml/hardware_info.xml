@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The Android Open Source Project
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+
+     Replaces the Settings file of the same name. Upstream preferences keep their attributes.
+     Only their category can differ.
+     "tools/enhanced.py check" reports anything upstream adds or changes.
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
+    android:title="@string/model_info"
+    settings:keywords="@string/keywords_model_and_hardware">
+
+    <!-- Model -->
+    <Preference
+        android:key="hardware_info_device_model"
+        android:title="@string/model_info"
+        android:summary="@string/summary_placeholder"
+        android:selectable="false"
+        settings:controller="com.android.settings.deviceinfo.hardwareinfo.DeviceModelPreferenceController"
+        settings:enableCopying="true"/>
+
+    <!-- SerialNumber -->
+    <Preference
+        android:key="hardware_info_device_serial"
+        android:title="@string/status_serial_number"
+        android:summary="@string/summary_placeholder"
+        android:selectable="false"
+        settings:controller="com.android.settings.deviceinfo.hardwareinfo.SerialNumberPreferenceController"
+        settings:enableCopying="true"/>
+
+    <!-- Hardware revision -->
+    <Preference
+        android:key="hardware_info_device_revision"
+        android:title="@string/hardware_revision"
+        android:summary="@string/summary_placeholder"
+        android:selectable="false"
+        settings:controller="com.android.settings.deviceinfo.hardwareinfo.HardwareRevisionPreferenceController"
+        settings:enableCopying="true"/>
+
+    <!-- Manufactured year -->
+    <Preference
+        android:key="hardware_info_manufactured_year"
+        android:title="@string/manufactured_year"
+        android:summary="@string/summary_placeholder"
+        android:selectable="false"
+        settings:controller="com.android.settings.deviceinfo.hardwareinfo.ManufacturedYearPreferenceController"
+        settings:enableCopying="true"/>
+
+    <Preference
+        android:key="enhanced_codename"
+        android:selectable="false"
+        android:title="@string/about_codename"
+        settings:controller="org.lineageos.enhanced.about.AboutHardwareController"
+        settings:enableCopying="true" />
+
+    <Preference
+        android:key="enhanced_processor"
+        android:selectable="false"
+        android:title="@string/about_processor"
+        settings:controller="org.lineageos.enhanced.about.AboutHardwareController"
+        settings:enableCopying="true" />
+
+    <Preference
+        android:key="enhanced_memory"
+        android:selectable="false"
+        android:title="@string/about_memory"
+        settings:controller="org.lineageos.enhanced.about.AboutHardwareController"
+        settings:enableCopying="true" />
+
+</PreferenceScreen>

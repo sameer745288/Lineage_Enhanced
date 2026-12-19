@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- The Owner row replaces the stock header, which shows the same name. -->
+    <bool name="config_show_device_header_in_device_info">false</bool>
+</resources>

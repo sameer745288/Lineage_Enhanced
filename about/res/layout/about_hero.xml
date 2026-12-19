@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- The adapter sets the side padding of this root, so the card is its child. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="8dp">
+
+    <FrameLayout
+        android:id="@+id/about_hero_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/about_hero_shape"
+        android:clipToOutline="true">
+
+        <org.lineageos.enhanced.about.HeroArtworkView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:src="@drawable/about_hero_artwork" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:gravity="start"
+            android:orientation="vertical"
+            android:paddingStart="22dp"
+            android:paddingTop="20dp"
+            android:paddingEnd="22dp"
+            android:paddingBottom="14dp">
+
+            <TextView
+                android:id="@+id/about_hero_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.SettingsLib.HeadlineLarge.Emphasized"
+                android:textColor="@color/lineage_card_text" />
+
+            <TextView
+                android:id="@+id/about_hero_version"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAppearance="@style/TextAppearance.SettingsLib.BodyMedium"
+                android:textColor="@color/lineage_card_text" />
+
+            <TextView
+                android:id="@+id/about_hero_chip"
+                style="@style/About.Chip"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/about_hero_chip"
+                android:drawableTint="@color/lineage_card_chip_text"
+                android:textColor="@color/lineage_card_chip_text" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>
