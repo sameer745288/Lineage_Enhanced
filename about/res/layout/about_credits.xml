@@ -31,6 +31,7 @@
     <TextView
         android:id="@+id/about_credits_chip"
         style="@style/AboutChip"
+        android:layout_marginTop="12dp"
         android:background="@drawable/about_outlined_chip"
         android:text="@string/about_author"
         android:textColor="@color/about_icon" />
