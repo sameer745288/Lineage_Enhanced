@@ -51,7 +51,9 @@ public class AboutHeroPreference extends Preference implements GroupSectionDivid
                 new SpannableStringBuilder(context.getString(R.string.about_brand)).append(' ');
         int start = title.length();
         title.append(context.getString(R.string.about_brand_suffix));
-        title.setSpan(new RelativeSizeSpan(0.42f), start - 1, title.length(),
+        title.setSpan(new RelativeSizeSpan(0.1f), start - 1, start,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        title.setSpan(new RelativeSizeSpan(0.42f), start, title.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         title.setSpan(new RaisedSpan(), start, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         title.setSpan(new StyleSpan(Typeface.ITALIC), start, title.length(),
@@ -59,11 +61,11 @@ public class AboutHeroPreference extends Preference implements GroupSectionDivid
         return title;
     }
 
-    /** Lifts the small text to the top of the capitals. SuperscriptSpan stops halfway. */
+    /** Lifts the small text above the capitals. SuperscriptSpan stops halfway up the letters. */
     private static class RaisedSpan extends MetricAffectingSpan {
         @Override
         public void updateDrawState(TextPaint paint) {
-            paint.baselineShift += (int) (paint.ascent() * 1.05f);
+            paint.baselineShift += (int) (paint.ascent() * 1.5f);
         }
 
         @Override
