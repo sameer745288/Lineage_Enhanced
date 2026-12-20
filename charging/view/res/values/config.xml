@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Turned on by LineageEnhancedChargingOverlay. Without it SystemUI keeps the stock effect. -->
+    <bool name="config_enhancedChargingAnimation">false</bool>
+</resources>
