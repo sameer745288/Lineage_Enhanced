@@ -33,7 +33,7 @@ index 43399ae43..0cc80ad2c 100644
              mCallbacks.onStateChanged(mState);
 diff --git a/packages/SystemUI/src/com/android/systemui/volume/VolumeKeyHaptics.java b/packages/SystemUI/src/com/android/systemui/volume/VolumeKeyHaptics.java
 new file mode 100644
-index 000000000..e638faf8a
+index 000000000..09b64cf4f
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/volume/VolumeKeyHaptics.java
 @@ -0,0 +1,73 @@
@@ -55,8 +55,8 @@ index 000000000..e638faf8a
 +    private static final VibrationAttributes ATTRIBUTES =
 +            VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH);
 +    // Kept below full strength, which feels harsh
-+    private static final float MIN_TICK_SCALE = 0.3f;
-+    private static final float MAX_TICK_SCALE = 0.6f;
++    private static final float MIN_TICK_SCALE = 0.45f;
++    private static final float MAX_TICK_SCALE = 0.85f;
 +    private static final float BUMP_SCALE = 0.75f;
 +
 +    private final VibratorHelper mVibrator;
