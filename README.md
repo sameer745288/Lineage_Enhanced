@@ -6,6 +6,11 @@ It has a redesigned **About phone** page, optional **Google apps**
 **charging animation** and a **boot animation**. This is an unofficial project and not a LineageOS release. The page shows the
 version and release type that the build itself reports.
 
+## Install the ROM
+
+Download the [latest release](https://github.com/sameer745288/Lineage_Enhanced/releases/latest) and follow the
+[flashing instructions](FLASHING.md). The rest of this page is for building it yourself.
+
 ## Add it to a build
 
 1. Copy `manifests/lineage_enhanced.xml` to `.repo/local_manifests/` and sync. The path has to be
