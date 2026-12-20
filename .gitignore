@@ -4,4 +4,5 @@
 /clocks/prebuilts/
 /clocks/.stage-*/
 *.zip
+!/bootanimation/bootanimation.zip
 __pycache__/

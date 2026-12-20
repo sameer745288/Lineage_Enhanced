@@ -2,9 +2,9 @@
 
 Additions to LineageOS 24 (Android 17) that stay out of the LineageOS repositories.
 It has a redesigned **About phone** page, optional **Google apps**
-(BiTGApps Core), the **Pixel lock screen clocks** and more **home screen options**. This is an
-unofficial project and not a LineageOS release. The page shows the version and release type that the
-build itself reports.
+(BiTGApps Core), the **Pixel lock screen clocks**, more **home screen options** and a
+**boot animation**. This is an unofficial project and not a LineageOS release. The page shows the
+version and release type that the build itself reports.
 
 ## Add it to a build
 
@@ -23,8 +23,8 @@ build itself reports.
 
 ## Turn it off or remove it
 
-- **Off:** set `LINEAGE_ENHANCED_ABOUT`, `LINEAGE_ENHANCED_GAPPS`, `LINEAGE_ENHANCED_CLOCKS` or
-  `LINEAGE_ENHANCED_LAUNCHER` to `false` before the line above.
+- **Off:** set `LINEAGE_ENHANCED_ABOUT`, `LINEAGE_ENHANCED_GAPPS`, `LINEAGE_ENHANCED_CLOCKS`,
+  `LINEAGE_ENHANCED_LAUNCHER` or `LINEAGE_ENHANCED_BOOTANIMATION` to `false` before the line above.
 - **Removed:** run `tools/enhanced.py patch revert`, then delete that line and the manifest entry.
 
 Without the About phone feature, the build has the stock Settings app again. Run `m installclean` before the next build, so the output
@@ -51,6 +51,7 @@ does not keep the old apps.
 | `gapps/` | BiTGApps Core import, see above |
 | `clocks/` | Pixel clocks import and the SystemUI overlay that allows them |
 | `launcher/` | Home screen options, the most used apps service and the overlay that selects it |
+| `bootanimation/` | Boot animation, see below |
 | `settings/` | App manifest and the replaced Settings resources |
 | `tools/enhanced.py`, `compat/` | Compatibility check and its baseline |
 | `patches/` | Small fixes for other repositories, see below |
@@ -110,6 +111,19 @@ Changes apply at once, on phones only.
   device anyway; the service stores and sends nothing. Apps hidden from the drawer are left out.
 
 The first three need the Launcher3 patches below.
+
+## Boot animation
+
+`bootanimation/bootanimation.zip` replaces the LineageOS boot animation through its own
+`TARGET_BOOTANIMATION` setting. It has to be a ZIP without compression: 1080 x 360, 60 frames per
+second, with an intro, a loop and an ending.
+
+The build does not notice a new file with the same name. After replacing it, run this before the
+next build:
+
+```sh
+rm -r out/soong/.intermediates/vendor/lineage/bootanimation
+```
 
 ## After a LineageOS update
 

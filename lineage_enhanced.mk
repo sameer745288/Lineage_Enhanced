@@ -33,3 +33,10 @@ LINEAGE_ENHANCED_LAUNCHER ?= true
 ifeq ($(LINEAGE_ENHANCED_LAUNCHER),true)
 include vendor/Lineage_Enhanced/launcher/launcher.mk
 endif
+
+# Boot animation. Set to false before the inclusion to keep the LineageOS one.
+LINEAGE_ENHANCED_BOOTANIMATION ?= true
+
+ifeq ($(LINEAGE_ENHANCED_BOOTANIMATION),true)
+TARGET_BOOTANIMATION := vendor/Lineage_Enhanced/bootanimation/bootanimation.zip
+endif
