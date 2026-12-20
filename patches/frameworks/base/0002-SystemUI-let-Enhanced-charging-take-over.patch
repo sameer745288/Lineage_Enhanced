@@ -1,0 +1,80 @@
+diff --git a/packages/SystemUI/Android.bp b/packages/SystemUI/Android.bp
+index 9382f88c3..f14f4659b 100644
+--- a/packages/SystemUI/Android.bp
++++ b/packages/SystemUI/Android.bp
+@@ -480,6 +480,7 @@ android_library {
+         "src/**/I*.aidl",
+         "compose/features/src/**/*.kt",
+         "compose/facade/enabled/src/**/*.kt",
++        ":lineage-enhanced-charging-systemui",
+     ] + select(product_variable("debuggable"), {
+         true: [":DebugJavaFiles"],
+         false: [":ReleaseJavaFiles"],
+@@ -573,6 +574,7 @@ android_library {
+         "uilatencystats_flags_core_java_lib",
+         "personalcontext_ace_visualizer",
+         "vendor.lineage.powershare-V1-java",
++        "LineageEnhancedChargingView",
+     ],
+     enable_ksp: true,
+     annotation_processor_flags: [
+diff --git a/packages/SystemUI/src/com/android/systemui/charging/WiredChargingRippleController.kt b/packages/SystemUI/src/com/android/systemui/charging/WiredChargingRippleController.kt
+index f45f3e083..b38fc6f2f 100644
+--- a/packages/SystemUI/src/com/android/systemui/charging/WiredChargingRippleController.kt
++++ b/packages/SystemUI/src/com/android/systemui/charging/WiredChargingRippleController.kt
+@@ -114,7 +114,11 @@ constructor(
+                         return
+                     }
+ 
+-                    if (!pluggedIn && nowPluggedIn) {
++                    if (
++                        !pluggedIn &&
++                            nowPluggedIn &&
++                            !EnhancedCharging.onWiredConnected(level) { startRippleWithDebounce() }
++                    ) {
+                         startRippleWithDebounce()
+                     }
+                     pluggedIn = nowPluggedIn
+diff --git a/packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java b/packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java
+index 57654d8aa..1aa7e9619 100644
+--- a/packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java
++++ b/packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java
+@@ -49,6 +49,7 @@ import com.android.systemui.biometrics.domain.BiometricsDomainLayerModule;
+ import com.android.systemui.bouncer.data.repository.BouncerRepositoryModule;
+ import com.android.systemui.bouncer.domain.interactor.BouncerInteractorModule;
+ import com.android.systemui.bouncer.ui.BouncerViewModule;
++import com.android.systemui.charging.EnhancedChargingModule;
+ import com.android.systemui.classifier.FalsingModule;
+ import com.android.systemui.clipboardoverlay.dagger.ClipboardOverlayModule;
+ import com.android.systemui.common.data.CommonDataLayerModule;
+@@ -242,6 +243,7 @@ import javax.inject.Named;
+         DisplayModule.class,
+         RootDozeModule.class,
+         DreamModule.class,
++        EnhancedChargingModule.class,
+         EventLogModule.class,
+         FalsingModule.class,
+         FlagsModule.class,
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/events/SystemEventCoordinator.kt b/packages/SystemUI/src/com/android/systemui/statusbar/events/SystemEventCoordinator.kt
+index ffe29916f..15b85aac9 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/events/SystemEventCoordinator.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/events/SystemEventCoordinator.kt
+@@ -24,6 +24,7 @@ import android.provider.DeviceConfig
+ import android.provider.DeviceConfig.NAMESPACE_PRIVACY
+ import com.android.internal.annotations.VisibleForTesting
+ import com.android.systemui.Flags
++import com.android.systemui.charging.EnhancedCharging
+ import com.android.systemui.dagger.qualifiers.Main
+ import com.android.systemui.display.dagger.SystemUIDisplaySubcomponent.DisplayAware
+ import com.android.systemui.display.dagger.SystemUIDisplaySubcomponent.PerDisplaySingleton
+@@ -146,7 +147,9 @@ constructor(
+ 
+             private fun notifyListeners(@IntRange(from = 0, to = 100) batteryLevel: Int) {
+                 // We only care about the plugged in status
+-                if (plugged) notifyPluggedIn(batteryLevel)
++                if (plugged && !EnhancedCharging.handlesWiredConnection()) {
++                    notifyPluggedIn(batteryLevel)
++                }
+             }
+         }
+ 
