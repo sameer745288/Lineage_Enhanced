@@ -34,6 +34,13 @@ ifeq ($(LINEAGE_ENHANCED_LAUNCHER),true)
 include vendor/Lineage_Enhanced/launcher/launcher.mk
 endif
 
+# Charging animation on the lock screen. Set to false before the inclusion to keep the stock effect.
+LINEAGE_ENHANCED_CHARGING ?= true
+
+ifeq ($(LINEAGE_ENHANCED_CHARGING),true)
+include vendor/Lineage_Enhanced/charging/charging.mk
+endif
+
 # Boot animation. Set to false before the inclusion to keep the LineageOS one.
 LINEAGE_ENHANCED_BOOTANIMATION ?= true
 
