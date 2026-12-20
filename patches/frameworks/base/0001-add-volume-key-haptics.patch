@@ -1,0 +1,112 @@
+diff --git a/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogControllerImpl.java b/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogControllerImpl.java
+index 43399ae43..0cc80ad2c 100644
+--- a/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogControllerImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogControllerImpl.java
+@@ -158,6 +158,7 @@ public class VolumeDialogControllerImpl implements VolumeDialogController, Dumpa
+     private final State mState = new State();
+     protected final MediaSessionsCallbacks mMediaSessionsCallbacksW;
+     private final VibratorHelper mVibrator;
++    private final VolumeKeyHaptics mKeyHaptics;
+     private final AudioSharingInteractor mAudioSharingInteractor;
+     private final JavaAdapter mJavaAdapter;
+     private final VolumeLogger mVolumeLogger;
+@@ -239,6 +240,7 @@ public class VolumeDialogControllerImpl implements VolumeDialogController, Dumpa
+         mReceiver.init();
+         updateHapticsEnabled(); // set initial state
+         mVibrator = vibrator;
++        mKeyHaptics = new VolumeKeyHaptics(vibrator);
+         mHasVibrator = mVibrator.hasVibrator();
+         mAudioService = iAudioService;
+         mVolumeControllerAdapter = volumeControllerAdapter;
+@@ -590,7 +592,11 @@ public class VolumeDialogControllerImpl implements VolumeDialogController, Dumpa
+             changed |= updateActiveStreamW(stream);
+         }
+         int lastAudibleStreamVolume = getAudioManagerStreamVolume(stream);
+-        changed |= updateStreamLevelW(stream, lastAudibleStreamVolume);
++        final boolean levelChanged = updateStreamLevelW(stream, lastAudibleStreamVolume);
++        changed |= levelChanged;
++        final StreamState keyState = streamStateW(stream);
++        mKeyHaptics.onVolumeUpdate(flags, showUI, hasVibrator(), stream, levelChanged,
++                lastAudibleStreamVolume, keyState.levelMin, keyState.levelMax);
+         changed |= checkRoutedToBluetoothW(showUI ? AudioManager.STREAM_MUSIC : stream);
+         if (changed && sendChanges) {
+             mCallbacks.onStateChanged(mState);
+diff --git a/packages/SystemUI/src/com/android/systemui/volume/VolumeKeyHaptics.java b/packages/SystemUI/src/com/android/systemui/volume/VolumeKeyHaptics.java
+new file mode 100644
+index 000000000..e638faf8a
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/volume/VolumeKeyHaptics.java
+@@ -0,0 +1,73 @@
++/*
++ * SPDX-FileCopyrightText: 2026 sameer745288
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.systemui.volume;
++
++import android.media.AudioManager;
++import android.os.VibrationAttributes;
++import android.os.VibrationEffect;
++
++import com.android.systemui.statusbar.VibratorHelper;
++
++/** Plays a tick for each volume step made with the volume keys and a bump at both ends. */
++class VolumeKeyHaptics {
++    private static final VibrationAttributes ATTRIBUTES =
++            VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH);
++    // Kept below full strength, which feels harsh
++    private static final float MIN_TICK_SCALE = 0.3f;
++    private static final float MAX_TICK_SCALE = 0.6f;
++    private static final float BUMP_SCALE = 0.75f;
++
++    private final VibratorHelper mVibrator;
++    private int mLastStream = -1;
++    private int mLastLevel = -1;
++    private boolean mBumped;
++
++    VolumeKeyHaptics(VibratorHelper vibrator) {
++        mVibrator = vibrator;
++    }
++
++    /** Call for each volume update, whether the level changed or not. */
++    void onVolumeUpdate(int flags, boolean showUi, boolean enabled, int stream,
++            boolean levelChanged, int level, int min, int max) {
++        if ((flags & AudioManager.FLAG_FROM_KEY) == 0) return;
++        if ((flags & AudioManager.FLAG_SHOW_UI) == 0) {
++            // Sent when the key is released
++            mBumped = false;
++            return;
++        }
++
++        // The level may already be known from the volume broadcast
++        final boolean stepped = levelChanged || stream != mLastStream || level != mLastLevel;
++        mLastStream = stream;
++        mLastLevel = level;
++        if (!showUi || !enabled || max <= min) return;
++
++        if (level <= min || level >= max) {
++            // Holding the key must not repeat the bump
++            if (!mBumped) {
++                vibrate(VibrationEffect.Composition.PRIMITIVE_CLICK, BUMP_SCALE,
++                        VibrationEffect.EFFECT_CLICK);
++            }
++            mBumped = true;
++        } else if (stepped) {
++            mBumped = false;
++            vibrate(VibrationEffect.Composition.PRIMITIVE_TICK, tickScale(level, min, max),
++                    VibrationEffect.EFFECT_TICK);
++        }
++    }
++
++    static float tickScale(int level, int min, int max) {
++        final float progress = (float) (level - min) / (max - min);
++        return MIN_TICK_SCALE + (MAX_TICK_SCALE - MIN_TICK_SCALE) * progress;
++    }
++
++    private void vibrate(int primitive, float scale, int fallback) {
++        final VibrationEffect effect = mVibrator.areAllPrimitivesSupported(primitive)
++                ? VibrationEffect.startComposition().addPrimitive(primitive, scale).compose()
++                : VibrationEffect.createPredefined(fallback);
++        mVibrator.vibrate(effect, ATTRIBUTES);
++    }
++}
