@@ -1,0 +1,13 @@
+//
+// SPDX-FileCopyrightText: 2026 sameer745288
+// SPDX-License-Identifier: Apache-2.0
+//
+
+package {
+    default_applicable_licenses: ["Lineage_Enhanced_license"],
+}
+
+runtime_resource_overlay {
+    name: "LineageEnhancedVolumeSliderOverlay",
+    product_specific: true,
+}
