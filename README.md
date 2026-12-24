@@ -2,8 +2,8 @@
 
 Additions to LineageOS 24 (Android 17) that stay out of the LineageOS repositories.
 It has a redesigned **About phone** page, optional **Google apps**
-(BiTGApps Core), the **Pixel lock screen clocks**, more **home screen options**, a
-**charging animation** and a **boot animation**. This is an unofficial project and not a LineageOS release. The page shows the
+(BiTGApps Core), the **Pixel lock screen clocks**, a lock screen **Live Bar**, more
+**home screen options**, a **charging animation** and a **boot animation**. This is an unofficial project and not a LineageOS release. The page shows the
 version and release type that the build itself reports.
 
 ## Install the ROM
@@ -23,15 +23,15 @@ Download the [latest release](https://github.com/sameer745288/Lineage_Enhanced/r
 
 3. Create the Google apps and clock files (see below), or set `LINEAGE_ENHANCED_GAPPS := false`
    and `LINEAGE_ENHANCED_CLOCKS := false` before that line.
-4. Run `vendor/Lineage_Enhanced/tools/enhanced.py patch apply`. The charging animation and the
-   home screen options need it.
+4. Run `vendor/Lineage_Enhanced/tools/enhanced.py patch apply`. The Live Bar, the charging
+   animation and the home screen options need it.
 5. Run `vendor/Lineage_Enhanced/tools/enhanced.py check`, then build as usual.
 
 ## Turn it off or remove it
 
 - **Off:** set `LINEAGE_ENHANCED_ABOUT`, `LINEAGE_ENHANCED_GAPPS`, `LINEAGE_ENHANCED_CLOCKS`,
-  `LINEAGE_ENHANCED_LAUNCHER`, `LINEAGE_ENHANCED_CHARGING` or `LINEAGE_ENHANCED_BOOTANIMATION` to
-  `false` before the line above.
+  `LINEAGE_ENHANCED_LAUNCHER`, `LINEAGE_ENHANCED_CHARGING`, `LINEAGE_ENHANCED_LIVEBAR` or
+  `LINEAGE_ENHANCED_BOOTANIMATION` to `false` before the line above.
 - **Removed:** run `tools/enhanced.py patch revert`, then delete that line and the manifest entry.
 
 Without the About phone feature, the build has the stock Settings app again. Run `m installclean` before the next build, so the output
@@ -59,6 +59,7 @@ does not keep the old apps.
 | `clocks/` | Pixel clocks import and the SystemUI overlay that allows them |
 | `launcher/` | Home screen options, the most used apps service and the overlay that selects it |
 | `charging/` | Charging animation, its settings page and the overlay that turns it on |
+| `livebar/` | Live Bar, its settings page and the overlay that turns it on |
 | `bootanimation/` | Boot animation, see below |
 | `settings/` | App manifest and the replaced Settings resources |
 | `tools/enhanced.py`, `compat/` | Compatibility check and its baseline |
@@ -141,6 +142,36 @@ The settings are stored per user.
 | `app/` | The settings page |
 | `overlay/` | Turns the feature on in SystemUI |
 
+## Live Bar
+
+A pill above the fingerprint sensor holds what is going on: music, live notifications, the other
+notifications and charging. Swipe up for the next card, tap to open it and hold for its options.
+It uses the Material You colors, and music uses the colors of its cover.
+**Settings > Display > Lock screen > Live bar** turns it or single cards off, per user.
+
+- It is made of the frosted glass of the notification shade and Quick Settings, and follows the same
+  switch. **Blur effects** on its page is that switch, the opposite of **Reduce blur effects** in the
+  Accessibility settings. Without a blur, also in Battery Saver, the bar is solid.
+- The notifications fold into the bar instead of the stock shelf and come out above it. A new one
+  brings its card to the front.
+- While a card is open, the big clock moves up into the small one and the wallpaper blurs like behind
+  the shade.
+- The always-on display shows only the notifications, in black and white. A tap on the pill lights
+  up the lock screen and opens them. This uses the tap sensor of the touchscreen.
+- A notification that lights up the always-on display opens the pill into a card with its text,
+  instead of the stock one below the clock. Swipe it sideways to clear it or down to put it back.
+  Otherwise it closes by itself. More of them wait below the card, only with an edge, and come
+  forward one after the other. Swipe up and down to go through them. Calls and alarms keep their stock look with their buttons. Content
+  that is hidden on the lock screen is hidden here too.
+- Wide screens with the notifications beside the clock keep the stock lock screen.
+
+| Path in `livebar/` | Content |
+| --- | --- |
+| `view/` | The bar, its cards, motion and the stored options |
+| `systemui/` | Fills the cards and controls the lock screen. The SystemUI patch below compiles it into SystemUI |
+| `app/` | The settings page |
+| `overlay/` | Turns the feature on in SystemUI |
+
 ## Boot animation
 
 `bootanimation/bootanimation.zip` replaces the LineageOS boot animation through its own
@@ -167,7 +198,7 @@ Update the file it names. If the app module changed, mirror that in `Android.bp`
 ## Patches
 
 `patches/` holds a Launcher3 crash fix, the launcher side of the home screen options, the
-vibration for the volume keys and the SystemUI side of the charging animation. The build does not apply them. Run this after every sync and before
+vibration for the volume keys and the SystemUI side of the charging animation and the Live Bar. The build does not apply them. Run this after every sync and before
 a build. It is safe to repeat, and `patch revert` removes them again:
 
 ```sh
@@ -178,7 +209,7 @@ If a sync stops at Launcher3 or frameworks/base because of local changes, revert
 
 ## Tests
 
-`atest LineageEnhancedAboutTests LineageEnhancedLauncherTests LineageEnhancedChargingTests` runs the host tests.
+`atest LineageEnhancedAboutTests LineageEnhancedLauncherTests LineageEnhancedChargingTests LineageEnhancedLiveBarTests` runs the host tests.
 
 ## Licenses
 

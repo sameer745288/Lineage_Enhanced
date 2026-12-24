@@ -41,6 +41,13 @@ ifeq ($(LINEAGE_ENHANCED_CHARGING),true)
 include vendor/Lineage_Enhanced/charging/charging.mk
 endif
 
+# Live Bar on the lock screen. Set to false before the inclusion to keep the stock lock screen.
+LINEAGE_ENHANCED_LIVEBAR ?= true
+
+ifeq ($(LINEAGE_ENHANCED_LIVEBAR),true)
+include vendor/Lineage_Enhanced/livebar/livebar.mk
+endif
+
 # Boot animation. Set to false before the inclusion to keep the LineageOS one.
 LINEAGE_ENHANCED_BOOTANIMATION ?= true
 
