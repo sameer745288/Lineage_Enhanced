@@ -2,7 +2,8 @@
 
 Additions to LineageOS 24 (Android 17) that stay out of the LineageOS repositories.
 It has a redesigned **About phone** page, optional **Google apps**
-(BiTGApps Core), the **Pixel lock screen clocks**, a lock screen **Live Bar**, more
+(BiTGApps Core), the **Pixel lock screen clocks**, a lock screen **Live Bar**, a
+**volume slider** in Quick Settings, more
 **home screen options**, a **charging animation** and a **boot animation**. This is an unofficial project and not a LineageOS release. The page shows the
 version and release type that the build itself reports.
 
@@ -23,15 +24,15 @@ Download the [latest release](https://github.com/sameer745288/Lineage_Enhanced/r
 
 3. Create the Google apps and clock files (see below), or set `LINEAGE_ENHANCED_GAPPS := false`
    and `LINEAGE_ENHANCED_CLOCKS := false` before that line.
-4. Run `vendor/Lineage_Enhanced/tools/enhanced.py patch apply`. The Live Bar, the charging
+4. Run `vendor/Lineage_Enhanced/tools/enhanced.py patch apply`. The Live Bar, the volume slider, the charging
    animation and the home screen options need it.
 5. Run `vendor/Lineage_Enhanced/tools/enhanced.py check`, then build as usual.
 
 ## Turn it off or remove it
 
 - **Off:** set `LINEAGE_ENHANCED_ABOUT`, `LINEAGE_ENHANCED_GAPPS`, `LINEAGE_ENHANCED_CLOCKS`,
-  `LINEAGE_ENHANCED_LAUNCHER`, `LINEAGE_ENHANCED_CHARGING`, `LINEAGE_ENHANCED_LIVEBAR` or
-  `LINEAGE_ENHANCED_BOOTANIMATION` to `false` before the line above.
+  `LINEAGE_ENHANCED_LAUNCHER`, `LINEAGE_ENHANCED_CHARGING`, `LINEAGE_ENHANCED_LIVEBAR`,
+  `LINEAGE_ENHANCED_VOLUME` or `LINEAGE_ENHANCED_BOOTANIMATION` to `false` before the line above.
 - **Removed:** run `tools/enhanced.py patch revert`, then delete that line and the manifest entry.
 
 Without the About phone feature, the build has the stock Settings app again. Run `m installclean` before the next build, so the output
@@ -60,6 +61,7 @@ does not keep the old apps.
 | `launcher/` | Home screen options, the most used apps service and the overlay that selects it |
 | `charging/` | Charging animation, its settings page and the overlay that turns it on |
 | `livebar/` | Live Bar, its settings page and the overlay that turns it on |
+| `volume/` | Volume slider in Quick Settings, its settings page and the overlay that turns it on |
 | `bootanimation/` | Boot animation, see below |
 | `settings/` | App manifest and the replaced Settings resources |
 | `tools/enhanced.py`, `compat/` | Compatibility check and its baseline |
@@ -172,6 +174,18 @@ It uses the Material You colors, and music uses the colors of its cover.
 | `app/` | The settings page |
 | `overlay/` | Turns the feature on in SystemUI |
 
+## Volume slider
+
+Quick Settings has a slider for the media volume right below the brightness slider, with the same
+look and haptics. **Settings > Sound & vibration > Quick Settings volume slider** has the options
+that LineageOS has for the brightness slider, per user:
+
+- **Volume slider:** never, only in the expanded Quick Settings, or always.
+- **Volume slider position:** above or below the tiles.
+
+While the slider is in view, the volume keys move it and the volume dialog stays away. The dialog
+still comes for other volumes, such as a call or a cast device.
+
 ## Boot animation
 
 `bootanimation/bootanimation.zip` replaces the LineageOS boot animation through its own
@@ -198,8 +212,8 @@ Update the file it names. If the app module changed, mirror that in `Android.bp`
 ## Patches
 
 `patches/` holds a Launcher3 crash fix, the launcher side of the home screen options, the
-vibration for the volume keys and the SystemUI side of the charging animation and the Live Bar. The build does not apply them. Run this after every sync and before
-a build. It is safe to repeat, and `patch revert` removes them again:
+vibration for the volume keys and the SystemUI side of the charging animation, the Live Bar and the
+volume slider. The build does not apply them. Run this after every sync and before a build. It is safe to repeat, and `patch revert` removes them again:
 
 ```sh
 vendor/Lineage_Enhanced/tools/enhanced.py patch apply

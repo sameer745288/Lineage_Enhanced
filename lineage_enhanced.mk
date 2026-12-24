@@ -48,6 +48,13 @@ ifeq ($(LINEAGE_ENHANCED_LIVEBAR),true)
 include vendor/Lineage_Enhanced/livebar/livebar.mk
 endif
 
+# Volume slider in Quick Settings. Set to false before the inclusion to build without it.
+LINEAGE_ENHANCED_VOLUME ?= true
+
+ifeq ($(LINEAGE_ENHANCED_VOLUME),true)
+include vendor/Lineage_Enhanced/volume/volume.mk
+endif
+
 # Boot animation. Set to false before the inclusion to keep the LineageOS one.
 LINEAGE_ENHANCED_BOOTANIMATION ?= true
 
