@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:key="enhanced_live_bar"
+        android:persistent="false"
+        android:title="@string/live_bar_enabled" />
+
+    <PreferenceCategory
+        android:key="cards"
+        android:title="@string/live_bar_cards">
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_bar"
+            android:key="enhanced_live_bar_music"
+            android:persistent="false"
+            android:summary="@string/live_bar_music_summary"
+            android:title="@string/live_bar_music_title" />
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_bar"
+            android:key="enhanced_live_bar_live"
+            android:persistent="false"
+            android:summary="@string/live_bar_live_summary"
+            android:title="@string/live_bar_live_title" />
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_bar"
+            android:key="enhanced_live_bar_notifications"
+            android:persistent="false"
+            android:summary="@string/live_bar_notifications_summary"
+            android:title="@string/live_bar_notifications_title" />
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_bar"
+            android:key="enhanced_live_bar_charging"
+            android:persistent="false"
+            android:summary="@string/live_bar_charging_summary"
+            android:title="@string/live_bar_charging_title" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="look"
+        android:title="@string/live_bar_look">
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_bar_notifications"
+            android:key="enhanced_live_bar_aod"
+            android:persistent="false"
+            android:summary="@string/live_bar_aod_summary"
+            android:title="@string/live_bar_aod_title" />
+
+        <SwitchPreferenceCompat
+            android:key="system_blur"
+            android:persistent="false"
+            android:summary="@string/live_bar_blur_summary"
+            android:title="@string/live_bar_blur_title" />
+    </PreferenceCategory>
+</PreferenceScreen>

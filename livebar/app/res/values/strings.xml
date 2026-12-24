@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="live_bar_title">Live bar</string>
+    <string name="live_bar_summary">Music, live notifications and more at the bottom of the lock screen</string>
+    <string name="live_bar_enabled">Use Live bar</string>
+    <string name="live_bar_cards">Show in the Live bar</string>
+    <string name="live_bar_music_title">Music</string>
+    <string name="live_bar_music_summary">Replaces the media player on the lock screen</string>
+    <string name="live_bar_live_title">Live notifications</string>
+    <string name="live_bar_live_summary">Calls, timers, deliveries and other things in progress</string>
+    <string name="live_bar_notifications_title">Notifications</string>
+    <string name="live_bar_notifications_summary">Collapses the notifications into the Live bar. Tap it to see them.</string>
+    <string name="live_bar_charging_title">Charging</string>
+    <string name="live_bar_charging_summary">Battery level and the time until it is full</string>
+    <string name="live_bar_look">Display</string>
+    <string name="live_bar_aod_title">Notifications on the always-on display</string>
+    <string name="live_bar_aod_summary">In black and white. A new one opens for a moment: swipe it away to clear it, or tap it to see all on the lock screen.</string>
+    <string name="live_bar_blur_title">Blur effects</string>
+    <string name="live_bar_blur_summary">Frosted glass for the Live bar, notifications and Quick Settings</string>
+    <string name="live_bar_blur_battery_saver">Off while Battery Saver is on</string>
+</resources>
