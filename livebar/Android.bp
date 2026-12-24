@@ -1,0 +1,37 @@
+//
+// SPDX-FileCopyrightText: 2026 sameer745288
+// SPDX-License-Identifier: Apache-2.0
+//
+
+package {
+    default_applicable_licenses: ["Lineage_Enhanced_license"],
+}
+
+// The bar itself and its options. Shared by SystemUI and the settings page.
+android_library {
+    name: "LineageEnhancedLiveBarView",
+    manifest: "view/AndroidManifest.xml",
+    srcs: ["view/src/**/*.kt"],
+    resource_dirs: ["view/res"],
+    platform_apis: true,
+    static_libs: [
+        "androidx.compose.animation_animation",
+        "androidx.compose.foundation_foundation",
+        "androidx.compose.material3_material3",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.ui_ui",
+    ],
+    use_resource_processor: true,
+}
+
+java_test_host {
+    name: "LineageEnhancedLiveBarTests",
+    srcs: [
+        "view/src/org/lineageos/enhanced/livebar/LiveBarTime.kt",
+        "tests/src/**/*.kt",
+    ],
+    static_libs: ["junit"],
+    test_options: {
+        unit_test: true,
+    },
+}
