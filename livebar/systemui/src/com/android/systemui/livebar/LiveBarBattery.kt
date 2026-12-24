@@ -7,6 +7,7 @@ package com.android.systemui.livebar
 
 import android.content.Context
 import android.os.RemoteException
+import android.os.SystemClock
 import android.text.format.Formatter
 import com.android.internal.app.IBatteryStats
 import com.android.systemui.dagger.qualifiers.Application
@@ -31,10 +32,12 @@ constructor(
     private val batteryController: BatteryController,
     private val batteryStats: IBatteryStats,
 ) {
-    private data class Battery(val level: Int, val charges: Boolean)
+    private data class Battery(val level: Int, val charges: Boolean, val connectedAt: Long)
 
     val card: Flow<ChargingCard?> =
         callbackFlow {
+                var wasPluggedIn: Boolean? = null
+                var connectedAt = 0L
                 val callback =
                     object : BatteryController.BatteryStateChangeCallback {
                         override fun onBatteryLevelChanged(
@@ -42,7 +45,14 @@ constructor(
                             pluggedIn: Boolean,
                             charging: Boolean,
                         ) {
-                            trySend(Battery(level, pluggedIn && (charging || level >= 100)))
+                            // The first report is how it was before.
+                            if (!pluggedIn) connectedAt = 0L
+                            else if (wasPluggedIn == false) {
+                                connectedAt = SystemClock.elapsedRealtime()
+                            }
+                            wasPluggedIn = pluggedIn
+                            val charges = pluggedIn && (charging || level >= 100)
+                            trySend(Battery(level, charges, connectedAt))
                         }
                     }
                 // Reports the current state at once.
@@ -50,7 +60,9 @@ constructor(
                 awaitClose { batteryController.removeCallback(callback) }
             }
             .conflate()
-            .map { if (it.charges) ChargingCard(it.level, timeLeft(it.level)) else null }
+            .map {
+                if (it.charges) ChargingCard(it.level, timeLeft(it.level), it.connectedAt) else null
+            }
             .distinctUntilChanged()
             .flowOn(backgroundDispatcher)
 

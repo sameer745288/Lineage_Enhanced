@@ -7,6 +7,7 @@
 
 package org.lineageos.enhanced.livebar
 
+import android.os.SystemClock
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -74,6 +75,9 @@ class LiveBarState {
 
     /** The card in front, or null for the most important one. */
     internal var frontKey by mutableStateOf<String?>(null)
+
+    /** The last charger that was welcomed with an animation. */
+    internal var welcomed = 0L
 
     /** Whether the owner should show the notifications above the bar. */
     val showsNotifications
@@ -221,6 +225,41 @@ private fun Bar(
         haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
     }
 
+    // A card that comes on its own, from wherever it is in the stack.
+    var coming by remember { mutableStateOf<String?>(null) }
+    suspend fun turnTo(key: String) {
+        coming = key
+        try {
+            swipe.animateTo(1f, motion)
+            state.frontKey = key
+            swipe.snapTo(0f)
+        } finally {
+            coming = null
+        }
+    }
+
+    // A new charger brings its card to the front for as long as the pill fills.
+    val fill = remember { ChargeFill() }
+    val connectedAt = cards.firstNotNullOfOrNull { it as? ChargingCard }?.connectedAt ?: 0L
+    LaunchedEffect(connectedAt) {
+        if (connectedAt == 0L || connectedAt == state.welcomed) return@LaunchedEffect
+        state.welcomed = connectedAt
+        // The screen can turn on much later.
+        val isNew = SystemClock.elapsedRealtime() - connectedAt < WELCOME_MS
+        if (!isNew || state.mode != LiveBarState.Mode.Pill) return@LaunchedEffect
+        val before = card.key
+        fill.play { if (before != ChargingCard.KEY) turnTo(ChargingCard.KEY) }
+        val isUntouched =
+            state.mode == LiveBarState.Mode.Pill &&
+                state.frontKey == ChargingCard.KEY &&
+                swipe.value == 0f
+        if (before != ChargingCard.KEY && isUntouched) {
+            val back = currentCards.firstOrNull { it.key == before } ?: currentCards.first()
+            if (back.key != ChargingCard.KEY) turnTo(back.key)
+        }
+    }
+    fill.Waves()
+
     val swipes =
         Modifier.pointerInput(cards.size > 1, state.mode) {
             val travel = LiveBarDefaults.Travel.toPx()
@@ -326,7 +365,8 @@ private fun Bar(
         ) {
             if (open < 0.02f && swipe.value != 0f) {
                 val moved = swipe.value
-                val next = cardAt(if (moved > 0) 1 else -1)
+                val next =
+                    cards.firstOrNull { it.key == coming } ?: cardAt(if (moved > 0) 1 else -1)
                 Pill(next, state = null, haptics = null, Modifier.fillMaxSize().graphicsLayer {
                     val behind = 1f - abs(moved)
                     alpha = abs(moved)
@@ -354,6 +394,13 @@ private fun Bar(
                     .clip(shape)
                     // The options can cover the clock, which must not shine through.
                     .background(surfaceColor(card, solid = options))
+                    .then(
+                        if (card is ChargingCard && open < 0.5f) {
+                            fill.behind(card.level, card.colors().accent)
+                        } else {
+                            Modifier
+                        }
+                    )
             ) {
                 if (open < 0.5f) {
                     Pill(
@@ -365,6 +412,7 @@ private fun Bar(
                             .graphicsLayer { alpha = (1f - open * 3f).coerceIn(0f, 1f) },
                         ownSurface = false,
                         hideArtwork = expansion > 0f,
+                        boltScale = { fill.boltScale },
                     )
                 }
                 val faded = ((open - 0.4f) / 0.6f).coerceIn(0f, 1f)
@@ -452,6 +500,9 @@ internal fun surfaceColor(card: LiveBarCard, solid: Float = 0f): Color {
 }
 
 internal val OptionsHeight = 168.dp
+
+/** Longer after connecting a charger, there is no animation. */
+private const val WELCOME_MS = 3000L
 
 private val LiveBarCard.expandedHeight: Dp
     get() =

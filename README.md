@@ -133,6 +133,8 @@ It uses the Material You colors, and music uses the colors of its cover.
   Accessibility settings. Without a blur, also in Battery Saver, the bar is solid.
 - The notifications fold into the bar instead of the stock shelf and come out above it. A new one
   brings its card to the front.
+- When a charger is connected, the charging card comes to the front for a moment and the pill fills
+  up to the battery level, together with the stock ripple.
 - While a card is open, the big clock moves up into the small one and the wallpaper blurs like behind
   the shade.
 - The always-on display shows only the notifications, in black and white. A tap on the pill lights

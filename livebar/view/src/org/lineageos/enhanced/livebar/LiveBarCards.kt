@@ -113,6 +113,7 @@ internal fun Pill(
     modifier: Modifier,
     ownSurface: Boolean = true,
     hideArtwork: Boolean = false,
+    boltScale: () -> Float = { 1f },
 ) {
     val surface =
         if (ownSurface) Modifier.clip(CircleShape).background(surfaceColor(card))
@@ -149,7 +150,7 @@ internal fun Pill(
                     BigAndSmall(time ?: card.title, if (time != null) card.title else card.text, time != null)
                 }
                 is ChargingCard -> {
-                    BoltCircle(36.dp)
+                    BoltCircle(36.dp, boltScale)
                     Spacer(Modifier.width(10.dp))
                     BigAndSmall(stringResource(R.string.livebar_percent, card.level), card.status(), true)
                 }
@@ -593,9 +594,17 @@ private fun ChargingCard.status(): String =
     }
 
 @Composable
-private fun BoltCircle(size: Dp) {
+private fun BoltCircle(size: Dp, scale: () -> Float = { 1f }) {
     val colors = LocalCardColors.current
-    Box(Modifier.size(size).background(colors.accent, CircleShape), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.size(size)
+            .graphicsLayer {
+                scaleX = scale()
+                scaleY = scaleX
+            }
+            .background(colors.accent, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
         Icon(
             painterResource(R.drawable.livebar_bolt),
             contentDescription = null,

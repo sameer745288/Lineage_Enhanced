@@ -102,10 +102,12 @@ data class NotificationsCard(
     }
 }
 
+/** [connectedAt] is the SystemClock.elapsedRealtime of the charger, or 0 if it was there before. */
 @Immutable
-data class ChargingCard(val level: Int, val timeLeft: String?) : LiveBarCard {
+data class ChargingCard(val level: Int, val timeLeft: String?, val connectedAt: Long = 0) :
+    LiveBarCard {
     override val key
-        get() = "charging"
+        get() = KEY
 
     override val order
         get() = ORDER_CHARGING
@@ -118,6 +120,10 @@ data class ChargingCard(val level: Int, val timeLeft: String?) : LiveBarCard {
 
     override val onOpen
         get() = null
+
+    companion object {
+        const val KEY = "charging"
+    }
 }
 
 private const val ORDER_CALL = 0
