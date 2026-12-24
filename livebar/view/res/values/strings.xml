@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="livebar_charging">Charging</string>
+    <string name="livebar_charged">Fully charged</string>
+    <string name="livebar_percent">%d%%</string>
+    <string name="livebar_time_left">%s until full</string>
+    <string name="livebar_play">Play</string>
+    <string name="livebar_pause">Pause</string>
+    <string name="livebar_next">Next</string>
+    <string name="livebar_previous">Previous</string>
+    <string name="livebar_position">Song position</string>
+    <string name="livebar_this_phone">This phone</string>
+    <string name="livebar_output">Media output</string>
+    <string name="livebar_expand">Expand</string>
+    <string name="livebar_options">Options</string>
+    <string name="livebar_open">Open app</string>
+    <string name="livebar_remove">Remove</string>
+    <string name="livebar_settings">Live bar settings</string>
+    <string name="livebar_clear_all">Clear all</string>
+    <plurals name="livebar_notifications">
+        <item quantity="one">%d notification</item>
+        <item quantity="other">%d notifications</item>
+    </plurals>
+</resources>
