@@ -1,0 +1,127 @@
+diff --git a/packages/SystemUI/Android.bp b/packages/SystemUI/Android.bp
+index f14f465..7ed527f 100644
+--- a/packages/SystemUI/Android.bp
++++ b/packages/SystemUI/Android.bp
+@@ -475,6 +475,7 @@ java_defaults {
+ android_library {
+     name: "SystemUI-core",
+     srcs: [
++        ":lineage-enhanced-livebar-systemui",
+         "src/**/*.kt",
+         "src/**/*.java",
+         "src/**/I*.aidl",
+@@ -567,6 +568,7 @@ android_library {
+         "androidx.activity_activity-compose",
+         "androidx.compose.animation_animation-graphics",
+         "androidx.lifecycle_lifecycle-viewmodel-compose",
++        "LineageEnhancedLiveBarView",
+         "kairos",
+         "displaylib",
+         "aconfig_settings_flags_lib",
+diff --git a/packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java b/packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java
+index 1aa7e96..9c176b5 100644
+--- a/packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java
++++ b/packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java
+@@ -86,6 +86,7 @@ import com.android.systemui.keyguard.shared.quickaffordance.KeyguardQuickAfforda
+ import com.android.systemui.keyguard.shared.quickaffordance.KeyguardQuickAffordancesMetricsLoggerImpl;
+ import com.android.systemui.keyguard.ui.composable.LockscreenContent;
+ import com.android.systemui.lineage.LineageModule;
++import com.android.systemui.livebar.EnhancedLiveBarModule;
+ import com.android.systemui.log.dagger.LogModule;
+ import com.android.systemui.log.dagger.MonitorLog;
+ import com.android.systemui.log.table.TableLogBuffer;
+@@ -266,6 +267,7 @@ import javax.inject.Named;
+         MediaRouterModule.class,
+         MotionCuesModule.class,
+         MSDLModule.class,
++        EnhancedLiveBarModule.class,
+         NotificationRowModule.class,
+         PeopleHubModule.class,
+         PeopleModule.class,
+diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/transitions/ClockSizeTransition.kt b/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/transitions/ClockSizeTransition.kt
+index 26b0665..54b40c8 100644
+--- a/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/transitions/ClockSizeTransition.kt
++++ b/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/transitions/ClockSizeTransition.kt
+@@ -34,6 +34,7 @@ import com.android.systemui.keyguard.ui.view.layout.blueprints.transitions.Intra
+ import com.android.systemui.keyguard.ui.view.layout.sections.transitions.ClockSizeTransition.SmartspaceMoveTransition.Companion.STATUS_AREA_MOVE_DOWN_MILLIS
+ import com.android.systemui.keyguard.ui.view.layout.sections.transitions.ClockSizeTransition.SmartspaceMoveTransition.Companion.STATUS_AREA_MOVE_UP_MILLIS
+ import com.android.systemui.keyguard.ui.viewmodel.KeyguardClockViewModel
++import com.android.systemui.livebar.EnhancedLiveBar
+ import com.android.systemui.log.LogBuffer
+ import com.android.systemui.log.core.Logger
+ import com.android.systemui.plugins.keyguard.ui.clocks.ClockViewIds
+@@ -62,6 +63,9 @@ class ClockSizeTransition(
+         }
+ 
+         addTransition(SmartspaceMoveTransition(config, clockViewModel, logBuffer))
++        if (config.type == Type.ClockSize) {
++            EnhancedLiveBar.animateClock(this, clockViewModel.currentClock.value)
++        }
+     }
+ 
+     abstract class VisibilityBoundsTransition(logBuffer: LogBuffer) : Transition() {
+diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/KeyguardRootViewModel.kt b/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/KeyguardRootViewModel.kt
+index 8b2ce1a..22ff588 100644
+--- a/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/KeyguardRootViewModel.kt
++++ b/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/KeyguardRootViewModel.kt
+@@ -42,6 +42,7 @@ import com.android.systemui.keyguard.shared.model.KeyguardState.PRIMARY_BOUNCER
+ import com.android.systemui.keyguard.shared.model.TransitionState.RUNNING
+ import com.android.systemui.keyguard.shared.model.TransitionState.STARTED
+ import com.android.systemui.keyguard.ui.StateToValue
++import com.android.systemui.livebar.EnhancedLiveBar
+ import com.android.systemui.minmode.MinModeManager
+ import com.android.systemui.scene.shared.flag.SceneContainerFlag
+ import com.android.systemui.scene.shared.model.Overlays
+@@ -463,7 +464,7 @@ constructor(
+                 val isBypassEnabled = flows[3] as Boolean
+                 val notifsFullyHidden = flows[4] as AnimatedValue<Boolean>
+                 val pulseExpanding = flows[5] as AnimatedValue<Boolean>
+-                val hasAodIcons = flows[6] as Boolean
++                val hasAodIcons = flows[6] as Boolean && !EnhancedLiveBar.replacesAodIcons()
+ 
+                 when {
+                     // Hide the AOD icons if we're not in the KEYGUARD state unless the screen off
+diff --git a/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/KeyguardMediaController.kt b/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/KeyguardMediaController.kt
+index 305c1e8..30df26a 100644
+--- a/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/KeyguardMediaController.kt
++++ b/packages/SystemUI/src/com/android/systemui/media/controls/ui/controller/KeyguardMediaController.kt
+@@ -43,6 +43,7 @@ import com.android.systemui.dagger.qualifiers.Background
+ import com.android.systemui.dump.DumpManager
+ import com.android.systemui.initOnBackPressedDispatcherOwner
+ import com.android.systemui.lifecycle.repeatWhenAttached
++import com.android.systemui.livebar.EnhancedLiveBar
+ import com.android.systemui.media.controls.domain.pipeline.interactor.MediaCarouselInteractor
+ import com.android.systemui.media.controls.ui.view.MediaHost
+ import com.android.systemui.media.controls.ui.view.MediaHostState
+@@ -374,7 +375,9 @@ constructor(
+             if (MediaControlsInComposeFlag.isEnabled) {
+                 isMediaVisibleOnLockscreen
+             } else {
+-                mediaHost.visible && allowMediaPlayerOnLockScreen
++                mediaHost.visible &&
++                    allowMediaPlayerOnLockScreen &&
++                    !EnhancedLiveBar.replacesMediaPlayer()
+             }
+         val isBypassNotEnabled = !bypassController.bypassEnabled
+         val useSplitShade = useSplitShade
+diff --git a/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java b/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
+index 90f9eeb..b384ca8 100644
+--- a/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
++++ b/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
+@@ -128,6 +128,7 @@ import com.android.systemui.keyguard.ui.binder.KeyguardTouchViewBinder;
+ import com.android.systemui.keyguard.ui.transitions.BlurConfig;
+ import com.android.systemui.keyguard.ui.viewmodel.DreamingToLockscreenTransitionViewModel;
+ import com.android.systemui.keyguard.ui.viewmodel.KeyguardTouchHandlingViewModel;
++import com.android.systemui.livebar.EnhancedLiveBar;
+ import com.android.systemui.media.controls.domain.pipeline.MediaDataManager;
+ import com.android.systemui.media.controls.ui.controller.KeyguardMediaController;
+ import com.android.systemui.media.controls.ui.controller.MediaHierarchyManager;
+@@ -1213,7 +1214,7 @@ public final class NotificationPanelViewController implements
+     }
+ 
+     private ClockSize computeDesiredClockSizeForSingleShade() {
+-        if (hasVisibleNotifications()) {
++        if (EnhancedLiveBar.needsSmallClock(hasVisibleNotifications())) {
+             return ClockSize.SMALL;
+         }
+         return ClockSize.LARGE;
