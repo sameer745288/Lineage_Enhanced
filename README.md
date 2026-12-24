@@ -4,7 +4,7 @@ Additions to LineageOS 24 (Android 17) that stay out of the LineageOS repositori
 It has a redesigned **About phone** page, optional **Google apps**
 (BiTGApps Core), the **Pixel lock screen clocks**, a lock screen **Live Bar**, a
 **volume slider** in Quick Settings, more
-**home screen options**, a **charging animation** and a **boot animation**. This is an unofficial project and not a LineageOS release. The page shows the
+**home screen options** and a **boot animation**. This is an unofficial project and not a LineageOS release. The page shows the
 version and release type that the build itself reports.
 
 ## Install the ROM
@@ -24,15 +24,14 @@ Download the [latest release](https://github.com/sameer745288/Lineage_Enhanced/r
 
 3. Create the Google apps and clock files (see below), or set `LINEAGE_ENHANCED_GAPPS := false`
    and `LINEAGE_ENHANCED_CLOCKS := false` before that line.
-4. Run `vendor/Lineage_Enhanced/tools/enhanced.py patch apply`. The Live Bar, the volume slider, the charging
-   animation and the home screen options need it.
+4. Run `vendor/Lineage_Enhanced/tools/enhanced.py patch apply`. The Live Bar, the volume slider and the
+   home screen options need it.
 5. Run `vendor/Lineage_Enhanced/tools/enhanced.py check`, then build as usual.
 
 ## Turn it off or remove it
 
 - **Off:** set `LINEAGE_ENHANCED_ABOUT`, `LINEAGE_ENHANCED_GAPPS`, `LINEAGE_ENHANCED_CLOCKS`,
-  `LINEAGE_ENHANCED_LAUNCHER`, `LINEAGE_ENHANCED_CHARGING`, `LINEAGE_ENHANCED_LIVEBAR`,
-  `LINEAGE_ENHANCED_VOLUME` or `LINEAGE_ENHANCED_BOOTANIMATION` to `false` before the line above.
+  `LINEAGE_ENHANCED_LAUNCHER`, `LINEAGE_ENHANCED_LIVEBAR`, `LINEAGE_ENHANCED_VOLUME` or `LINEAGE_ENHANCED_BOOTANIMATION` to `false` before the line above.
 - **Removed:** run `tools/enhanced.py patch revert`, then delete that line and the manifest entry.
 
 Without the About phone feature, the build has the stock Settings app again. Run `m installclean` before the next build, so the output
@@ -59,7 +58,6 @@ does not keep the old apps.
 | `gapps/` | BiTGApps Core import, see above |
 | `clocks/` | Pixel clocks import and the SystemUI overlay that allows them |
 | `launcher/` | Home screen options, the most used apps service and the overlay that selects it |
-| `charging/` | Charging animation, its settings page and the overlay that turns it on |
 | `livebar/` | Live Bar, its settings page and the overlay that turns it on |
 | `volume/` | Volume slider in Quick Settings, its settings page and the overlay that turns it on |
 | `bootanimation/` | Boot animation, see below |
@@ -122,27 +120,6 @@ Changes apply at once, on phones only.
   device anyway; the service stores and sends nothing. Apps hidden from the drawer are left out.
 
 The first three need the Launcher3 patches below.
-
-## Charging animation
-
-SAM appears once in the middle of the lock screen when a cable is connected, inside a ring that
-fills to the battery level. **Settings > Display > Lock screen > Charging animation** turns it off,
-plays a preview, colours the ring with Material You and sets how long it stays (5 to 10 seconds).
-The settings are stored per user.
-
-- It plays only over the visible lock screen and ends at once on unplugging, unlocking, the PIN or
-  fingerprint prompt, the shade, screen off and a user switch. It never takes touches.
-- It does not turn the screen on. It waits up to two seconds for the system to do that.
-- The stock ripple and the battery chip stay away only while it plays. They are back for wireless
-  chargers and docks, with always-on display, when it is turned off and when it cannot be shown.
-- With animations turned off in Accessibility, a still picture is shown instead.
-
-| Path in `charging/` | Content |
-| --- | --- |
-| `view/` | The animation, its timing, the artwork and the stored options |
-| `systemui/` | Decides when it plays. The SystemUI patch below compiles it into SystemUI |
-| `app/` | The settings page |
-| `overlay/` | Turns the feature on in SystemUI |
 
 ## Live Bar
 
@@ -212,8 +189,7 @@ Update the file it names. If the app module changed, mirror that in `Android.bp`
 ## Patches
 
 `patches/` holds a Launcher3 crash fix, the launcher side of the home screen options, the
-vibration for the volume keys and the SystemUI side of the charging animation, the Live Bar and the
-volume slider. The build does not apply them. Run this after every sync and before a build. It is safe to repeat, and `patch revert` removes them again:
+vibration for the volume keys and the SystemUI side of the Live Bar and the volume slider. The build does not apply them. Run this after every sync and before a build. It is safe to repeat, and `patch revert` removes them again:
 
 ```sh
 vendor/Lineage_Enhanced/tools/enhanced.py patch apply
@@ -223,7 +199,7 @@ If a sync stops at Launcher3 or frameworks/base because of local changes, revert
 
 ## Tests
 
-`atest LineageEnhancedAboutTests LineageEnhancedLauncherTests LineageEnhancedChargingTests LineageEnhancedLiveBarTests` runs the host tests.
+`atest LineageEnhancedAboutTests LineageEnhancedLauncherTests LineageEnhancedLiveBarTests` runs the host tests.
 
 ## Licenses
 
