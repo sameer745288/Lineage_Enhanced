@@ -1,0 +1,41 @@
+/*
+ * SPDX-FileCopyrightText: 2026 sameer745288
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package com.android.systemui.livebar
+
+import android.transition.TransitionSet
+import com.android.systemui.plugins.keyguard.ui.clocks.ClockController
+
+/** The questions that the lock screen of Android asks the Live Bar. Without a host nothing changes. */
+object EnhancedLiveBar {
+
+    interface Host {
+        fun needsSmallClock(stock: Boolean): Boolean
+
+        fun replacesMediaPlayer(): Boolean
+
+        fun replacesAodIcons(): Boolean
+
+        fun animatesClock(): Boolean
+    }
+
+    /** Set once on the main thread, before the lock screen exists. */
+    @Volatile var host: Host? = null
+
+    /** [stock] is whether Android would make room for notifications or media. */
+    @JvmStatic
+    fun needsSmallClock(stock: Boolean): Boolean = host?.needsSmallClock(stock) ?: stock
+
+    fun replacesMediaPlayer(): Boolean = host?.replacesMediaPlayer() == true
+
+    fun replacesAodIcons(): Boolean = host?.replacesAodIcons() == true
+
+    /** Lets the big clock move into the small one instead of only fading. */
+    fun animateClock(transitions: TransitionSet, clock: ClockController?) {
+        if (clock != null && host?.animatesClock() == true) {
+            ClockCollapseTransition.replaceFades(transitions, clock)
+        }
+    }
+}

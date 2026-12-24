@@ -24,6 +24,12 @@ android_library {
     use_resource_processor: true,
 }
 
+// Compiled into SystemUI-core by the frameworks/base patch.
+filegroup {
+    name: "lineage-enhanced-livebar-systemui",
+    srcs: ["systemui/src/**/*.kt"],
+}
+
 java_test_host {
     name: "LineageEnhancedLiveBarTests",
     srcs: [
