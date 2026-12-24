@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="volume_slider_title">Quick Settings volume slider</string>
+    <string name="volume_slider_summary">Media volume next to the brightness slider</string>
+    <!-- The same words as for the brightness slider of LineageOS. -->
+    <string name="volume_slider_show_title">Volume slider</string>
+    <string name="volume_slider_show_never">Never show</string>
+    <string name="volume_slider_show_expanded">Show when expanded</string>
+    <string name="volume_slider_show_always">Show always</string>
+    <string name="volume_slider_position_title">Volume slider position</string>
+    <string name="volume_slider_position_top">Top</string>
+    <string name="volume_slider_position_bottom">Bottom</string>
+</resources>

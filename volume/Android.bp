@@ -24,3 +24,22 @@ filegroup {
         "systemui/src/**/*.kt",
     ],
 }
+
+android_app {
+    name: "LineageEnhancedVolumeSlider",
+    manifest: "app/AndroidManifest.xml",
+    srcs: [
+        "app/src/**/*.kt",
+        "options/src/**/*.kt",
+    ],
+    resource_dirs: ["app/res"],
+    platform_apis: true,
+    certificate: "platform",
+    system_ext_specific: true,
+    static_libs: [
+        "SettingsLibCollapsingToolbarBaseActivity",
+        "SettingsLibSettingsTheme",
+        "androidx.preference_preference",
+    ],
+    use_resource_processor: true,
+}
