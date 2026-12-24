@@ -1,0 +1,202 @@
+diff --git a/packages/SystemUI/Android.bp b/packages/SystemUI/Android.bp
+index 7ed527f..d38e66f 100644
+--- a/packages/SystemUI/Android.bp
++++ b/packages/SystemUI/Android.bp
+@@ -485,7 +485,7 @@ android_library {
+     ] + select(product_variable("debuggable"), {
+         true: [":DebugJavaFiles"],
+         false: [":ReleaseJavaFiles"],
+-    }),
++    }) + [":lineage-enhanced-volume-systemui"],
+     defaults: ["SystemUI-srcs-defaults"],
+     static_libs: [
+         "//frameworks/libs/systemui:compilelib",
+@@ -572,6 +572,7 @@ android_library {
+         "kairos",
+         "displaylib",
+         "aconfig_settings_flags_lib",
++        "LineageEnhancedVolumeRes",
+         "SurfaceEffectsComposeLib",
+         "uilatencystats_flags_core_java_lib",
+         "personalcontext_ace_visualizer",
+diff --git a/packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java b/packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java
+index 9c176b5..3f7ea51 100644
+--- a/packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java
++++ b/packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java
+@@ -183,6 +183,7 @@ import com.android.systemui.util.kotlin.SysUICoroutinesModule;
+ import com.android.systemui.util.reference.ReferenceModule;
+ import com.android.systemui.util.sensors.SensorModule;
+ import com.android.systemui.util.settings.SettingsProxy;
++import com.android.systemui.volume.enhanced.EnhancedVolumeModule;
+ import com.android.systemui.wallet.dagger.WalletModule;
+ import com.android.systemui.wmshell.BubblesManager;
+ import com.android.wm.shell.bubbles.Bubbles;
+@@ -313,6 +314,7 @@ import javax.inject.Named;
+         UserDomainLayerModule.class,
+         UserModule.class,
+         UtilModule.class,
++        EnhancedVolumeModule.class,
+         NoteTaskModule.class,
+         WalletModule.class,
+         LowLightModule.class,
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt b/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt
+index 7e5adc5..5819d0d 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt
+@@ -162,6 +162,7 @@ import com.android.systemui.util.asIndenting
+ import com.android.systemui.util.kotlin.pairwise
+ import com.android.systemui.util.printSection
+ import com.android.systemui.util.println
++import com.android.systemui.volume.enhanced.EnhancedVolume
+ import java.io.PrintWriter
+ import java.util.function.Consumer
+ import javax.inject.Inject
+@@ -575,6 +576,7 @@ constructor(
+                     if (fullWidth) 0 else rightInset,
+                     cornerRadius,
+                 )
++        EnhancedVolume.onNotificationsMoved(visible, top)
+     }
+ 
+     override fun isFullyCollapsed(): Boolean {
+@@ -783,6 +785,7 @@ constructor(
+                             tiles = Tiles,
+                             media = Media,
+                             mediaInRow = viewModel.qqsMediaInRow,
++                            volume = { VolumeSlider() },
+                         )
+                     }
+                 }
+@@ -911,6 +914,7 @@ constructor(
+                                 tiles = TileGrid,
+                                 media = Media,
+                                 mediaInRow = viewModel.qsMediaInRow,
++                                volume = { VolumeSlider() },
+                             )
+                         }
+                     }
+@@ -964,6 +968,26 @@ constructor(
+         }
+     }
+ 
++    @Composable
++    private fun ContentScope.VolumeSlider() {
++        Element(EnhancedVolume.Element, Modifier) {
++            Box(
++                Modifier.systemGestureExclusionInShade(
++                    enabled = {
++                        layoutState.transitionState is TransitionState.Idle &&
++                            viewModel.isNotTransitioning
++                    }
++                )
++            ) {
++                AlwaysDarkMode {
++                    EnhancedVolume.Slider {
++                        viewModel.isQsVisibleAndAnyShadeExpanded && !viewModel.isEditing
++                    }
++                }
++            }
++        }
++    }
++
+     @Composable
+     private fun EditModeElement(modifier: Modifier = Modifier) {
+         // No need for top padding, the Scaffold inside takes care of the correct insets
+@@ -1444,6 +1468,7 @@ fun QuickQuickSettingsLayout(
+     tiles: @Composable () -> Unit,
+     media: @Composable () -> Unit,
+     mediaInRow: Boolean,
++    volume: @Composable () -> Unit = {},
+ ) {
+     val brightnessSettings = rememberQsBrightnessSettings()
+     val sliderAtTop = brightnessSettings.sliderAtTop
+@@ -1453,6 +1478,9 @@ fun QuickQuickSettingsLayout(
+         if (showSlider == 2 && sliderAtTop) {
+             brightness()
+         }
++        if (EnhancedVolume.isAt(top = true, expanded = false)) {
++            volume()
++        }
+ 
+         if (mediaInRow) {
+             Row(
+@@ -1470,6 +1498,9 @@ fun QuickQuickSettingsLayout(
+         if (showSlider == 2 && !sliderAtTop) {
+             brightness()
+         }
++        if (EnhancedVolume.isAt(top = false, expanded = false)) {
++            volume()
++        }
+     }
+ }
+ 
+@@ -1481,6 +1512,7 @@ fun QuickSettingsLayout(
+     tiles: @Composable () -> Unit,
+     media: @Composable () -> Unit,
+     mediaInRow: Boolean,
++    volume: @Composable () -> Unit = {},
+ ) {
+     val brightnessSettings = rememberQsBrightnessSettings()
+     val sliderAtTop = brightnessSettings.sliderAtTop
+@@ -1493,6 +1525,9 @@ fun QuickSettingsLayout(
+         if (showSlider != 0 && sliderAtTop) {
+             brightness()
+         }
++        if (EnhancedVolume.isAt(top = true, expanded = true)) {
++            volume()
++        }
+ 
+         if (mediaInRow) {
+             Row(
+@@ -1502,11 +1537,17 @@ fun QuickSettingsLayout(
+                 Box(modifier = Modifier.weight(1f)) { tiles() }
+                 Box(modifier = Modifier.weight(1f)) { media() }
+             }
++            if (EnhancedVolume.isAt(top = false, expanded = true)) {
++                volume()
++            }
+         } else {
+             tiles()
+             if (showSlider != 0 && !sliderAtTop) {
+                 brightness()
+             }
++            if (EnhancedVolume.isAt(top = false, expanded = true)) {
++                volume()
++            }
+             media()
+         }
+     }
+diff --git a/packages/SystemUI/src/com/android/systemui/volume/dialog/domain/interactor/VolumeDialogVisibilityInteractor.kt b/packages/SystemUI/src/com/android/systemui/volume/dialog/domain/interactor/VolumeDialogVisibilityInteractor.kt
+index 8470597..adefac5 100644
+--- a/packages/SystemUI/src/com/android/systemui/volume/dialog/domain/interactor/VolumeDialogVisibilityInteractor.kt
++++ b/packages/SystemUI/src/com/android/systemui/volume/dialog/domain/interactor/VolumeDialogVisibilityInteractor.kt
+@@ -34,6 +34,7 @@ import com.android.systemui.volume.dialog.shared.model.VolumeDialogVisibilityMod
+ import com.android.systemui.volume.dialog.shared.model.VolumeDialogVisibilityModel.Invisible
+ import com.android.systemui.volume.dialog.shared.model.VolumeDialogVisibilityModel.Visible
+ import com.android.systemui.volume.dialog.utils.VolumeTracer
++import com.android.systemui.volume.enhanced.EnhancedVolume
+ import javax.inject.Inject
+ import kotlin.time.Duration
+ import kotlin.time.Duration.Companion.milliseconds
+@@ -84,7 +85,7 @@ constructor(
+     private val mutableDismissDialogEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+     val dialogVisibility: Flow<VolumeDialogVisibilityModel> =
+         repository.dialogVisibility
+-            .onEach { controller.notifyVisible(it is Visible) }
++            .onEach { controller.notifyVisible(EnhancedVolume.onDialogVisible(it is Visible)) }
+             .stateIn(coroutineScope, SharingStarted.Eagerly, Invisible)
+ 
+     init {
+@@ -97,6 +98,12 @@ constructor(
+             )
+             .mapNotNull { event ->
+                 val visibilityModel = event.toVisibilityModel()
++                if (
++                    visibilityModel is Visible &&
++                        EnhancedVolume.replacesDialog(visibilityModel.reason)
++                ) {
++                    return@mapNotNull null
++                }
+ 
+                 // If volume slider in QS is not supposed to be shown, or if the event doesn't map
+                 // to a Visible state, then we don't need to check for QS visibility.
