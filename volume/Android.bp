@@ -1,0 +1,26 @@
+//
+// SPDX-FileCopyrightText: 2026 sameer745288
+// SPDX-License-Identifier: Apache-2.0
+//
+
+package {
+    default_applicable_licenses: ["Lineage_Enhanced_license"],
+}
+
+// Only the switch that the overlay turns on.
+android_library {
+    name: "LineageEnhancedVolumeRes",
+    manifest: "AndroidManifest.xml",
+    resource_dirs: ["res"],
+    platform_apis: true,
+    use_resource_processor: true,
+}
+
+// Compiled into SystemUI-core by the frameworks/base patch.
+filegroup {
+    name: "lineage-enhanced-volume-systemui",
+    srcs: [
+        "options/src/**/*.kt",
+        "systemui/src/**/*.kt",
+    ],
+}

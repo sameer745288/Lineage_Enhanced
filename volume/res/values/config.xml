@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Turned on by LineageEnhancedVolumeSliderOverlay. Without it Quick Settings stays as it is. -->
+    <bool name="config_enhancedVolumeSlider">false</bool>
+</resources>
