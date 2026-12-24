@@ -73,7 +73,7 @@ class LiveBarView(
         addView(barBlur.view, LayoutParams(0, 0))
         addView(clearAllBlur.view, LayoutParams(0, 0))
         addView(
-            ComposeView(context).apply { setContent { PlatformTheme { Content() } } },
+            ComposeView(context).apply { setContent { PlatformTheme { Bars() } } },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT),
         )
     }
@@ -170,8 +170,9 @@ class LiveBarView(
         }
     }
 
+    // Not "Content": ComposeView has a function with that name, which would be called instead.
     @Composable
-    private fun Content() {
+    private fun Bars() {
         val lockScreenAlpha by viewModel.lockScreenAlpha.collectAsStateWithLifecycle(0f)
         val aodAlpha by viewModel.aodAlpha.collectAsStateWithLifecycle(0f)
         val isOnLockScreen by remember { derivedStateOf { lockScreenAlpha > 0f } }
