@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Turned on by LineageEnhancedLiveBarOverlay. Without it SystemUI keeps the stock lock screen. -->
+    <bool name="config_enhancedLiveBar">false</bool>
+
+    <item name="enhanced_live_bar" type="id" />
+    <item name="enhanced_live_bar_backdrop" type="id" />
+</resources>
