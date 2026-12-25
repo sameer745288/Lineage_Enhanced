@@ -76,6 +76,7 @@ class LiveBarSettingsFragment : SettingsBasePreferenceFragment() {
 
     override fun onStart() {
         super.onStart()
+        preview?.loadWallpaper()
         updateBlur()
         requireActivity()
             .windowManager

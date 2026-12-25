@@ -29,6 +29,12 @@ class LiveBarSettingsPreview(private val context: Context) {
                 this.cards = cards
                 update()
             }
+        }
+    }
+
+    /** Also after the user came back, maybe with another one. */
+    fun loadWallpaper() {
+        thread(name = "LiveBarWallpaper") {
             val wallpaper =
                 PreviewBox.loadWallpaper(
                     context,

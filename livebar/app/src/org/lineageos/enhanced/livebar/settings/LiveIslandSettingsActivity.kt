@@ -47,6 +47,11 @@ class LiveIslandSettingsFragment : SettingsBasePreferenceFragment() {
         return PreviewBox.above(list, preview.view)
     }
 
+    override fun onStart() {
+        super.onStart()
+        preview?.loadWallpaper()
+    }
+
     override fun onDestroyView() {
         preview = null
         super.onDestroyView()

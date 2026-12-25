@@ -24,6 +24,10 @@ class LiveIslandSettingsPreview(private val context: Context) {
 
     init {
         update()
+    }
+
+    /** Also after the user came back, maybe with another one. */
+    fun loadWallpaper() {
         thread(name = "LiveIslandPreview") {
             val wallpaper =
                 PreviewBox.loadWallpaper(
