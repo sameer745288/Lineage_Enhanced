@@ -7,7 +7,7 @@ package {
     default_applicable_licenses: ["Lineage_Enhanced_license"],
 }
 
-// The bar itself and its options. Shared by SystemUI and the settings page.
+// The bar, the island and their options. Shared by SystemUI, the launcher and the settings pages.
 android_library {
     name: "LineageEnhancedLiveBarView",
     manifest: "view/AndroidManifest.xml",
@@ -20,6 +20,8 @@ android_library {
         "androidx.compose.material3_material3",
         "androidx.compose.runtime_runtime",
         "androidx.compose.ui_ui",
+        "androidx.lifecycle_lifecycle-runtime",
+        "androidx.savedstate_savedstate",
     ],
     use_resource_processor: true,
 }

@@ -190,6 +190,8 @@ Charging shows for a moment after a charger is connected. The lock screen has th
   the chips that Android shows for the same things. The chip for sharing the screen with an app stays.
 - The page of the island shows it from close up, above the switches, like the page of the Live Bar.
   Every switch changes it at once.
+- The preview of the home screen in Wallpaper & style has the island too, with examples. It is not
+  in the one of the lock screen, because the island is not there either.
 - It needs a camera hole in the middle of the upper edge. Other devices keep the stock status bar.
 
 It uses the cards of the Live Bar, so its code is in `livebar/` too, in the files that start with
@@ -234,8 +236,10 @@ Update the file it names. If the app module changed, mirror that in `Android.bp`
 
 ## Patches
 
-`patches/` holds a Launcher3 crash fix, the launcher side of the home screen options, the
-vibration for the volume keys and the SystemUI side of the Live Bar, the volume slider and the Live Island. The build does not apply them. Run this after every sync and before a build. It is safe to repeat, and `patch revert` removes them again:
+`patches/` holds a Launcher3 crash fix, the launcher side of the home screen options and of the Live
+Island's preview, the vibration for the volume keys and the SystemUI side of the Live Bar, the volume
+slider and the Live Island. The build does not apply them. Run this after every sync and before a
+build. It is safe to repeat, and `patch revert` removes them again:
 
 ```sh
 vendor/Lineage_Enhanced/tools/enhanced.py patch apply
