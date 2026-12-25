@@ -39,6 +39,7 @@ import dagger.Lazy
 import java.io.PrintWriter
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -196,7 +197,8 @@ constructor(
     var isOnAodPill: (Float, Float) -> Boolean = { _, _ -> false }
 
     private var opensAfterWaking = false
-    private val notificationList = MutableStateFlow<View?>(null)
+    private var clearing: Job? = null
+    private val notificationList = MutableStateFlow<ViewGroup?>(null)
 
     override fun start() {
         if (!isAvailable) return
@@ -269,10 +271,30 @@ constructor(
     }
 
     fun onRemove(card: LiveBarCard) {
-        if (card is NotificationsCard) {
-            notifCollection.get().dismissAllNotifications(selectedUserInteractor.getSelectedUserId())
-        } else {
+        if (card !is NotificationsCard) {
             removed.value += card.key
+        } else if (clearing?.isActive != true) {
+            clearing = scope.launch { clearNotifications() }
+        }
+    }
+
+    /** First they swipe out, then the list goes back into the bar, which turns to the next card. */
+    private suspend fun clearNotifications() {
+        val user = selectedUserInteractor.getSelectedUserId()
+        try {
+            var isLast = true
+            if (bar.showsNotifications) {
+                isLast = list.swipeOut()
+                bar.collapse()
+                delay(CLOSE_MS)
+            }
+            if (isLast) {
+                bar.putAway(NotificationsCard.KEY)
+                delay(TURN_MS)
+            }
+        } finally {
+            notifCollection.get().dismissAllNotifications(user)
+            list.endClearing()
         }
     }
 
@@ -469,6 +491,9 @@ constructor(
         const val CLOSED_SCALE = 0.6f
         const val OPEN_MS = 400L
         const val CLOSE_MS = 200L
+
+        /** Until the bar has turned to the next card. */
+        const val TURN_MS = 400L
         const val FADE_OUT_MS = 500L
     }
 }

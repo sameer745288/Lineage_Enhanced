@@ -135,6 +135,8 @@ It uses the Material You colors, and music uses the colors of its cover.
   of the pill, stands on it and grows upwards. It has all notifications, also when Android is set to
   the compact lock screen, and scrolls if they do not fit below the clock. A notification that is
   expanded stays in view. A new one brings its card to the front.
+  The button beside the pill clears them: they swipe out one after the other like in Android, the
+  list goes back into the pill and the bar turns to the next card.
 - When a charger is connected, the charging card comes to the front for a moment and the pill fills
   up to the battery level, together with the stock ripple.
 - The line of text of the lock screen moves below the fingerprint sensor. It leaves the charging to

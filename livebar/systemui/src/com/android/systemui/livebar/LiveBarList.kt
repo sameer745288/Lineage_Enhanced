@@ -15,18 +15,26 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.OverScroller
+import androidx.core.view.children
 import com.android.systemui.common.shared.model.NotificationContainerBounds
 import com.android.systemui.dagger.SysUISingleton
 import com.android.systemui.dagger.qualifiers.Application
+import com.android.systemui.res.R as SysUIR
+import com.android.systemui.statusbar.notification.row.ExpandableNotificationRow
+import com.android.systemui.statusbar.notification.row.ExpandableView
+import com.android.systemui.statusbar.notification.stack.NotificationStackScrollLayout
 import com.android.systemui.statusbar.notification.stack.domain.interactor.SharedNotificationContainerInteractor
+import java.util.function.Consumer
 import javax.inject.Inject
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.withTimeoutOrNull
 import org.lineageos.enhanced.livebar.LiveBarDefaults
 
 /**
@@ -56,7 +64,13 @@ constructor(
     private var range = 0f
     private var top = 0f
     private var bottom = 0f
-    private var container: View? = null
+    private var container: ViewGroup? = null
+    private var rows: NotificationStackScrollLayout? = null
+    private var isClearing = false
+
+    /** How far a notification is swiped sideways, up to where it has left the edges. */
+    private var pull = 0f
+    private var pulledAt = 0L
     private var listTop = 0f
     private var content = 0
 
@@ -81,10 +95,15 @@ constructor(
     val pillCenter
         get() = bottom + gap + LiveBarDefaults.PillHeight.value / 2 * density
 
-    fun show(container: View, state: State) {
+    fun show(container: ViewGroup, state: State) {
         if (this.container !== container) {
             this.container = container
+            rows = container.findViewById(SysUIR.id.notification_stack_scroller)
             container.outlineProvider = edges
+            container.viewTreeObserver.addOnPreDrawListener {
+                followSwipe()
+                true
+            }
         }
         if (this.state.value != state) {
             stop()
@@ -158,7 +177,7 @@ constructor(
     private val edges =
         object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
-                val side = (LiveBarDefaults.SideMargin.value * density).roundToInt()
+                val side = (LiveBarDefaults.SideMargin.value * density - pull).roundToInt()
                 outline.setRoundRect(
                     side,
                     top.roundToInt(),
@@ -169,8 +188,78 @@ constructor(
             }
         }
 
+    /**
+     * The edges of a list that scrolls give way to a notification that is swiped sideways, or they
+     * would cut it off.
+     */
+    private fun followSwipe() {
+        val container = container ?: return
+        if (!container.clipToOutline) {
+            pull = 0f
+            return
+        }
+        val farthest =
+            rows?.children?.maxOfOrNull { abs((it as? ExpandableView)?.translation ?: 0f) } ?: 0f
+        val target = farthest.coerceAtMost((LiveBarDefaults.SideMargin.value + RADIUS_DP) * density)
+        val now = SystemClock.uptimeMillis()
+        if (target != pull) {
+            // Out with the notification, but not back in one step when it is gone.
+            val step = (now - pulledAt).coerceIn(1, MAX_FRAME_MS) * PULL_BACK_DP_PER_MS * density
+            pull = maxOf(target, pull - step)
+            container.invalidateOutline()
+            container.postInvalidateOnAnimation()
+        }
+        pulledAt = now
+    }
+
+    /**
+     * Swipes everything out that can be cleared, the way Android does it: one after the other and
+     * faster and faster, beginning at the bar. Returns whether nothing else is in the list.
+     */
+    suspend fun swipeOut(): Boolean {
+        val list = rows ?: return false
+        val all = list.children.filterIsInstance<ExpandableNotificationRow>().toList()
+        val leaving =
+            all.filter { isInView(it) }
+                .flatMap { row ->
+                    val children = if (row.areChildrenExpanded()) row.attachedChildren else null
+                    listOf(row) + children.orEmpty()
+                }
+                .filter { it.canBeCleared() }
+        if (leaving.isNotEmpty()) {
+            stop()
+            isClearing = true
+            // The notifications go all at once in the end, not each after its swipe.
+            list.setClearAllInProgress(true)
+            val isOut = CompletableDeferred<Unit>()
+            var step = FIRST_STEP_MS
+            var delay = 0
+            leaving.asReversed().forEachIndexed { i, row ->
+                val end = Consumer<Boolean> { if (i == leaving.lastIndex) isOut.complete(Unit) }
+                list.dismissViewAnimated(row, end, delay, SWIPE_MS)
+                step = maxOf(LAST_STEP_MS, step - STEP_DECREMENT_MS)
+                delay += step
+            }
+            withTimeoutOrNull(delay + SWIPE_MS + MAX_WAIT_MS) { isOut.await() }
+        }
+        return all.all { it.canBeCleared() }
+    }
+
+    /** After [swipeOut], once the notifications are gone. */
+    fun endClearing() {
+        isClearing = false
+        rows?.setClearAllInProgress(false)
+    }
+
+    private fun ExpandableNotificationRow.canBeCleared() =
+        !areGutsExposed() && hasFinishedInitialization() && canViewBeCleared()
+
+    private fun isInView(row: ExpandableView) =
+        row.visibility == View.VISIBLE && row.y < bottom && row.y + row.actualHeight > top
+
     /** Whether this touch scrolls the list instead of reaching the notifications. */
     fun interceptsTouch(container: ViewGroup, event: MotionEvent): Boolean {
+        if (isClearing) return true
         touchTime = SystemClock.uptimeMillis()
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -209,7 +298,7 @@ constructor(
     }
 
     fun onTouch(container: ViewGroup, event: MotionEvent): Boolean {
-        if (!isTouched) return false
+        if (!isTouched) return isClearing
         when (event.actionMasked) {
             MotionEvent.ACTION_MOVE -> {
                 // Between two notifications nothing else sees the touch before.
@@ -286,5 +375,15 @@ constructor(
         /** From the button that expands a notification to its edges, while it is small. */
         const val ROW_HALF_DP = 44f
         const val EXPAND_MS = 1000L
+
+        const val PULL_BACK_DP_PER_MS = 0.3f
+        const val MAX_FRAME_MS = 32L
+
+        /** As in NotificationStackScrollLayout.clearNotifications. */
+        const val FIRST_STEP_MS = 60
+        const val STEP_DECREMENT_MS = 5
+        const val LAST_STEP_MS = 30
+        const val SWIPE_MS = 200L
+        const val MAX_WAIT_MS = 500L
     }
 }

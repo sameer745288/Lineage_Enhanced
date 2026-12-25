@@ -76,6 +76,9 @@ class LiveBarState {
     /** The card in front, or null for the most important one. */
     internal var frontKey by mutableStateOf<String?>(null)
 
+    /** The card that the owner is about to take away. */
+    internal var leaving by mutableStateOf<String?>(null)
+
     /** The last charger that was welcomed with an animation. */
     internal var welcomed = 0L
 
@@ -100,6 +103,11 @@ class LiveBarState {
 
     fun collapse() {
         mode = Mode.Pill
+    }
+
+    /** Turns to the next card before the owner takes this one away. */
+    fun putAway(key: String) {
+        leaving = key
     }
 
     /** Starts over with the most important card. */
@@ -133,7 +141,8 @@ object LiveBarDefaults {
  * behind [onClearAllMoved], which reports those of the round button beside it and how visible it
  * is. [wallpaperText] is for what stands directly on the wallpaper. The cover shrinks to keep
  * everything within [maxExpandedHeight], so that it ends below the clock. [torch] draws the torch
- * with the slider for its brightness.
+ * with the slider for its brightness. An open list of notifications stays open for [onRemove],
+ * which can swipe them out before it closes the list.
  */
 @Composable
 fun LiveBar(
@@ -241,6 +250,12 @@ private fun Bar(
         }
     }
 
+    LaunchedEffect(state.leaving) {
+        val isInFront = state.leaving == card.key && state.mode == LiveBarState.Mode.Pill
+        if (isInFront && cards.size > 1) turnTo(cardAt(1).key)
+        state.leaving = null
+    }
+
     // A new charger brings its card to the front for as long as the pill fills.
     val fill = remember { ChargeFill() }
     val connectedAt = cards.firstNotNullOfOrNull { it as? ChargingCard }?.connectedAt ?: 0L
@@ -346,7 +361,6 @@ private fun Bar(
                         transformOrigin = TransformOrigin(1f, 0.5f)
                     },
             ) {
-                state.collapse()
                 onRemove(card)
             }
         }
