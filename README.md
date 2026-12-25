@@ -7,6 +7,90 @@ It has a redesigned **About phone** page, optional **Google apps**
 **home screen options** and a **boot animation**. This is an unofficial project and not a LineageOS release. The page shows the
 version and release type that the build itself reports.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/live-bar-music.png" width="200" alt="Live Bar"><br>Live Bar</td>
+    <td align="center"><img src="docs/screenshots/live-bar-music-open.png" width="200" alt="Live Bar, open"><br>Live Bar, open</td>
+    <td align="center"><img src="docs/screenshots/live-bar-torch.png" width="200" alt="Live Bar with the torch"><br>Live Bar with the torch</td>
+    <td align="center"><img src="docs/screenshots/live-island-torch.png" width="200" alt="Live Island"><br>Live Island</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/live-island-torch-open.png" width="200" alt="Live Island, open"><br>Live Island, open</td>
+    <td align="center"><img src="docs/screenshots/quick-settings.png" width="200" alt="Quick Settings with the volume slider"><br>Quick Settings with the volume slider</td>
+    <td align="center"><img src="docs/screenshots/about-phone.png" width="200" alt="About phone"><br>About phone</td>
+    <td align="center"><img src="docs/screenshots/dock-and-app-drawer.png" width="200" alt="Home screen options"><br>Home screen options</td>
+  </tr>
+</table>
+
+<details>
+<summary>More of the Live Bar, the Live Island and About phone</summary>
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/live-bar-settings.png" width="200" alt="Live Bar settings"><br>Live Bar settings</td>
+    <td align="center"><img src="docs/screenshots/live-island-settings.png" width="200" alt="Live Island settings"><br>Live Island settings</td>
+    <td align="center"><img src="docs/screenshots/live-island-settings-scrolled.png" width="200" alt="Live Island settings, scrolled"><br>Live Island settings, scrolled</td>
+    <td align="center"><img src="docs/screenshots/live-island-home.png" width="200" alt="Live Island with torch and music"><br>Live Island with torch and music</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/notification-shade.png" width="200" alt="Notification shade"><br>Notification shade</td>
+    <td align="center"><img src="docs/screenshots/about-phone-scrolled.png" width="200" alt="About phone, scrolled"><br>About phone, scrolled</td>
+  </tr>
+</table>
+
+</details>
+
+<details>
+<summary>AsteroidsParts: Glyph interface and Assist key</summary>
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/asteroidsparts.png" width="200" alt="AsteroidsParts"><br>AsteroidsParts</td>
+    <td align="center"><img src="docs/screenshots/glyph-interface.png" width="200" alt="Glyph interface"><br>Glyph interface</td>
+    <td align="center"><img src="docs/screenshots/glyph-personalization.png" width="200" alt="Personalization"><br>Personalization</td>
+    <td align="center"><img src="docs/screenshots/glyph-calls.png" width="200" alt="Calls"><br>Calls</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/glyph-notifications.png" width="200" alt="Notifications"><br>Notifications</td>
+    <td align="center"><img src="docs/screenshots/glyph-flip.png" width="200" alt="Flip to Glyph"><br>Flip to Glyph</td>
+    <td align="center"><img src="docs/screenshots/glyph-charging.png" width="200" alt="Charging"><br>Charging</td>
+    <td align="center"><img src="docs/screenshots/glyph-progress.png" width="200" alt="Progress"><br>Progress</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/glyph-music.png" width="200" alt="Music & audio"><br>Music & audio</td>
+    <td align="center"><img src="docs/screenshots/glyph-schedule.png" width="200" alt="Schedule"><br>Schedule</td>
+    <td align="center"><img src="docs/screenshots/glyph-auto-generator.png" width="200" alt="Auto Generator"><br>Auto Generator</td>
+    <td align="center"><img src="docs/screenshots/assist-key.png" width="200" alt="Assist key"><br>Assist key</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/assist-key-off.png" width="200" alt="Turned off"><br>Turned off</td>
+    <td align="center"><img src="docs/screenshots/assist-key-functions.png" width="200" alt="Functions"><br>Functions</td>
+    <td align="center"><img src="docs/screenshots/assist-key-apps.png" width="200" alt="Apps"><br>Apps</td>
+    <td align="center"><img src="docs/screenshots/glyph-tour-1.png" width="200" alt="Glyph tour, page 1"><br>Glyph tour, page 1</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/glyph-tour-2.png" width="200" alt="Glyph tour, page 2"><br>Glyph tour, page 2</td>
+    <td align="center"><img src="docs/screenshots/glyph-tour-3.png" width="200" alt="Glyph tour, page 3"><br>Glyph tour, page 3</td>
+    <td align="center"><img src="docs/screenshots/glyph-tour-4.png" width="200" alt="Glyph tour, page 4"><br>Glyph tour, page 4</td>
+    <td align="center"><img src="docs/screenshots/glyph-tour-5.png" width="200" alt="Glyph tour, page 5"><br>Glyph tour, page 5</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/glyph-tour-6.png" width="200" alt="Glyph tour, page 6"><br>Glyph tour, page 6</td>
+    <td align="center"><img src="docs/screenshots/assist-key-tour-1.png" width="200" alt="Assist key tour, page 1"><br>Assist key tour, page 1</td>
+    <td align="center"><img src="docs/screenshots/assist-key-tour-2.png" width="200" alt="Assist key tour, page 2"><br>Assist key tour, page 2</td>
+    <td align="center"><img src="docs/screenshots/assist-key-tour-3.png" width="200" alt="Assist key tour, page 3"><br>Assist key tour, page 3</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/assist-key-tour-4.png" width="200" alt="Assist key tour, page 4"><br>Assist key tour, page 4</td>
+    <td align="center"><img src="docs/screenshots/assist-key-tour-5.png" width="200" alt="Assist key tour, page 5"><br>Assist key tour, page 5</td>
+    <td align="center"><img src="docs/screenshots/assist-key-tour-6.png" width="200" alt="Assist key tour, page 6"><br>Assist key tour, page 6</td>
+  </tr>
+</table>
+
+</details>
+
 ## Install the ROM
 
 Download the [latest release](https://github.com/sameer745288/Lineage_Enhanced/releases/latest) and follow the
