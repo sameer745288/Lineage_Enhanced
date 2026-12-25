@@ -86,16 +86,16 @@ constructor(
         if (!controller.isAvailable) return
         val isActive = controller.active.value != null
         val pill = LiveBarDefaults.PillHeight + LiveBarDefaults.StackHeight
-        val height =
-            // Zero would mean as much as there is.
-            if (!isActive) 1
-            else (pill.value * context.resources.displayMetrics.density).roundToInt()
+        val density = context.resources.displayMetrics.density
+        // Zero would mean as much as there is.
+        val height = if (isActive) (pill.value * density).roundToInt() else 1
+        val margin = if (isActive) (SENSOR_MARGIN_DP * density).roundToInt() else 0
         constraintSet.apply {
             constrainWidth(PLACE, MATCH_CONSTRAINT)
             constrainHeight(PLACE, height)
             connect(PLACE, START, PARENT_ID, START)
             connect(PLACE, END, PARENT_ID, END)
-            connect(PLACE, BOTTOM, SysUIR.id.device_entry_icon_view, TOP)
+            connect(PLACE, BOTTOM, SysUIR.id.device_entry_icon_view, TOP, margin)
 
             if (isActive) {
                 // Its own section came before this one.
@@ -125,6 +125,8 @@ constructor(
     }
 
     private companion object {
+        /** Between the bar and the fingerprint sensor. */
+        const val SENSOR_MARGIN_DP = 12f
         val PLACE = SysUIR.id.ambient_indication_container
         val TEXT = SysUIR.id.keyguard_indication_area
         val BAR = R.id.enhanced_live_bar
