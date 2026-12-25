@@ -7,6 +7,9 @@ package org.lineageos.enhanced.livebar.settings
 
 import android.os.Bundle
 import android.provider.Settings
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import androidx.preference.TwoStatePreference
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 import com.android.settingslib.collapsingtoolbar.R as ToolbarR
@@ -28,6 +31,27 @@ class LiveIslandSettingsActivity : CollapsingToolbarBaseActivity() {
 
 /** Stores every change at once. SystemUI follows it immediately. */
 class LiveIslandSettingsFragment : SettingsBasePreferenceFragment() {
+
+    /** Null where the switches need all of the height. */
+    private var preview: LiveIslandSettingsPreview? = null
+
+    /** The preview stays above the switches while they scroll. */
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val list = super.onCreateView(inflater, container, savedInstanceState)
+        if (!PreviewBox.hasRoom(requireContext())) return list
+        val preview = LiveIslandSettingsPreview(requireContext()).also { preview = it }
+        return PreviewBox.above(list, preview.view)
+    }
+
+    override fun onDestroyView() {
+        preview = null
+        super.onDestroyView()
+    }
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.live_island_settings, rootKey)
         val resolver = requireContext().contentResolver
@@ -36,7 +60,9 @@ class LiveIslandSettingsFragment : SettingsBasePreferenceFragment() {
             // Everything is on until the user turns it off.
             switch.isChecked = Settings.Secure.getInt(resolver, key, 1) != 0
             switch.setOnPreferenceChangeListener { _, value ->
-                Settings.Secure.putInt(resolver, key, if (value as Boolean) 1 else 0)
+                Settings.Secure.putInt(resolver, key, if (value as Boolean) 1 else 0).also {
+                    preview?.update(changed = key)
+                }
             }
         }
     }

@@ -186,8 +186,10 @@ Charging shows for a moment after a charger is connected. The lock screen has th
 - A swipe down from the pill opens the notification shade as always.
 - It hides in full screen, in landscape, below the open shade and behind new notifications. An app
   that is on the screen itself is left out, and paused music leaves after a few seconds.
-- The icons of the status bar make room for the pill and fade out while a card is open. It replaces the chips that Android shows for the
-  same things. The chip for sharing the screen with an app stays.
+- The icons of the status bar make room for the pill and fade out while a card is open. It replaces
+  the chips that Android shows for the same things. The chip for sharing the screen with an app stays.
+- The page of the island shows it from close up, above the switches, like the page of the Live Bar.
+  Every switch changes it at once.
 - It needs a camera hole in the middle of the upper edge. Other devices keep the stock status bar.
 
 It uses the cards of the Live Bar, so its code is in `livebar/` too, in the files that start with

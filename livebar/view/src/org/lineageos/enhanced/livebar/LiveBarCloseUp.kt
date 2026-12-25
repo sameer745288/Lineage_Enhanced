@@ -12,18 +12,12 @@ import android.view.MotionEvent
 import android.widget.FrameLayout
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -41,15 +35,11 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -76,7 +66,7 @@ class LiveBarCloseUp(context: Context) : FrameLayout(context) {
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        addView(ComposeView(context).apply { setContent { Theme { CloseUp() } } })
+        addView(ComposeView(context).apply { setContent { PreviewTheme { CloseUp() } } })
     }
 
     override fun dispatchTouchEvent(event: MotionEvent) = false
@@ -100,19 +90,6 @@ class LiveBarCloseUp(context: Context) : FrameLayout(context) {
     /** Shows for a moment how the pill comes to the always-on display, or how it leaves. */
     fun showAlwaysOnDisplay(card: NotificationsCard, isOn: Boolean) {
         aod = Aod(card, isOn)
-    }
-
-    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-    @Composable
-    private fun Theme(content: @Composable () -> Unit) {
-        val context = LocalContext.current
-        MaterialTheme(
-            colorScheme =
-                if (isSystemInDarkTheme()) dynamicDarkColorScheme(context)
-                else dynamicLightColorScheme(context),
-            motionScheme = MotionScheme.expressive(),
-            content = content,
-        )
     }
 
     @Composable
@@ -151,9 +128,9 @@ class LiveBarCloseUp(context: Context) : FrameLayout(context) {
         var bar by remember { mutableStateOf(Rect.Zero) }
         var radius by remember { mutableStateOf(0f) }
         val density = LocalDensity.current
-        BoxWithConstraints(Modifier.fillMaxSize().clip(RoundedCornerShape(CORNER_DP.dp))) {
+        BoxWithConstraints(Modifier.fillMaxSize().clip(RoundedCornerShape(CLOSE_UP_CORNER_DP.dp))) {
             val zoom = (maxWidth / SHOWN_WIDTH_DP.dp).coerceIn(1f, MAX_ZOOM)
-            Wallpaper(Modifier.fillMaxSize())
+            PreviewWallpaper(wallpaper, Modifier.fillMaxSize())
             if (glass != null) {
                 Box(
                     Modifier.fillMaxSize()
@@ -164,7 +141,7 @@ class LiveBarCloseUp(context: Context) : FrameLayout(context) {
                             clipPath(outline) { this@drawWithContent.drawContent() }
                         }
                 ) {
-                    Wallpaper(Modifier.fillMaxSize().blur(BLUR_DP.dp))
+                    PreviewWallpaper(wallpaper, Modifier.fillMaxSize().blur(BLUR_DP.dp))
                 }
             }
             CompositionLocalProvider(
@@ -189,21 +166,6 @@ class LiveBarCloseUp(context: Context) : FrameLayout(context) {
                 }
                 AlwaysOnDisplay()
             }
-        }
-    }
-
-    @Composable
-    private fun Wallpaper(modifier: Modifier) {
-        val image = remember(wallpaper) { wallpaper?.asImageBitmap() }
-        if (image != null) {
-            Image(image, contentDescription = null, modifier, contentScale = ContentScale.Crop)
-        } else {
-            val scheme = MaterialTheme.colorScheme
-            Box(
-                modifier.background(
-                    Brush.linearGradient(listOf(scheme.primaryContainer, scheme.tertiaryContainer))
-                )
-            )
         }
     }
 
@@ -251,7 +213,6 @@ class LiveBarCloseUp(context: Context) : FrameLayout(context) {
         /** How much of the width of the lock screen is visible. */
         const val SHOWN_WIDTH_DP = 340f
         private const val MAX_ZOOM = 1.6f
-        private const val CORNER_DP = 28f
         private const val BLUR_DP = 24f
         private const val CARD_MS = 3000L
         /** Until a card that was turned off is out of sight. */

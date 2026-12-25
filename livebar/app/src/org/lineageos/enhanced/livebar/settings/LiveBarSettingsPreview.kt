@@ -7,14 +7,9 @@ package org.lineageos.enhanced.livebar.settings
 
 import android.app.WallpaperManager
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.drawable.Drawable
 import android.view.View
-import android.view.WindowManager
 import com.android.internal.R as InternalR
 import kotlin.concurrent.thread
-import kotlin.math.roundToInt
 import org.lineageos.enhanced.livebar.LiveBarCloseUp
 import org.lineageos.enhanced.livebar.LiveBarOptions
 
@@ -34,7 +29,13 @@ class LiveBarSettingsPreview(private val context: Context) {
                 this.cards = cards
                 update()
             }
-            val wallpaper = loadWallpaper()
+            val wallpaper =
+                PreviewBox.loadWallpaper(
+                    context,
+                    listOf(WallpaperManager.FLAG_LOCK, WallpaperManager.FLAG_SYSTEM),
+                    LiveBarCloseUp.SHOWN_WIDTH_DP,
+                    BAR_POSITION,
+                )
             context.mainExecutor.execute { closeUp.wallpaper = wallpaper }
         }
     }
@@ -63,58 +64,8 @@ class LiveBarSettingsPreview(private val context: Context) {
         }
     }
 
-    /** The part of the lock screen around the bar, as large as the preview shows it. */
-    private fun loadWallpaper(): Bitmap? =
-        try {
-            findWallpaper()?.let { wallpaper ->
-                val windows = context.getSystemService(WindowManager::class.java)!!
-                val screen = windows.maximumWindowMetrics.bounds
-                val density = context.resources.displayMetrics.density
-                val width = minOf(screen.width(), screen.height())
-                val height = maxOf(screen.width(), screen.height())
-                val zoom = width / (LiveBarCloseUp.SHOWN_WIDTH_DP * density)
-                val bitmap =
-                    Bitmap.createBitmap(
-                        width,
-                        (HEIGHT_DP * density).roundToInt(),
-                        Bitmap.Config.ARGB_8888,
-                    )
-                val fill =
-                    maxOf(
-                        width.toFloat() / wallpaper.intrinsicWidth.coerceAtLeast(1),
-                        height.toFloat() / wallpaper.intrinsicHeight.coerceAtLeast(1),
-                    )
-                val halfWidth = (wallpaper.intrinsicWidth * fill / 2).roundToInt()
-                val halfHeight = (wallpaper.intrinsicHeight * fill / 2).roundToInt()
-                Canvas(bitmap).apply {
-                    translate(bitmap.width / 2f, bitmap.height / 2f)
-                    scale(zoom, zoom)
-                    translate(0f, height * (0.5f - BAR_POSITION))
-                    wallpaper.setBounds(-halfWidth, -halfHeight, halfWidth, halfHeight)
-                    wallpaper.draw(this)
-                }
-                bitmap
-            }
-        } catch (e: Exception) {
-            // The colors of the theme will do.
-            null
-        }
-
-    /** The one of the lock screen, which often is that of the home screen. */
-    private fun findWallpaper(): Drawable? {
-        val manager = WallpaperManager.getInstance(context)
-        for (which in listOf(WallpaperManager.FLAG_LOCK, WallpaperManager.FLAG_SYSTEM)) {
-            manager.getWallpaperInfo(which)?.let { live ->
-                return live.loadThumbnail(context.packageManager)
-            }
-            if (manager.getWallpaperId(which) > 0) manager.getDrawable(which)?.let { return it }
-        }
-        return manager.builtInDrawable
-    }
-
-    companion object {
-        const val HEIGHT_DP = 200f
+    private companion object {
         /** Where the bar is on the height of the lock screen. */
-        private const val BAR_POSITION = 0.82f
+        const val BAR_POSITION = 0.82f
     }
 }
