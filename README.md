@@ -140,7 +140,8 @@ It uses the Material You colors, and music uses the colors of its cover.
 - The line of text of the lock screen moves below the fingerprint sensor. It leaves the charging to
   the bar and keeps the rest: messages about unlocking, problems with the charger and the owner info.
 - The torch, the hotspot, a mode such as Do Not Disturb, a screen recording and casting have a card
-  while they are on, with a button to turn them off. The torch also has its brightness. The next
+  while they are on, with a button to turn them off. Open, the torch is the one from
+  Quick Settings: slide over its light to change the brightness. The next
   alarm shows from 12 hours before it rings. Timers, the stopwatch, calls and navigation come as live
   notifications from their apps.
 - While a card is open, the big clock moves up into the small one and the wallpaper blurs like behind

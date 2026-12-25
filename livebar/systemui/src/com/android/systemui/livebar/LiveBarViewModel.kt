@@ -5,6 +5,7 @@
 
 package com.android.systemui.livebar
 
+import com.android.systemui.haptics.slider.compose.ui.SliderHapticsViewModel
 import com.android.systemui.keyguard.domain.interactor.KeyguardTransitionInteractor
 import com.android.systemui.keyguard.shared.model.KeyguardState
 import com.android.systemui.keyguard.ui.viewmodel.AodBurnInViewModel
@@ -12,9 +13,9 @@ import com.android.systemui.keyguard.ui.viewmodel.KeyguardQuickAffordancesCombin
 import com.android.systemui.statusbar.BlurUtils
 import com.android.systemui.window.domain.interactor.WindowRootViewBlurInteractor
 import javax.inject.Inject
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onStart
-import kotlin.math.roundToInt
 
 /** When the bar can be seen. */
 class LiveBarViewModel
@@ -25,6 +26,7 @@ constructor(
     burnIn: AodBurnInViewModel,
     blurInteractor: WindowRootViewBlurInteractor,
     private val blurUtils: BlurUtils,
+    val sliderHaptics: SliderHapticsViewModel.Factory,
 ) {
     /** Comes and goes with the shortcuts in the corners. */
     val lockScreenAlpha = shortcuts.transitionAlpha

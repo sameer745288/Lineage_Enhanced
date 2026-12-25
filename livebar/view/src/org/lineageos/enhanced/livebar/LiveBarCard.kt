@@ -163,7 +163,7 @@ data class ControlCard(
         get() = null
 }
 
-/** From 1 to [max]. [onChange] is called while a finger moves it and [onChanged] at the end. */
+/** From 0, which is off, to [max]. [onChange] is called while a finger moves it, [onChanged] after. */
 @Immutable
 data class ControlLevel(
     val value: Int,

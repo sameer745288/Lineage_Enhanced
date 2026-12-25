@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -42,10 +43,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.theme.LocalAndroidColorScheme
 import com.android.compose.theme.PlatformTheme
 import com.android.internal.graphics.drawable.BackgroundBlurDrawable
+import com.android.systemui.flashlight.ui.composable.VerticalFlashlightSlider
 import com.android.systemui.keyguard.shared.model.BurnInModel
 import com.android.systemui.res.R as SysUIR
 import kotlin.math.roundToInt
 import org.lineageos.enhanced.livebar.AodLiveBar
+import org.lineageos.enhanced.livebar.ControlLevel
 import org.lineageos.enhanced.livebar.LiveBar
 import org.lineageos.enhanced.livebar.LiveBarDefaults
 import org.lineageos.enhanced.livebar.LiveBarGlass
@@ -253,9 +256,30 @@ class LiveBarView(
                         clearAllAlpha = shown
                         clearAllBlur.move(bounds, bounds.height / 2)
                     },
+                    torch = { Torch(it) },
                 )
             }
         }
+    }
+
+    /** The same torch as in Quick Settings: a finger on its light changes the brightness. */
+    @Composable
+    private fun Torch(level: ControlLevel) {
+        val colors = MaterialTheme.colorScheme
+        VerticalFlashlightSlider(
+            valueRange = 0..level.max,
+            onValueChange = level.onChange,
+            onValueChangeFinished = level.onChanged,
+            isEnabled = true,
+            levelValue = level.value,
+            hapticsViewModelFactory = viewModel.sliderHaptics,
+            colors =
+                SliderDefaults.colors(
+                    thumbColor = colors.primary,
+                    activeTrackColor = colors.primary,
+                    inactiveTrackColor = colors.onSurfaceVariant,
+                ),
+        )
     }
 
     @Composable

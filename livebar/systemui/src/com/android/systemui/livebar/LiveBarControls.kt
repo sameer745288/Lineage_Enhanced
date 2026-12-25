@@ -35,9 +35,11 @@ import java.util.Locale
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
@@ -97,24 +99,61 @@ constructor(
 
     private val turnOffTorch = touches.guard { flashlight.setEnabled(false) }
 
+    /** While a finger moves the brightness, also to 0 and back, the card stays. */
+    private val isTorchHeld = MutableStateFlow(false)
+    private var release: Job? = null
+
+    private fun holdTorch(time: Long) {
+        isTorchHeld.value = true
+        release?.cancel()
+        release =
+            scope.launch {
+                delay(time)
+                isTorchHeld.value = false
+            }
+    }
+
+    /**
+     * Turns the torch off at 0. Off, it already has the level it would start with, so that setting
+     * the same level does nothing: then it has to be turned on instead.
+     */
+    private fun switchTorch(level: Int): Boolean {
+        val state = flashlight.state.value as? FlashlightModel.Available.Level
+        val isStart = state != null && !state.enabled && state.level == level
+        if (level == 0 || isStart) flashlight.setEnabled(level != 0)
+        return level == 0 || isStart
+    }
+
+    private fun changeTorch(level: Int) {
+        holdTorch(HOLD_MS)
+        if (!switchTorch(level)) flashlight.setTemporaryLevel(level)
+    }
+
+    private fun keepTorch(level: Int) {
+        holdTorch(RELEASE_MS)
+        if (!switchTorch(level)) flashlight.setLevel(level)
+    }
+
     private val torch: Flow<ControlCard?> =
-        flashlight.state.map { state ->
-            if (state !is FlashlightModel.Available || !state.enabled) return@map null
+        combine(flashlight.state, isTorchHeld) { state, isHeld ->
+            if (state !is FlashlightModel.Available || !(state.enabled || isHeld)) return@combine null
             val level = state as? FlashlightModel.Available.Level
+            // Off, it still has the level it would start with.
+            val value = if (state.enabled) level?.level ?: 0 else 0
             ControlCard(
                 Kind.Torch,
                 icon = icon(SysUIR.drawable.vd_flashlight_on),
                 title = context.getString(SysUIR.string.quick_settings_flashlight_label),
                 text =
                     if (level == null) context.getString(SysUIR.string.switch_bar_on)
-                    else context.getString(R.string.livebar_percent, level.level * 100 / level.max),
+                    else context.getString(R.string.livebar_percent, value * 100 / level.max),
                 level =
                     level?.let {
                         ControlLevel(
-                            it.level,
+                            value,
                             it.max,
-                            onChange = flashlight::setTemporaryLevel,
-                            onChanged = flashlight::setLevel,
+                            onChange = ::changeTorch,
+                            onChanged = ::keepTorch,
                         )
                     },
                 onStop = turnOffTorch,
@@ -288,5 +327,11 @@ constructor(
 
     private companion object {
         const val ALARM_AHEAD_MS = 12 * DateUtils.HOUR_IN_MILLIS
+
+        /** Without a sign of the finger, such as when the screen turns off meanwhile. */
+        const val HOLD_MS = 5000L
+
+        /** Until the torch followed, or to see it go off. */
+        const val RELEASE_MS = 500L
     }
 }

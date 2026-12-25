@@ -131,8 +131,9 @@ object LiveBarDefaults {
  * Give it the full width of the screen. [glass] is set while something blurs what is behind
  * [onSurfaceMoved], which reports the bounds of the colored surface and its corner radius, and
  * behind [onClearAllMoved], which reports those of the round button beside it and how visible it
- * is. [wallpaperText] is for what stands directly on the wallpaper. The cover shrinks to keep everything within [maxExpandedHeight], so that it ends below the
- * clock.
+ * is. [wallpaperText] is for what stands directly on the wallpaper. The cover shrinks to keep
+ * everything within [maxExpandedHeight], so that it ends below the clock. [torch] draws the torch
+ * with the slider for its brightness.
  */
 @Composable
 fun LiveBar(
@@ -146,9 +147,10 @@ fun LiveBar(
     maxExpandedHeight: Dp = LiveBarDefaults.ExpandedMaxHeight,
     onSurfaceMoved: (Rect, Dp) -> Unit = { _, _ -> },
     onClearAllMoved: (Rect, Float) -> Unit = { _, _ -> },
+    torch: @Composable (ControlLevel) -> Unit = {},
 ) {
     if (cards.isEmpty()) return
-    CompositionLocalProvider(LocalLiveBarGlass provides glass) {
+    CompositionLocalProvider(LocalLiveBarGlass provides glass, LocalTorch provides torch) {
         Bar(
             cards,
             state,
@@ -510,6 +512,6 @@ private val LiveBarCard.expandedHeight: Dp
             is MusicCard -> 152.dp
             is LiveCard -> if (progress != null) 112.dp else 88.dp
             is ChargingCard -> 112.dp
-            is ControlCard -> if (level != null) 136.dp else 88.dp
+            is ControlCard -> if (level != null) 288.dp else 88.dp
             is NotificationsCard -> LiveBarDefaults.PillHeight
         }
