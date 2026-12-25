@@ -74,9 +74,9 @@ class LiveIslandPreview private constructor(context: Context, private val camera
         }
     }
 
+    // Compose has already left with the window. Removing its view here would detach it twice.
     override fun onDetachedFromWindow() {
         context.contentResolver.unregisterContentObserver(observer)
-        removeAllViews()
         owner?.leave()
         owner = null
         super.onDetachedFromWindow()

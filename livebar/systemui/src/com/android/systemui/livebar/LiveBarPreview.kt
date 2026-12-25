@@ -78,8 +78,8 @@ class LiveBarPreview(
         }
     }
 
+    // Compose has already left with the window. Removing its view here would detach it twice.
     override fun onDetachedFromWindow() {
-        removeAllViews()
         ownedRoot?.let { ComposeInitializer.onDetachedFromWindow(it) }
         ownedRoot = null
         super.onDetachedFromWindow()
