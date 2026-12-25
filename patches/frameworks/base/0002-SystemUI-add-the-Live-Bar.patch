@@ -125,3 +125,45 @@ index 90f9eeb..b384ca8 100644
              return ClockSize.SMALL;
          }
          return ClockSize.LARGE;
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
+index 78b0da5..39d9151 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
+@@ -114,6 +114,7 @@ import com.android.systemui.keyguard.ScreenLifecycle;
+ import com.android.systemui.keyguard.domain.interactor.KeyguardInteractor;
+ import com.android.systemui.keyguard.shared.model.AuthenticationFlags;
+ import com.android.systemui.keyguard.util.IndicationHelper;
++import com.android.systemui.livebar.EnhancedLiveBar;
+ import com.android.systemui.log.core.LogLevel;
+ import com.android.systemui.plugins.FalsingManager;
+ import com.android.systemui.plugins.statusbar.StatusBarStateController;
+@@ -658,7 +659,8 @@ public class KeyguardIndicationController {
+     }
+ 
+     private void updateLockScreenBatteryMsg(boolean animate) {
+-        if (mBatteryPresent && (mPowerPluggedIn || mEnableBatteryDefender)) {
++        if (mBatteryPresent && (mPowerPluggedIn || mEnableBatteryDefender)
++                && !isChargingInLiveBar()) {
+             String powerIndication = computePowerIndication();
+             if (DEBUG_CHARGING_SPEED) {
+                 powerIndication += ",  " + (mChargingWattage / 1000) + " mW";
+@@ -679,6 +681,10 @@ public class KeyguardIndicationController {
+         }
+     }
+ 
++    private boolean isChargingInLiveBar() {
++        return EnhancedLiveBar.replacesChargingText(mBatteryDefender || mIncompatibleCharger);
++    }
++
+     private void updateLockScreenUserLockedMsg(int userId) {
+         boolean userStorageUnlocked = mKeyguardUpdateMonitor.isUserUnlocked(userId);
+         boolean encryptedOrLockdown = mKeyguardUpdateMonitor.isEncryptedOrLockdown(userId);
+@@ -1191,7 +1197,7 @@ public class KeyguardIndicationController {
+                 // If the battery level is not initialized, hide the indication area
+                 mIndicationArea.setVisibility(GONE);
+                 return;
+-            } else if (mPowerPluggedIn || mEnableBatteryDefender) {
++            } else if ((mPowerPluggedIn || mEnableBatteryDefender) && !isChargingInLiveBar()) {
+                 newIndication = computePowerIndication();
+             } else {
+                 newIndication = NumberFormat.getPercentInstance()

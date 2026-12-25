@@ -233,6 +233,8 @@ constructor(
 
     override fun animatesClock() = active.value != null
 
+    override fun replacesChargingText() = active.value?.charging == true
+
     /** The window of the lock screen, which also holds the list of notifications. */
     fun attach(root: ViewGroup) {
         notificationList.value = root.findViewById(SysUIR.id.shared_notification_container)

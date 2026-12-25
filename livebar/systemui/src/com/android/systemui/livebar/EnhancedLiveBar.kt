@@ -19,6 +19,8 @@ object EnhancedLiveBar {
         fun replacesAodIcons(): Boolean
 
         fun animatesClock(): Boolean
+
+        fun replacesChargingText(): Boolean
     }
 
     /** Set once on the main thread, before the lock screen exists. */
@@ -31,6 +33,11 @@ object EnhancedLiveBar {
     fun replacesMediaPlayer(): Boolean = host?.replacesMediaPlayer() == true
 
     fun replacesAodIcons(): Boolean = host?.replacesAodIcons() == true
+
+    /** Whether the charging card says it already. A [problem] with charging is still a text. */
+    @JvmStatic
+    fun replacesChargingText(problem: Boolean): Boolean =
+        !problem && host?.replacesChargingText() == true
 
     /** Lets the big clock move into the small one instead of only fading. */
     fun animateClock(transitions: TransitionSet, clock: ClockController?) {

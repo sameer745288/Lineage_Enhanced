@@ -37,6 +37,8 @@ import org.lineageos.enhanced.livebar.R
  * Three views: one keeps the place of the pill free above the lock icon, where the notifications
  * end, one over the whole lock screen draws the bar, because an open card needs more room, and one
  * behind everything blurs the wallpaper meanwhile.
+ *
+ * The line of text that Android may have above the lock icon moves below it.
  */
 class EnhancedLiveBarSection
 @Inject
@@ -82,10 +84,11 @@ constructor(
 
     override fun applyConstraints(constraintSet: ConstraintSet) {
         if (!controller.isAvailable) return
+        val isActive = controller.active.value != null
         val pill = LiveBarDefaults.PillHeight + LiveBarDefaults.StackHeight
         val height =
             // Zero would mean as much as there is.
-            if (controller.active.value == null) 1
+            if (!isActive) 1
             else (pill.value * context.resources.displayMetrics.density).roundToInt()
         constraintSet.apply {
             constrainWidth(PLACE, MATCH_CONSTRAINT)
@@ -93,6 +96,14 @@ constructor(
             connect(PLACE, START, PARENT_ID, START)
             connect(PLACE, END, PARENT_ID, END)
             connect(PLACE, BOTTOM, SysUIR.id.device_entry_icon_view, TOP)
+
+            if (isActive) {
+                // Its own section came before this one.
+                connect(TEXT, TOP, SysUIR.id.device_entry_icon_view, BOTTOM, 0)
+                connect(TEXT, BOTTOM, PARENT_ID, BOTTOM, 0)
+            } else {
+                clear(TEXT, TOP)
+            }
 
             for (id in listOf(BACKDROP, BAR)) {
                 constrainWidth(id, MATCH_CONSTRAINT)
@@ -115,6 +126,7 @@ constructor(
 
     private companion object {
         val PLACE = SysUIR.id.ambient_indication_container
+        val TEXT = SysUIR.id.keyguard_indication_area
         val BAR = R.id.enhanced_live_bar
         val BACKDROP = R.id.enhanced_live_bar_backdrop
     }

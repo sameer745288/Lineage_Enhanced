@@ -135,6 +135,8 @@ It uses the Material You colors, and music uses the colors of its cover.
   brings its card to the front.
 - When a charger is connected, the charging card comes to the front for a moment and the pill fills
   up to the battery level, together with the stock ripple.
+- The line of text of the lock screen moves below the fingerprint sensor. It leaves the charging to
+  the bar and keeps the rest: messages about unlocking, problems with the charger and the owner info.
 - While a card is open, the big clock moves up into the small one and the wallpaper blurs like behind
   the shade.
 - The always-on display shows only the notifications, in black and white. A tap on the pill lights
