@@ -194,7 +194,8 @@ private fun Bar(
     val card = cards[front]
     // An open card stays in front, whatever arrives meanwhile.
     LaunchedEffect(state.mode) {
-        if (state.mode != LiveBarState.Mode.Pill) state.frontKey = card.key
+        // Unless the owner opened another one since this was drawn.
+        if (state.mode != LiveBarState.Mode.Pill && state.frontKey == null) state.frontKey = card.key
     }
     fun cardAt(steps: Int) = cards[(front + steps).mod(cards.size)]
 
