@@ -58,7 +58,7 @@ does not keep the old apps.
 | `gapps/` | BiTGApps Core import, see above |
 | `clocks/` | Pixel clocks import and the SystemUI overlay that allows them |
 | `launcher/` | Home screen options, the most used apps service and the overlay that selects it |
-| `livebar/` | Live Bar, its settings page and the overlay that turns it on |
+| `livebar/` | Live Bar and Live Island, their settings pages and the overlay that turns them on |
 | `volume/` | Volume slider in Quick Settings, its settings page and the overlay that turns it on |
 | `bootanimation/` | Boot animation, see below |
 | `settings/` | App manifest and the replaced Settings resources |
@@ -170,6 +170,29 @@ It uses the Material You colors, and music uses the colors of its cover.
 | `app/` | The settings page |
 | `overlay/` | Turns the feature on in SystemUI |
 
+## Live Island
+
+While the phone is unlocked, a black pill grows out of the camera hole for what is going on: music,
+calls, timers and other live notifications, the torch, the hotspot, screen recording and casting.
+Charging shows for a moment after a charger is connected. The lock screen has the Live Bar instead.
+**Settings > Display > Live island** turns it or single cards off, per user.
+
+- Tap the pill to open its card, and tap the card for its app. Tap beside the card or swipe it up to
+  close it.
+- The next card waits in a circle beside the pill. Tap the circle or swipe the pill to the left to
+  turn to it, and to the right to go back. Swipe the pill up to hide a card until it ends.
+- Past the last card the island goes away. Swipe on around the camera for the first card, or back
+  for the last one. Something new brings the island back too.
+- A swipe down from the pill opens the notification shade as always.
+- It hides in full screen, in landscape, below the open shade and behind new notifications. An app
+  that is on the screen itself is left out, and paused music leaves after a few seconds.
+- The icons of the status bar make room for the pill and fade out while a card is open. It replaces the chips that Android shows for the
+  same things. The chip for sharing the screen with an app stays.
+- It needs a camera hole in the middle of the upper edge. Other devices keep the stock status bar.
+
+It uses the cards of the Live Bar, so its code is in `livebar/` too, in the files that start with
+`LiveIsland`.
+
 ## Volume slider
 
 Quick Settings has a slider for the media volume right below the brightness slider, with the same
@@ -210,7 +233,7 @@ Update the file it names. If the app module changed, mirror that in `Android.bp`
 ## Patches
 
 `patches/` holds a Launcher3 crash fix, the launcher side of the home screen options, the
-vibration for the volume keys and the SystemUI side of the Live Bar and the volume slider. The build does not apply them. Run this after every sync and before a build. It is safe to repeat, and `patch revert` removes them again:
+vibration for the volume keys and the SystemUI side of the Live Bar, the volume slider and the Live Island. The build does not apply them. Run this after every sync and before a build. It is safe to repeat, and `patch revert` removes them again:
 
 ```sh
 vendor/Lineage_Enhanced/tools/enhanced.py patch apply
