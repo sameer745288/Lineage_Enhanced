@@ -23,6 +23,13 @@
 
         <SwitchPreferenceCompat
             android:dependency="enhanced_live_island"
+            android:key="enhanced_live_island_calls"
+            android:persistent="false"
+            android:summary="@string/live_island_calls_summary"
+            android:title="@string/live_island_calls_title" />
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_island"
             android:key="enhanced_live_island_live"
             android:persistent="false"
             android:summary="@string/live_island_live_summary"

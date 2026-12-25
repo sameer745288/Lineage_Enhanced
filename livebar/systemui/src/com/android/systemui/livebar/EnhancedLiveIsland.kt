@@ -20,7 +20,11 @@ import kotlinx.coroutines.flow.combine
 object EnhancedLiveIsland {
 
     /** The kinds of chips that the island shows instead of the status bar. */
-    data class Replaced(val live: Boolean = false, val recording: Boolean = false)
+    data class Replaced(
+        val calls: Boolean = false,
+        val live: Boolean = false,
+        val recording: Boolean = false,
+    )
 
     val replaced = MutableStateFlow(Replaced())
 
@@ -74,7 +78,8 @@ object EnhancedLiveIsland {
             key == ScreenRecordChipViewModel.KEY || key == CastToOtherDeviceChipViewModel.KEY ->
                 replaced.recording
             // Sharing the screen with an app keeps its chip: the island has nothing for it.
-            key.startsWith(CallChipViewModel.KEY_PREFIX) || notificationKey != null -> replaced.live
+            key.startsWith(CallChipViewModel.KEY_PREFIX) -> replaced.calls
+            notificationKey != null -> replaced.live
             else -> false
         }
 

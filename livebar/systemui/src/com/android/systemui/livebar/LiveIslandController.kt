@@ -11,7 +11,6 @@ import android.graphics.RectF
 import android.hardware.display.DisplayManager
 import android.os.SystemClock
 import android.view.Display
-import android.view.Surface
 import androidx.compose.runtime.snapshotFlow
 import com.android.app.displaylib.PerDisplayRepository
 import com.android.systemui.CoreStartable
@@ -33,7 +32,6 @@ import com.android.systemui.shared.settings.data.repository.SecureSettingsReposi
 import dagger.Lazy
 import java.io.PrintWriter
 import javax.inject.Inject
-import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -57,6 +55,7 @@ import org.lineageos.enhanced.livebar.LiveCard
 import org.lineageos.enhanced.livebar.LiveIslandOptions
 import org.lineageos.enhanced.livebar.LiveIslandState
 import org.lineageos.enhanced.livebar.MusicCard
+import org.lineageos.enhanced.livebar.findCameraHole
 
 /**
  * Decides what the island around the camera shows and when. It is only for the unlocked phone: the
@@ -121,8 +120,12 @@ constructor(
     private fun cardsFor(options: LiveIslandOptions): Flow<List<LiveBarCard>> =
         combine(
                 if (options.music) playingMusic() else flowOf(null),
-                if (options.live) {
-                    notifications.unlockedLive.onStart { emit(emptyList()) }
+                if (options.live || options.calls) {
+                    notifications.unlockedLive
+                        .map { cards ->
+                            cards.filter { if (it.isCall) options.calls else options.live }
+                        }
+                        .onStart { emit(emptyList()) }
                 } else {
                     flowOf(emptyList())
                 },
@@ -257,6 +260,7 @@ constructor(
             active.collect {
                 EnhancedLiveIsland.replaced.value =
                     EnhancedLiveIsland.Replaced(
+                        calls = it?.calls == true,
                         live = it?.live == true,
                         recording = it?.recording == true,
                     )
@@ -300,20 +304,12 @@ constructor(
             onPull = { shadeViewController.get().handleExternalTouch(it) },
         )
 
-    /** Only a hole in the middle of the upper edge, and only while that edge is up. */
     private fun findCamera() {
-        val display =
-            context.getSystemService(DisplayManager::class.java)!!.getDisplay(Display.DEFAULT_DISPLAY)
-        val path = display?.takeIf { it.rotation == Surface.ROTATION_0 }?.cutout?.cutoutPath
-        if (path == null) {
-            camera.value = null
-            return
-        }
-        val hole = RectF().also { path.computeBounds(it, true) }
-        val density = context.resources.displayMetrics.density
-        val isInMiddle = abs(hole.centerX() - display.mode.physicalWidth / 2f) < MAX_OFF_CENTER_DP * density
-        val isHole = !hole.isEmpty && hole.width() < MAX_HOLE_DP * density && hole.top > 0
-        camera.value = hole.takeIf { isInMiddle && isHole }
+        val displays = context.getSystemService(DisplayManager::class.java)!!
+        camera.value =
+            displays
+                .getDisplay(Display.DEFAULT_DISPLAY)
+                ?.findCameraHole(context.resources.displayMetrics.density)
     }
 
     override fun dump(pw: PrintWriter, args: Array<out String>) {
@@ -326,7 +322,5 @@ constructor(
         const val TAG = "LiveIsland"
         const val PAUSED_MS = 8000L
         const val CHARGER_MS = 5000L
-        const val MAX_OFF_CENTER_DP = 12f
-        const val MAX_HOLE_DP = 48f
     }
 }

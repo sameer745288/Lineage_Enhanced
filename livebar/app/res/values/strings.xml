@@ -41,8 +41,10 @@
     <string name="live_island_cards">Show in the Live island</string>
     <string name="live_island_music_title">Music</string>
     <string name="live_island_music_summary">While it plays</string>
+    <string name="live_island_calls_title">Calls</string>
+    <string name="live_island_calls_summary">With the time you have been talking</string>
     <string name="live_island_live_title">Live notifications</string>
-    <string name="live_island_live_summary">Calls, timers, navigation, deliveries and other things in progress</string>
+    <string name="live_island_live_summary">Timers, navigation, deliveries and other things in progress</string>
     <string name="live_island_charging_title">Charging</string>
     <string name="live_island_charging_summary">For a moment after you connect a charger</string>
     <string name="live_island_torch_title">Torch</string>
