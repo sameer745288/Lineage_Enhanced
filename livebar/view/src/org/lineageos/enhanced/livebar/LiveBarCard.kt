@@ -126,9 +126,61 @@ data class ChargingCard(val level: Int, val timeLeft: String?, val connectedAt: 
     }
 }
 
+/** Something of the phone itself that is on, such as the torch, or the next alarm. */
+@Immutable
+data class ControlCard(
+    val kind: Kind,
+    /** Tells one alarm or mode from the next. */
+    val id: String = "",
+    val icon: Drawable?,
+    val title: String,
+    val text: String,
+    /** The time of an alarm, which stands out more than the title. */
+    val time: String? = null,
+    val level: ControlLevel? = null,
+    val onStop: (() -> Unit)? = null,
+    override val onOpen: (() -> Unit)? = null,
+) : LiveBarCard {
+    enum class Kind(internal val order: Int, internal val stopLabel: Int) {
+        Recording(ORDER_RECORDING, R.string.livebar_stop),
+        Torch(ORDER_TORCH, R.string.livebar_turn_off),
+        Casting(ORDER_CASTING, R.string.livebar_stop),
+        Hotspot(ORDER_HOTSPOT, R.string.livebar_turn_off),
+        Mode(ORDER_MODE, R.string.livebar_turn_off),
+        Alarm(ORDER_ALARM, R.string.livebar_turn_off),
+    }
+
+    override val key
+        get() = kind.name + id
+
+    override val order
+        get() = kind.order
+
+    override val appName
+        get() = null
+
+    override val appIcon
+        get() = null
+}
+
+/** From 1 to [max]. [onChange] is called while a finger moves it and [onChanged] at the end. */
+@Immutable
+data class ControlLevel(
+    val value: Int,
+    val max: Int,
+    val onChange: (Int) -> Unit,
+    val onChanged: (Int) -> Unit,
+)
+
 private const val ORDER_CALL = 0
 private const val ORDER_LIVE = 1
-private const val ORDER_MUSIC = 2
-private const val ORDER_NOTIFICATIONS = 3
-private const val ORDER_CHARGING = 4
-private const val ORDER_PAUSED_MUSIC = 5
+private const val ORDER_RECORDING = 2
+private const val ORDER_TORCH = 3
+private const val ORDER_MUSIC = 4
+private const val ORDER_NOTIFICATIONS = 5
+private const val ORDER_CHARGING = 6
+private const val ORDER_PAUSED_MUSIC = 7
+private const val ORDER_CASTING = 8
+private const val ORDER_HOTSPOT = 9
+private const val ORDER_MODE = 10
+private const val ORDER_ALARM = 11

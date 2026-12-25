@@ -510,5 +510,6 @@ private val LiveBarCard.expandedHeight: Dp
             is MusicCard -> 152.dp
             is LiveCard -> if (progress != null) 112.dp else 88.dp
             is ChargingCard -> 112.dp
+            is ControlCard -> if (level != null) 136.dp else 88.dp
             is NotificationsCard -> LiveBarDefaults.PillHeight
         }

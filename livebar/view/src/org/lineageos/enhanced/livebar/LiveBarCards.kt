@@ -155,6 +155,7 @@ internal fun Pill(
                     BigAndSmall(stringResource(R.string.livebar_percent, card.level), card.status(), true)
                 }
                 is NotificationsCard -> NotificationsPill(card, state?.showsNotifications == true)
+                is ControlCard -> ControlPill(card)
             }
         }
     }
@@ -291,6 +292,7 @@ internal fun ExpandedCard(card: LiveBarCard, clicks: Modifier) = CardContent(car
     when (card) {
         is NotificationsCard -> {}
         is MusicCard -> MusicControls(card)
+        is ControlCard -> WideControl(card, clicks)
         is LiveCard ->
             WideCard(clicks, card.progress) {
                 IconCircle(card.icon, 48.dp)
@@ -446,6 +448,7 @@ internal fun OptionsCard(card: LiveBarCard, onRemove: () -> Unit, onSettings: ()
                 card.appIcon != null -> DrawableIcon(card.appIcon!!, null, Modifier.size(28.dp))
                 card is ChargingCard -> BoltCircle(28.dp)
                 card is NotificationsCard -> IconCircle(card.icons.firstOrNull(), 28.dp)
+                card is ControlCard -> IconCircle(card.icon, 28.dp)
                 else -> IconCircle((card as? LiveCard)?.icon, 28.dp)
             }
             Spacer(Modifier.width(12.dp))
@@ -455,6 +458,7 @@ internal fun OptionsCard(card: LiveBarCard, onRemove: () -> Unit, onSettings: ()
                         is MusicCard -> card.title
                         is LiveCard -> card.title
                         is ChargingCard -> stringResource(R.string.livebar_charging)
+                        is ControlCard -> card.title
                         is NotificationsCard ->
                             pluralStringResource(R.plurals.livebar_notifications, card.count, card.count)
                     }
@@ -493,7 +497,7 @@ internal fun ClearAllButton(enabled: Boolean, modifier: Modifier, onClick: () ->
 }
 
 @Composable
-private fun TonalButton(
+internal fun TonalButton(
     label: Int,
     onClick: () -> Unit,
     modifier: Modifier,
@@ -546,7 +550,7 @@ private fun PlayPause(card: MusicCard, size: DpSize, iconSize: Dp) {
 }
 
 @Composable
-private fun PlainButton(icon: Int, label: Int, onClick: (() -> Unit)?, size: DpSize, iconSize: Dp = 22.dp) {
+internal fun PlainButton(icon: Int, label: Int, onClick: (() -> Unit)?, size: DpSize, iconSize: Dp = 22.dp) {
     IconButton(
         onClick = { onClick?.invoke() },
         enabled = onClick != null,
@@ -578,8 +582,13 @@ private fun ExtraButton(action: MediaAction?) {
 }
 
 @Composable
-private fun BigAndSmall(big: String, small: String, short: Boolean) {
-    Column(Modifier.fillMaxWidth().padding(end = 12.dp)) {
+internal fun BigAndSmall(
+    big: String,
+    small: String,
+    short: Boolean,
+    modifier: Modifier = Modifier.fillMaxWidth().padding(end = 12.dp),
+) {
+    Column(modifier) {
         Line(big, if (short) type.titleMediumEmphasized else type.titleSmallEmphasized)
         if (small.isNotEmpty()) Line(small, type.labelMedium, color = LocalCardColors.current.softText)
     }
@@ -615,7 +624,7 @@ private fun BoltCircle(size: Dp, scale: () -> Float = { 1f }) {
 }
 
 @Composable
-private fun IconCircle(icon: Drawable?, size: Dp) {
+internal fun IconCircle(icon: Drawable?, size: Dp) {
     val colors = LocalCardColors.current
     Box(Modifier.size(size).background(colors.accent, CircleShape), contentAlignment = Alignment.Center) {
         if (icon != null) DrawableIcon(icon, colors.onAccent, Modifier.size(size * 0.58f))
@@ -647,7 +656,7 @@ private fun timeText(timer: LiveTimer): String {
 }
 
 @Composable
-private fun Line(
+internal fun Line(
     text: String,
     style: TextStyle,
     color: Color = LocalCardColors.current.text,
