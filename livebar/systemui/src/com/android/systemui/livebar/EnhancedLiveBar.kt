@@ -20,6 +20,8 @@ object EnhancedLiveBar {
 
         fun animatesClock(): Boolean
 
+        fun replacesNotificationShelf(): Boolean
+
         fun replacesChargingText(): Boolean
     }
 
@@ -33,6 +35,13 @@ object EnhancedLiveBar {
     fun replacesMediaPlayer(): Boolean = host?.replacesMediaPlayer() == true
 
     fun replacesAodIcons(): Boolean = host?.replacesAodIcons() == true
+
+    /**
+     * The bar is where notifications collapse. So the list shows as many as fit, instead of one and
+     * a shelf with the others, and it is glass like the bar.
+     */
+    @JvmStatic
+    fun replacesNotificationShelf(): Boolean = host?.replacesNotificationShelf() == true
 
     /** Whether the charging card says it already. A [problem] with charging is still a text. */
     @JvmStatic

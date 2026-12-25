@@ -167,3 +167,49 @@ index 78b0da5..39d9151 100644
                  newIndication = computePowerIndication();
              } else {
                  newIndication = NumberFormat.getPercentInstance()
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ActivatableNotificationView.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ActivatableNotificationView.java
+index 513611c..d08bbde 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ActivatableNotificationView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ActivatableNotificationView.java
+@@ -47,6 +47,7 @@ import com.android.internal.jank.InteractionJankMonitor.Configuration;
+ import com.android.systemui.Flags;
+ import com.android.systemui.Gefingerpoken;
+ import com.android.systemui.common.shared.colors.SurfaceEffectColors;
++import com.android.systemui.livebar.EnhancedLiveBar;
+ import com.android.systemui.res.R;
+ import com.android.systemui.shade.TouchLogger;
+ import com.android.systemui.statusbar.NotificationShelf;
+@@ -377,7 +378,8 @@ public abstract class ActivatableNotificationView extends ExpandableOutlineView
+ 
+     protected boolean usesTransparentBackground() {
+         return mIsBlurSupported && notificationRowTransparency()
+-                && (!mOnKeyguard || lockscreenBlurForNotifications());
++                && (!mOnKeyguard || lockscreenBlurForNotifications()
++                || EnhancedLiveBar.replacesNotificationShelf());
+     }
+ 
+     @Override
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt
+index 93dfc51..49957a9 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt
+@@ -22,6 +22,7 @@ import android.view.View.GONE
+ import androidx.annotation.VisibleForTesting
+ import com.android.systemui.dagger.SysUISingleton
+ import com.android.systemui.dagger.qualifiers.Application
++import com.android.systemui.livebar.EnhancedLiveBar
+ import com.android.systemui.media.controls.domain.pipeline.MediaDataManager
+ import com.android.systemui.res.R
+ import com.android.systemui.scene.shared.flag.SceneContainerFlag
+@@ -84,7 +85,10 @@ constructor(
+ 
+     /** Whether we allow keyguard to show less important notifications above the shelf. */
+     private val limitLockScreenToOneImportant
+-        get() = NotificationMinimalism.isEnabled && minimalismSettingEnabled
++        get() =
++            NotificationMinimalism.isEnabled &&
++                minimalismSettingEnabled &&
++                !EnhancedLiveBar.replacesNotificationShelf()
+ 
+     /** Minimum space between two notifications, see [calculateGapAndDividerHeight]. */
+     private var dividerHeight by notNull<Float>()

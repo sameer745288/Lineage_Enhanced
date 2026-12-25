@@ -233,6 +233,8 @@ constructor(
 
     override fun animatesClock() = active.value != null
 
+    override fun replacesNotificationShelf() = active.value?.notifications == true
+
     override fun replacesChargingText() = active.value?.charging == true
 
     /** The window of the lock screen, which also holds the list of notifications. */

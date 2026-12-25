@@ -132,7 +132,8 @@ It uses the Material You colors, and music uses the colors of its cover.
   switch. **Blur effects** on its page is that switch, the opposite of **Reduce blur effects** in the
   Accessibility settings. Without a blur, also in Battery Saver, the bar is solid.
 - The notifications fold into the bar instead of the stock shelf and come out above it. A new one
-  brings its card to the front.
+  brings its card to the front. The open list is glass too and shows as many as fit, also when Android
+  is set to the compact lock screen. Only what does not fit is in a shelf.
 - When a charger is connected, the charging card comes to the front for a moment and the pill fills
   up to the battery level, together with the stock ripple.
 - The line of text of the lock screen moves below the fingerprint sensor. It leaves the charging to
