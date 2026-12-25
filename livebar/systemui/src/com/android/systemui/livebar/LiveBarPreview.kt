@@ -7,9 +7,6 @@ package com.android.systemui.livebar
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.drawable.Drawable
-import android.provider.Telephony
-import android.telecom.TelecomManager
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
@@ -37,12 +34,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import org.lineageos.enhanced.livebar.ChargingCard
 import org.lineageos.enhanced.livebar.ControlCard
+import org.lineageos.enhanced.livebar.ExampleNotifications
 import org.lineageos.enhanced.livebar.LiveBar
 import org.lineageos.enhanced.livebar.LiveBarCard
 import org.lineageos.enhanced.livebar.LiveBarGlass
 import org.lineageos.enhanced.livebar.LiveBarOptions
 import org.lineageos.enhanced.livebar.LiveBarState
-import org.lineageos.enhanced.livebar.NotificationsCard
 
 /**
  * The bar in the preview of the lock screen in Wallpaper & style. It shows examples, because
@@ -61,8 +58,6 @@ class LiveBarPreview(
 
     /** The root of the window, if the bar is the first there to use Compose. */
     private var ownedRoot: View? = null
-
-    private class App(val name: String, val symbol: Drawable?, val icon: Drawable?)
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
@@ -96,11 +91,18 @@ class LiveBarPreview(
     private fun Bar() {
         val options by options.collectAsStateWithLifecycle()
         val blurs by blurs.collectAsStateWithLifecycle(false)
-        val apps by
-            produceState<List<App>?>(null) {
-                value = withContext(backgroundDispatcher) { loadApps() }
+        val notifications by
+            produceState<ExampleNotifications?>(null) {
+                value = withContext(backgroundDispatcher) { ExampleNotifications(context) }
             }
-        val cards = remember(options, apps) { examples(options ?: return@remember emptyList(), apps) }
+        val cards =
+            remember(options, notifications) {
+                // Not another card for a moment, until the notifications are loaded.
+                examples(
+                    options ?: return@remember emptyList(),
+                    notifications ?: return@remember emptyList(),
+                )
+            }
         val state = remember { LiveBarState() }
         val colors = LocalAndroidColorScheme.current
         // The outer one always gets the full height.
@@ -122,20 +124,11 @@ class LiveBarPreview(
         }
     }
 
-    private fun examples(options: LiveBarOptions, apps: List<App>?): List<LiveBarCard> = buildList {
-        // Not another card for a moment, until the apps are loaded.
-        if (apps == null) return@buildList
-        if (options.notifications && apps.isNotEmpty()) {
-            add(
-                NotificationsCard(
-                    count = apps.size,
-                    icons = apps.mapNotNull { it.symbol },
-                    appNames = apps.map { it.name },
-                    clearable = true,
-                    appIcons = if (options.appIcons) apps.map { it.icon } else emptyList(),
-                )
-            )
-        }
+    private fun examples(
+        options: LiveBarOptions,
+        notifications: ExampleNotifications,
+    ): List<LiveBarCard> = buildList {
+        if (options.notifications) notifications.card(options.appIcons)?.let { add(it) }
         if (options.charging) add(ChargingCard(EXAMPLE_LEVEL, timeLeft = null))
         if (options.torch) {
             add(
@@ -147,27 +140,6 @@ class LiveBarPreview(
                 )
             )
         }
-    }
-
-    /** The apps for messages and calls. */
-    private fun loadApps(): List<App> {
-        val messages = Telephony.Sms.getDefaultSmsPackage(context)
-        val phone = context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
-        return listOf(messages to SysUIR.drawable.ic_message, phone to SysUIR.drawable.ic_call)
-            .mapNotNull { (name, symbol) ->
-                try {
-                    val packages = context.packageManager
-                    val app = packages.getApplicationInfo(name ?: return@mapNotNull null, 0)
-                    App(
-                        app.loadLabel(packages).toString(),
-                        context.getDrawable(symbol),
-                        app.loadIcon(packages),
-                    )
-                } catch (e: Exception) {
-                    // Without this app.
-                    null
-                }
-            }
     }
 
     private companion object {
