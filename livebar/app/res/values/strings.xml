@@ -27,6 +27,8 @@
     <string name="live_bar_recording_title">Screen recording and casting</string>
     <string name="live_bar_recording_summary">While they are running</string>
     <string name="live_bar_look">Display</string>
+    <string name="live_bar_app_icons_title">Original app icons</string>
+    <string name="live_bar_app_icons_summary">For notifications in the Live bar and its open list. Turn off for Material icons in one color.</string>
     <string name="live_bar_aod_title">Notifications on the always-on display</string>
     <string name="live_bar_aod_summary">In black and white. A new one opens for a moment: swipe it away to clear it, or tap it to see all on the lock screen.</string>
     <string name="live_bar_blur_title">Blur effects</string>

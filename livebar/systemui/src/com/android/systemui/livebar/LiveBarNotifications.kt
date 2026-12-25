@@ -6,6 +6,7 @@
 package com.android.systemui.livebar
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.Icon
 import android.os.SystemClock
@@ -60,6 +61,7 @@ constructor(
     // Icons are loaded again only when a notification brings a new one.
     private val icons = LruCache<String, Pair<Icon, Drawable>>(MAX_ICONS)
     private val appIcons = LruCache<String, Drawable>(MAX_ICONS)
+    private val launcherIcons = LruCache<String, Boolean>(MAX_ICONS)
 
     /** As on the always-on display: private details only while a trust agent keeps it unlocked. */
     private val showsPrivate: Flow<Boolean> =
@@ -70,8 +72,11 @@ constructor(
             }
             .distinctUntilChanged()
 
-    /** [withLive] is off while live notifications belong to the others. */
-    fun content(withLive: Boolean): Flow<Content> =
+    /**
+     * [withLive] is off while live notifications belong to the others. [withAppIcons] shows the
+     * others with the icons of their apps.
+     */
+    fun content(withLive: Boolean, withAppIcons: Boolean): Flow<Content> =
         combine(
                 notifications,
                 clearable,
@@ -80,7 +85,7 @@ constructor(
                 val (live, others) = all.partition { withLive && it.isLive() }
                 Content(
                     live = live.mapNotNull { it.toCard(showsPrivate) },
-                    others = others.toCard(clearable),
+                    others = others.toCard(clearable, withAppIcons),
                     arrivals =
                         others
                             .filter { !it.isSilent && !it.isOngoingEvent && !it.isForegroundService }
@@ -139,14 +144,25 @@ constructor(
         return null
     }
 
-    private fun List<ActiveNotificationModel>.toCard(clearable: Boolean): NotificationsCard? {
+    private fun List<ActiveNotificationModel>.toCard(
+        clearable: Boolean,
+        withAppIcons: Boolean,
+    ): NotificationsCard? {
         if (isEmpty()) return null
         val apps = sortedByDescending { it.whenTime }.distinctBy { it.packageName }
+        val shown =
+            apps.take(MAX_SHOWN_ICONS).mapNotNull { app -> app.loadIcon()?.let { app to it } }
         return NotificationsCard(
             count = size,
-            icons = apps.take(MAX_SHOWN_ICONS).mapNotNull { it.loadIcon() },
+            icons = shown.map { (_, icon) -> icon },
             appNames = apps.map { it.appName },
             clearable = clearable,
+            appIcons =
+                if (withAppIcons) {
+                    shown.map { (app, _) -> if (app.hasLauncherIcon()) app.loadAppIcon() else null }
+                } else {
+                    emptyList()
+                },
         )
     }
 
@@ -162,6 +178,24 @@ constructor(
             } ?: return null
         icons.put(key, icon to drawable)
         return drawable
+    }
+
+    /** As in NotificationIconStyleProvider: parts of the system without an icon keep the symbol. */
+    private fun ActiveNotificationModel.hasLauncherIcon(): Boolean {
+        val id = "$uid:$packageName"
+        launcherIcons.get(id)?.let { return it }
+        return try {
+            val packages =
+                context.createContextAsUser(UserHandle.getUserHandleForUid(uid), 0).packageManager
+            val isSystem =
+                packages.getApplicationInfo(packageName, 0).flags and
+                    ApplicationInfo.FLAG_SYSTEM != 0
+            (!isSystem || packages.getLaunchIntentForPackage(packageName, true) != null).also {
+                launcherIcons.put(id, it)
+            }
+        } catch (e: Exception) {
+            false
+        }
     }
 
     private fun ActiveNotificationModel.loadAppIcon(): Drawable? {

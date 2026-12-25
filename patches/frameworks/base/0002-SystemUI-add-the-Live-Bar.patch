@@ -220,6 +220,30 @@ index 513611c..d08bbde 100644
      }
  
      @Override
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/icon/NotificationRowIconViewInflaterFactory.kt b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/icon/NotificationRowIconViewInflaterFactory.kt
+index e59d4ee5a..d77b0b2f1 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/icon/NotificationRowIconViewInflaterFactory.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/icon/NotificationRowIconViewInflaterFactory.kt
+@@ -26,6 +26,7 @@ import com.android.internal.widget.NotificationRowIconView.ICON_TYPE_LAUNCHER_IC
+ import com.android.internal.widget.NotificationRowIconView.ICON_TYPE_SMALL_ICON
+ import com.android.internal.widget.NotificationRowIconView.IconType
+ import com.android.internal.widget.NotificationRowIconView.NotificationIconProvider
++import com.android.systemui.livebar.EnhancedLiveBar
+ import com.android.systemui.notifications.content.icon.AppIconProvider
+ import com.android.systemui.statusbar.notification.row.ExpandableNotificationRow
+ import com.android.systemui.statusbar.notification.row.NotifRemoteViewsFactory
+@@ -86,7 +87,10 @@ constructor(
+             @IconType
+             override fun getIconType(): Int {
+                 var iconType =
+-                    if (iconStyleProvider.shouldShowAppIcon(sbn, context)) {
++                    if (
++                        !EnhancedLiveBar.replacesAppIcons() &&
++                            iconStyleProvider.shouldShowAppIcon(sbn, context)
++                    ) {
+                         ICON_TYPE_LAUNCHER_ICON
+                     } else {
+                         ICON_TYPE_SMALL_ICON
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java
 index 8ebc4fa..9ec5ef0 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java

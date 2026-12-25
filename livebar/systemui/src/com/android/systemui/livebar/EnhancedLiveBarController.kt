@@ -84,6 +84,7 @@ constructor(
     private val battery: LiveBarBattery,
     private val controls: LiveBarControls,
     private val list: LiveBarList,
+    private val icons: LiveBarIcons,
     private val tapSensor: AodTapSensor,
     private val alerts: AodAlerts,
     private val keyguardInteractor: KeyguardInteractor,
@@ -143,7 +144,7 @@ constructor(
                 } else {
                     combine(
                         if (options.music) music.card.onStart { emit(null) } else flowOf(null),
-                        notifications.content(options.live),
+                        notifications.content(options.live, options.appIcons),
                         if (options.charging) battery.card.onStart { emit(null) } else flowOf(null),
                         controls.cards(options),
                     ) { music, notifications, charging, controls ->
@@ -244,6 +245,8 @@ constructor(
     override fun replacesNotificationShelf() = active.value?.notifications == true
 
     override fun replacesChargingText() = active.value?.charging == true
+
+    override fun replacesAppIcons() = icons.showsSymbols
 
     override fun placeNotifications(
         stock: Flow<NotificationContainerBounds>,
@@ -376,23 +379,30 @@ constructor(
                 isPlainLockScreen,
                 snapshotFlow { bar.mode to bar.showsNotifications },
             ) { list, options, isPlain, (mode, isOpen) ->
-                list to when {
-                    // Unlocked, in the shade, or lighting up the always-on display.
-                    options == null || !isPlain -> LiveBarList.State.Stock
-                    options.notifications ->
-                        if (isOpen) LiveBarList.State.Open else LiveBarList.State.Hidden
-                    // Only makes room for an open card.
-                    mode != LiveBarState.Mode.Pill -> LiveBarList.State.Hidden
-                    else -> LiveBarList.State.Stock
-                }
+                val state =
+                    when {
+                        // Unlocked, in the shade, or lighting up the always-on display.
+                        options == null || !isPlain -> LiveBarList.State.Stock
+                        options.notifications ->
+                            if (isOpen) LiveBarList.State.Open else LiveBarList.State.Hidden
+                        // Only makes room for an open card.
+                        mode != LiveBarState.Mode.Pill -> LiveBarList.State.Hidden
+                        else -> LiveBarList.State.Stock
+                    }
+                val showsSymbols =
+                    state != LiveBarList.State.Stock &&
+                        options?.notifications == true &&
+                        !options.appIcons
+                Triple(list, state, showsSymbols)
             }
             .distinctUntilChanged()
-            .collectLatest { (view, state) ->
+            .collectLatest { (view, state, showsSymbols) ->
                 if (view == null) return@collectLatest
                 val before = last
                 last = state
                 view.animate().cancel()
                 list.show(view, state)
+                icons.show(view, showsSymbols)
                 // Out of the pill and back into it.
                 view.pivotX = view.width / 2f
                 view.pivotY = list.pillCenter

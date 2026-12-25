@@ -21,6 +21,7 @@ data class LiveBarOptions(
     val modes: Boolean,
     val recording: Boolean,
     val aod: Boolean,
+    val appIcons: Boolean,
 ) {
     companion object {
         const val ENABLED = "enhanced_live_bar"
@@ -37,6 +38,8 @@ data class LiveBarOptions(
         const val RECORDING = "enhanced_live_bar_recording"
         /** The notifications on the always-on display. */
         const val AOD = "enhanced_live_bar_aod"
+        /** Of the notifications in the pill and the open list. Off shows their symbols. */
+        const val APP_ICONS = "enhanced_live_bar_app_icons"
         val KEYS =
             listOf(
                 ENABLED,
@@ -50,6 +53,7 @@ data class LiveBarOptions(
                 MODES,
                 RECORDING,
                 AOD,
+                APP_ICONS,
             )
 
         /** [values] in the order of [KEYS]. */
@@ -66,6 +70,7 @@ data class LiveBarOptions(
                 modes = values[8],
                 recording = values[9],
                 aod = values[10],
+                appIcons = values[11],
             )
 
         fun read(resolver: ContentResolver, userId: Int) =

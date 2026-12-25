@@ -28,6 +28,8 @@ object EnhancedLiveBar {
 
         fun replacesChargingText(): Boolean
 
+        fun replacesAppIcons(): Boolean
+
         fun placeNotifications(
             stock: Flow<NotificationContainerBounds>,
             height: () -> Int,
@@ -72,6 +74,9 @@ object EnhancedLiveBar {
     @JvmStatic
     fun replacesChargingText(problem: Boolean): Boolean =
         !problem && host?.replacesChargingText() == true
+
+    /** Whether notifications show their symbols instead of the icons of the apps. */
+    fun replacesAppIcons(): Boolean = host?.replacesAppIcons() == true
 
     /** Lets the big clock move into the small one instead of only fading. */
     fun animateClock(transitions: TransitionSet, clock: ClockController?) {

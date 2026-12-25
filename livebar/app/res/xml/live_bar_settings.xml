@@ -84,6 +84,13 @@
 
         <SwitchPreferenceCompat
             android:dependency="enhanced_live_bar_notifications"
+            android:key="enhanced_live_bar_app_icons"
+            android:persistent="false"
+            android:summary="@string/live_bar_app_icons_summary"
+            android:title="@string/live_bar_app_icons_title" />
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_bar_notifications"
             android:key="enhanced_live_bar_aod"
             android:persistent="false"
             android:summary="@string/live_bar_aod_summary"

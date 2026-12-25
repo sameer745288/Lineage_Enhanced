@@ -137,6 +137,9 @@ It uses the Material You colors, and music uses the colors of its cover.
   expanded stays in view. A new one brings its card to the front.
   The button beside the pill clears them: they swipe out one after the other like in Android, the
   list goes back into the pill and the bar turns to the next card.
+  **Original app icons** on the page of the bar chooses between the icons of the apps and their
+  Material symbols, for the pill and the open list. The shade keeps those of Android and the
+  always-on display its white symbols.
 - When a charger is connected, the charging card comes to the front for a moment and the pill fills
   up to the battery level, together with the stock ripple.
 - The line of text of the lock screen moves below the fingerprint sensor. It leaves the charging to

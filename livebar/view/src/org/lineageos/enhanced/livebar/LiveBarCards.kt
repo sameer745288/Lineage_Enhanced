@@ -184,7 +184,7 @@ private fun RowScope.NotificationsPill(card: NotificationsCard, open: Boolean) {
                     .background(LocalCardColors.current.surface, CircleShape)
                     .padding(1.5.dp)
             ) {
-                IconCircle(icons[index], 29.dp)
+                NotificationIcon(card, index, 29.dp)
             }
         }
     }
@@ -447,7 +447,7 @@ internal fun OptionsCard(card: LiveBarCard, onRemove: () -> Unit, onSettings: ()
             when {
                 card.appIcon != null -> DrawableIcon(card.appIcon!!, null, Modifier.size(28.dp))
                 card is ChargingCard -> BoltCircle(28.dp)
-                card is NotificationsCard -> IconCircle(card.icons.firstOrNull(), 28.dp)
+                card is NotificationsCard -> NotificationIcon(card, 0, 28.dp)
                 card is ControlCard -> IconCircle(card.icon, 28.dp)
                 else -> IconCircle((card as? LiveCard)?.icon, 28.dp)
             }
@@ -620,6 +620,17 @@ private fun BoltCircle(size: Dp, scale: () -> Float = { 1f }) {
             tint = colors.onAccent,
             modifier = Modifier.size(size * 0.6f),
         )
+    }
+}
+
+/** The same kind of icon as in the open list. */
+@Composable
+private fun NotificationIcon(card: NotificationsCard, index: Int, size: Dp) {
+    val appIcon = card.appIcons.getOrNull(index)
+    if (appIcon != null) {
+        DrawableIcon(appIcon, null, Modifier.size(size))
+    } else {
+        IconCircle(card.icons.getOrNull(index), size)
     }
 }
 

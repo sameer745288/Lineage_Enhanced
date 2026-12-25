@@ -81,6 +81,11 @@ data class NotificationsCard(
     val appNames: List<String>,
     /** Whether any of them can be cleared. A running call or download can not. */
     val clearable: Boolean,
+    /**
+     * The icons of the apps to show instead of [icons], in the same order. Null for one keeps its
+     * small icon, as the always-on display does for all.
+     */
+    val appIcons: List<Drawable?> = emptyList(),
 ) : LiveBarCard {
     override val key
         get() = KEY
