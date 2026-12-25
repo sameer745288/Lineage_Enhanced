@@ -22,6 +22,8 @@
     <string name="livebar_settings">Live bar settings</string>
     <string name="livebar_turn_off">Turn off</string>
     <string name="livebar_stop">Stop</string>
+    <string name="livebar_glyph_torch">Glyph torch</string>
+    <string name="livebar_paused">Paused</string>
     <string name="livebar_next_alarm">Next alarm</string>
     <string name="livebar_clear_all">Clear all</string>
     <plurals name="livebar_notifications">

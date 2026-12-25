@@ -157,6 +157,7 @@ data class ControlCard(
     enum class Kind(internal val order: Int, internal val stopLabel: Int) {
         Recording(ORDER_RECORDING, R.string.livebar_stop),
         Torch(ORDER_TORCH, R.string.livebar_turn_off),
+        GlyphTorch(ORDER_GLYPH_TORCH, R.string.livebar_turn_off),
         Casting(ORDER_CASTING, R.string.livebar_stop),
         Hotspot(ORDER_HOTSPOT, R.string.livebar_turn_off),
         Mode(ORDER_MODE, R.string.livebar_turn_off),
@@ -189,11 +190,12 @@ private const val ORDER_CALL = 0
 private const val ORDER_LIVE = 1
 private const val ORDER_RECORDING = 2
 private const val ORDER_TORCH = 3
-private const val ORDER_MUSIC = 4
-private const val ORDER_NOTIFICATIONS = 5
-private const val ORDER_CHARGING = 6
-private const val ORDER_PAUSED_MUSIC = 7
-private const val ORDER_CASTING = 8
-private const val ORDER_HOTSPOT = 9
-private const val ORDER_MODE = 10
-private const val ORDER_ALARM = 11
+private const val ORDER_GLYPH_TORCH = 4
+private const val ORDER_MUSIC = 5
+private const val ORDER_NOTIFICATIONS = 6
+private const val ORDER_CHARGING = 7
+private const val ORDER_PAUSED_MUSIC = 8
+private const val ORDER_CASTING = 9
+private const val ORDER_HOTSPOT = 10
+private const val ORDER_MODE = 11
+private const val ORDER_ALARM = 12

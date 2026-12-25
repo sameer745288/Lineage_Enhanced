@@ -57,7 +57,7 @@ import org.lineageos.enhanced.livebar.LiveBarOptions
 import org.lineageos.enhanced.livebar.R
 
 /**
- * What is on in the phone itself, a card each: the torch, the hotspot, a mode, a screen recording,
+ * What is on in the phone itself, a card each: both torches, the hotspot, a mode, a recording,
  * casting and the next alarm. Whatever Quick Settings can turn off on the lock screen, a card can
  * too. Everything else asks to unlock first.
  */
@@ -70,6 +70,7 @@ constructor(
     @Background private val backgroundDispatcher: CoroutineDispatcher,
     @Main private val mainDispatcher: CoroutineDispatcher,
     private val flashlight: FlashlightInteractor,
+    private val glyphs: LiveBarGlyphTorch,
     private val hotspotController: HotspotController,
     private val castController: CastController,
     private val nextAlarmController: NextAlarmController,
@@ -82,7 +83,10 @@ constructor(
 ) {
     fun cards(options: LiveBarOptions): Flow<List<ControlCard>> {
         val cards = buildList {
-            if (options.torch) add(torch)
+            if (options.torch) {
+                add(torch)
+                add(glyphTorch)
+            }
             if (options.alarm) add(alarm)
             if (options.hotspot) add(hotspot)
             if (options.modes) add(mode)
@@ -157,6 +161,24 @@ constructor(
                         )
                     },
                 onStop = turnOffTorch,
+            )
+        }
+
+    /** Goes off by itself after a while. Its brightness is the one of all Glyph lights. */
+    private val glyphTorch: Flow<ControlCard?> =
+        glyphs.state.map { state ->
+            if (state == LiveBarGlyphTorch.State.Off) return@map null
+            ControlCard(
+                Kind.GlyphTorch,
+                icon = icon(R.drawable.livebar_glyph_torch),
+                title = context.getString(R.string.livebar_glyph_torch),
+                text =
+                    context.getString(
+                        if (state == LiveBarGlyphTorch.State.On) SysUIR.string.switch_bar_on
+                        else R.string.livebar_paused
+                    ),
+                onStop = touches.guard { glyphs.turnOff() },
+                onOpen = opens(glyphs.settings()),
             )
         }
 
@@ -319,8 +341,10 @@ constructor(
         return MessageFormat(pattern, Locale.getDefault()).format(mapOf("count" to devices))
     }
 
-    private fun opens(action: String) = touches.guard {
-        val intent = Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    private fun opens(action: String) = opens(Intent(action))
+
+    private fun opens(intent: Intent) = touches.guard {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         activityStarter.get().postStartActivityDismissingKeyguard(intent, 0)
     }
 

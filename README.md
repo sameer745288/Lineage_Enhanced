@@ -147,11 +147,11 @@ It uses the Material You colors, and music uses the colors of its cover.
   up to the battery level, together with the stock ripple.
 - The line of text of the lock screen moves below the fingerprint sensor. It leaves the charging to
   the bar and keeps the rest: messages about unlocking, problems with the charger and the owner info.
-- The torch, the hotspot, a mode such as Do Not Disturb, a screen recording and casting have a card
-  while they are on, with a button to turn them off. Open, the torch is the one from
-  Quick Settings: slide over its light to change the brightness. The next
-  alarm shows from 12 hours before it rings. Timers, the stopwatch, calls and navigation come as live
-  notifications from their apps.
+- The torch, the Glyph torch, the hotspot, a mode such as Do Not Disturb, a screen recording and
+  casting have a card while they are on, with a button to turn them off. Open, the torch is the one
+  from Quick Settings: slide over its light to change the brightness. The Glyph torch needs the
+  version of AsteroidsParts that tells SystemUI about it. The next alarm shows from 12 hours before
+  it rings. Timers, the stopwatch, calls and navigation come as live notifications from their apps.
 - While a card is open, the big clock moves up into the small one and the wallpaper blurs like behind
   the shade.
 - The always-on display shows only the notifications, in black and white. A tap on the pill lights
@@ -173,7 +173,7 @@ It uses the Material You colors, and music uses the colors of its cover.
 ## Live Island
 
 While the phone is unlocked, a black pill grows out of the camera hole for what is going on: music,
-calls, timers and other live notifications, the torch, the hotspot, screen recording and casting.
+calls, timers and other live notifications, both torches, the hotspot, screen recording and casting.
 Charging shows for a moment after a charger is connected. The lock screen has the Live Bar instead.
 **Settings > Display > Live island** turns it or single cards off, per user.
 

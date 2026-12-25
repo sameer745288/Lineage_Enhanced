@@ -17,7 +17,7 @@
     <string name="live_bar_charging_title">Charging</string>
     <string name="live_bar_charging_summary">Battery level and the time until it is full</string>
     <string name="live_bar_torch_title">Torch</string>
-    <string name="live_bar_torch_summary">With its brightness and a button to turn it off</string>
+    <string name="live_bar_torch_summary">With its brightness and a button to turn it off. The Glyph torch shows here too.</string>
     <string name="live_bar_alarm_title">Next alarm</string>
     <string name="live_bar_alarm_summary">From 12 hours before it rings</string>
     <string name="live_bar_hotspot_title">Hotspot</string>
@@ -46,7 +46,7 @@
     <string name="live_island_charging_title">Charging</string>
     <string name="live_island_charging_summary">For a moment after you connect a charger</string>
     <string name="live_island_torch_title">Torch</string>
-    <string name="live_island_torch_summary">With its brightness and a button to turn it off</string>
+    <string name="live_island_torch_summary">With its brightness and a button to turn it off. The Glyph torch shows here too.</string>
     <string name="live_island_hotspot_title">Hotspot</string>
     <string name="live_island_hotspot_summary">How many devices are connected</string>
     <string name="live_island_recording_title">Screen recording and casting</string>

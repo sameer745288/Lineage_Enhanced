@@ -35,8 +35,9 @@ internal fun RowScope.ControlPill(card: ControlCard) {
         short = card.time != null,
         Modifier.weight(1f).padding(end = 8.dp),
     )
-    // The torch often only has to go off quickly. The others ask for a look at the open card.
-    if (card.kind == ControlCard.Kind.Torch && card.onStop != null) {
+    // A torch often only has to go off quickly. The others ask for a look at the open card.
+    val isTorch = card.kind == ControlCard.Kind.Torch || card.kind == ControlCard.Kind.GlyphTorch
+    if (isTorch && card.onStop != null) {
         PlainButton(R.drawable.livebar_off, card.kind.stopLabel, card.onStop, DpSize(42.dp, 42.dp))
     }
 }
