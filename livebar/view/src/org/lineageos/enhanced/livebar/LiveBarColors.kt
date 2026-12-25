@@ -48,6 +48,7 @@ internal val LocalCardColors = staticCompositionLocalOf<CardColors> { error("Out
 
 @Composable
 internal fun LiveBarCard.colors(): CardColors {
+    if (LocalOnIsland.current) return islandColors()
     val glass = LocalLiveBarGlass.current
     val media = (this as? MusicCard)?.colors
     if (media != null) {

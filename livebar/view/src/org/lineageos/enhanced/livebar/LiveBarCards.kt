@@ -276,7 +276,7 @@ internal fun BigArtwork(
 private val TextHeight = 70.dp
 
 @Composable
-private fun Artwork(card: MusicCard, modifier: Modifier) {
+internal fun Artwork(card: MusicCard, modifier: Modifier) {
     if (card.artwork != null) {
         Image(card.artwork, contentDescription = null, modifier, contentScale = ContentScale.Crop)
     } else {
@@ -388,7 +388,7 @@ private fun MusicControls(card: MusicCard) {
 }
 
 @Composable
-private fun SeekBar(card: MusicCard, position: PlaybackPosition, accent: Color) {
+internal fun SeekBar(card: MusicCard, position: PlaybackPosition, accent: Color) {
     val now by rememberNow(card.playing)
     var dragged by remember { mutableFloatStateOf(-1f) }
     // Drops the finger position once the player has confirmed the new one.
@@ -521,7 +521,7 @@ internal fun TonalButton(
 
 /** Round while paused, squarer while playing, as in the media player of Android. */
 @Composable
-private fun PlayPause(card: MusicCard, size: DpSize, iconSize: Dp) {
+internal fun PlayPause(card: MusicCard, size: DpSize, iconSize: Dp) {
     val colors = LocalCardColors.current
     val corner by
         animateDpAsState(
@@ -567,7 +567,7 @@ internal fun PlainButton(icon: Int, label: Int, onClick: (() -> Unit)?, size: Dp
 
 /** Keeps its place when the app has no such button. */
 @Composable
-private fun ExtraButton(action: MediaAction?) {
+internal fun ExtraButton(action: MediaAction?) {
     if (action == null) {
         Spacer(Modifier.size(48.dp))
         return
@@ -603,7 +603,7 @@ private fun ChargingCard.status(): String =
     }
 
 @Composable
-private fun BoltCircle(size: Dp, scale: () -> Float = { 1f }) {
+internal fun BoltCircle(size: Dp, scale: () -> Float = { 1f }) {
     val colors = LocalCardColors.current
     Box(
         Modifier.size(size)
@@ -661,7 +661,7 @@ internal fun DrawableIcon(drawable: Drawable, tint: Color?, modifier: Modifier) 
 }
 
 @Composable
-private fun timeText(timer: LiveTimer): String {
+internal fun timeText(timer: LiveTimer): String {
     val now by rememberNow(true)
     return timer.textAt(now)
 }

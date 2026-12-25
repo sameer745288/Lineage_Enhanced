@@ -45,6 +45,8 @@ data class MusicCard(
     val outputName: String?,
     val onOutput: (() -> Unit)?,
     override val onOpen: (() -> Unit)?,
+    /** As in [LiveCard]. */
+    val uid: Int? = null,
 ) : LiveBarCard {
     override val order
         get() = if (playing) ORDER_MUSIC else ORDER_PAUSED_MUSIC
@@ -63,6 +65,10 @@ data class LiveCard(
     /** From 0 to 1. Negative when the end is not known, null without progress. */
     val progress: Float?,
     val isCall: Boolean,
+    /** A few characters for the island, such as "5 min". Null uses the time or the progress. */
+    val shortText: String? = null,
+    /** Of the app. The island leaves out what the app on the screen shows itself. */
+    val uid: Int? = null,
     override val onOpen: (() -> Unit)?,
 ) : LiveBarCard {
     override val order
@@ -145,6 +151,8 @@ data class ControlCard(
     val level: ControlLevel? = null,
     val onStop: (() -> Unit)? = null,
     override val onOpen: (() -> Unit)? = null,
+    /** Instead of [text] on the island, which has room for a few characters. */
+    val shortText: String? = null,
 ) : LiveBarCard {
     enum class Kind(internal val order: Int, internal val stopLabel: Int) {
         Recording(ORDER_RECORDING, R.string.livebar_stop),
