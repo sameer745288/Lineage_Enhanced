@@ -33,15 +33,13 @@ filegroup {
 android_app {
     name: "LineageEnhancedLiveBar",
     manifest: "app/AndroidManifest.xml",
-    srcs: [
-        "app/src/**/*.kt",
-        "view/src/org/lineageos/enhanced/livebar/LiveBarOptions.kt",
-    ],
+    srcs: ["app/src/**/*.kt"],
     resource_dirs: ["app/res"],
     platform_apis: true,
     certificate: "platform",
     system_ext_specific: true,
     static_libs: [
+        "LineageEnhancedLiveBarView",
         "SettingsLibCollapsingToolbarBaseActivity",
         "SettingsLibMainSwitchPreference",
         "SettingsLibSettingsTheme",

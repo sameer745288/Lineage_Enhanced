@@ -79,6 +79,9 @@ class LiveBarState {
     /** The card that the owner is about to take away. */
     internal var leaving by mutableStateOf<String?>(null)
 
+    /** The card that the owner wants to see. */
+    internal var requested by mutableStateOf<String?>(null)
+
     /** The last charger that was welcomed with an animation. */
     internal var welcomed = 0L
 
@@ -108,6 +111,11 @@ class LiveBarState {
     /** Turns to the next card before the owner takes this one away. */
     fun putAway(key: String) {
         leaving = key
+    }
+
+    /** Turns the pill to a card that it has. */
+    fun turnTo(key: String) {
+        requested = key
     }
 
     /** Starts over with the most important card. */
@@ -254,6 +262,13 @@ private fun Bar(
         val isInFront = state.leaving == card.key && state.mode == LiveBarState.Mode.Pill
         if (isInFront && cards.size > 1) turnTo(cardAt(1).key)
         state.leaving = null
+    }
+
+    LaunchedEffect(state.requested) {
+        val key = state.requested ?: return@LaunchedEffect
+        val isBehind = key != card.key && cards.any { it.key == key }
+        if (isBehind && state.mode == LiveBarState.Mode.Pill) turnTo(key)
+        state.requested = null
     }
 
     // A new charger brings its card to the front for as long as the pill fills.
