@@ -241,6 +241,7 @@ constructor(
                 },
             startAction = data.semanticActions?.custom0?.toExtraButton(),
             endAction = data.semanticActions?.custom1?.toExtraButton(),
+            uid = data.appUid.takeIf { it > 0 },
             outputName = data.device?.name?.toString(),
             onOutput = touches.guard { showOutputs(data) },
             onOpen =

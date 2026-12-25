@@ -94,6 +94,20 @@ constructor(
             }
             .flowOn(backgroundDispatcher)
 
+    /**
+     * The live ones on the unlocked phone, with all their details unless the screen is shared. Only
+     * collect it while the phone is unlocked.
+     */
+    val unlockedLive: Flow<List<LiveCard>> =
+        combine(
+                notificationsInteractor.topLevelRepresentativeNotifications,
+                protectionInteractor.isSensitiveStateActive,
+            ) { all, isSensitive ->
+                all.filter { it.isLive() }.mapNotNull { it.toCard(showsPrivate = !isSensitive) }
+            }
+            .distinctUntilChanged()
+            .flowOn(backgroundDispatcher)
+
     private val notifications = notificationsInteractor.topLevelRepresentativeNotifications
     private val clearable = notificationsInteractor.hasClearableNotifications
 
@@ -115,6 +129,8 @@ constructor(
             timer = content?.timer() ?: if (isCall) callTimer() else null,
             progress = content?.progress(),
             isCall = isCall,
+            shortText = content?.shortCriticalText,
+            uid = uid,
             onOpen =
                 contentIntent?.let { intent ->
                     touches.guard { activityStarter.get().postStartActivityDismissingKeyguard(intent) }

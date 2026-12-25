@@ -179,6 +179,7 @@ constructor(
                     icon = icon(SysUIR.drawable.ic_hotspot),
                     title = context.getString(SysUIR.string.quick_settings_hotspot_label),
                     text = devicesText(devices),
+                    shortText = devices.takeIf { it > 0 }?.toString(),
                     onStop = touches.guard { hotspotController.setHotspotEnabled(false) },
                     onOpen = opens(Settings.ACTION_WIFI_TETHER_SETTING),
                 )

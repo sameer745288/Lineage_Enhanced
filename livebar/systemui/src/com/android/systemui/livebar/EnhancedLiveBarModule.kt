@@ -21,6 +21,11 @@ interface EnhancedLiveBarModule {
     @ClassKey(EnhancedLiveBarController::class)
     fun bindEnhancedLiveBar(controller: EnhancedLiveBarController): CoreStartable
 
+    @Binds
+    @IntoMap
+    @ClassKey(LiveIslandController::class)
+    fun bindLiveIsland(controller: LiveIslandController): CoreStartable
+
     /** The place above the lock icon that Android keeps free for such things. */
     @Binds
     @Named(KEYGUARD_AMBIENT_INDICATION_AREA_SECTION)
