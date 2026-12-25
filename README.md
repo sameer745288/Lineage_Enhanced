@@ -48,8 +48,8 @@ does not keep the old apps.
   and SIM handling are the stock code.
 - The detail pages are the stock About phone fragment, reduced to some of its categories.
 - Search results and deep links for a row that moved open the page that now has it.
-- The hero artwork has four layers, each with its own system colour in
-  `about/res/values/colors.xml`.
+- `JupiterArtwork` draws the planet on the hero card. Its clouds and dust come from fixed seeds, and
+  all its tones from the system colours in `about/res/values/colors.xml`.
 
 | Path | Content |
 | --- | --- |
