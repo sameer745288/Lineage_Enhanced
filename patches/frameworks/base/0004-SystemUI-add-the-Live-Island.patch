@@ -1,0 +1,42 @@
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/chips/ui/viewmodel/OngoingActivityChipsViewModel.kt b/packages/SystemUI/src/com/android/systemui/statusbar/chips/ui/viewmodel/OngoingActivityChipsViewModel.kt
+index fa11ffd..2040cfc 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/chips/ui/viewmodel/OngoingActivityChipsViewModel.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/chips/ui/viewmodel/OngoingActivityChipsViewModel.kt
+@@ -20,6 +20,7 @@ import android.graphics.RectF
+ import com.android.systemui.display.dagger.SystemUIDisplaySubcomponent.DisplayAware
+ import com.android.systemui.display.dagger.SystemUIDisplaySubcomponent.PerDisplaySingleton
+ import com.android.systemui.display.domain.interactor.DisplayStateInteractor
++import com.android.systemui.livebar.EnhancedLiveIsland
+ import com.android.systemui.log.LogBuffer
+ import com.android.systemui.log.core.LogLevel
+ import com.android.systemui.screencapture.record.domain.interactor.ScreenCaptureRecordFeaturesInteractor
+@@ -249,7 +250,7 @@ constructor(
+         }
+ 
+     val chips: StateFlow<MultipleOngoingActivityChipsModel> =
+-        unrefinedChips
++        EnhancedLiveIsland.withoutIslandChips(unrefinedChips)
+             .map { unrefinedChips ->
+                 chipsRefiners.fold(unrefinedChips) { currentOutput, refiner ->
+                     refiner.transform(currentOutput)
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
+index 311d0bf..0f88263 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarView.java
+@@ -42,6 +42,7 @@ import androidx.annotation.NonNull;
+ 
+ import com.android.internal.policy.SystemBarUtils;
+ import com.android.systemui.Gefingerpoken;
++import com.android.systemui.livebar.EnhancedLiveIsland;
+ import com.android.systemui.res.R;
+ import com.android.systemui.statusbar.gesture.StatusBarLongPressGestureDetector;
+ import com.android.systemui.statusbar.phone.userswitcher.StatusBarUserSwitcherContainer;
+@@ -368,7 +369,7 @@ public class PhoneStatusBarView extends FrameLayout {
+ 
+         bounds.left = bounds.left + mCutoutSideNudge;
+         bounds.right = bounds.right - mCutoutSideNudge;
+-        lp.width = bounds.width();
++        lp.width = EnhancedLiveIsland.widthOfGap(mCutoutSpace, bounds.width());
+         lp.height = bounds.height();
+     }
+ 
