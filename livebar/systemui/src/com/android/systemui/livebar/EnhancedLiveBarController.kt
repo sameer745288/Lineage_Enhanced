@@ -8,11 +8,13 @@ package com.android.systemui.livebar
 import android.content.Context
 import android.content.Intent
 import android.os.PowerManager
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.runtime.snapshotFlow
 import com.android.app.animation.Interpolators
 import com.android.systemui.CoreStartable
+import com.android.systemui.common.shared.model.NotificationContainerBounds
 import com.android.systemui.dagger.SysUISingleton
 import com.android.systemui.dagger.qualifiers.Application
 import com.android.systemui.keyguard.domain.interactor.KeyguardClockInteractor
@@ -66,8 +68,8 @@ import org.lineageos.enhanced.livebar.R
  * Decides what is in the Live Bar and what the rest of the lock screen does meanwhile. Everything
  * here runs on the main thread; the cards are put together in the background.
  *
- * The list of notifications stays as Android made it. While the bar stands in for it, the list is
- * only not visible.
+ * The notifications stay as Android made them. [LiveBarList] only gives them another place, and
+ * while the bar stands in for them, they are not visible.
  */
 @SysUISingleton
 class EnhancedLiveBarController
@@ -80,6 +82,7 @@ constructor(
     private val notifications: LiveBarNotifications,
     private val battery: LiveBarBattery,
     private val controls: LiveBarControls,
+    private val list: LiveBarList,
     private val tapSensor: AodTapSensor,
     private val alerts: AodAlerts,
     private val keyguardInteractor: KeyguardInteractor,
@@ -240,6 +243,16 @@ constructor(
 
     override fun replacesChargingText() = active.value?.charging == true
 
+    override fun placeNotifications(
+        stock: Flow<NotificationContainerBounds>,
+        height: () -> Int,
+    ) = list.place(stock, height)
+
+    override fun interceptsListTouch(list: ViewGroup, event: MotionEvent) =
+        this.list.interceptsTouch(list, event)
+
+    override fun onListTouch(list: ViewGroup, event: MotionEvent) = this.list.onTouch(list, event)
+
     /** The window of the lock screen, which also holds the list of notifications. */
     fun attach(root: ViewGroup) {
         notificationList.value = root.findViewById(SysUIR.id.shared_notification_container)
@@ -324,13 +337,6 @@ constructor(
             .setClockSize(if (needsSmallClock(stock)) ClockSize.SMALL else ClockSize.LARGE)
     }
 
-    private enum class ListState {
-        /** Not our business: unlocked, in the shade, or lighting up the always-on display. */
-        Stock,
-        Hidden,
-        Open,
-    }
-
     private suspend fun followNotificationList() {
         val isPlainLockScreen =
             combine(
@@ -341,7 +347,7 @@ constructor(
             ) { state, isOccluded, isStockPulse, isShadeOpening ->
                 state == StatusBarState.KEYGUARD && !isOccluded && !isStockPulse && !isShadeOpening
             }
-        var last = ListState.Stock
+        var last = LiveBarList.State.Stock
         combine(
                 notificationList,
                 active,
@@ -349,44 +355,53 @@ constructor(
                 snapshotFlow { bar.mode to bar.showsNotifications },
             ) { list, options, isPlain, (mode, isOpen) ->
                 list to when {
-                    options == null || !isPlain -> ListState.Stock
-                    options.notifications -> if (isOpen) ListState.Open else ListState.Hidden
+                    // Unlocked, in the shade, or lighting up the always-on display.
+                    options == null || !isPlain -> LiveBarList.State.Stock
+                    options.notifications ->
+                        if (isOpen) LiveBarList.State.Open else LiveBarList.State.Hidden
                     // Only makes room for an open card.
-                    mode != LiveBarState.Mode.Pill -> ListState.Hidden
-                    else -> ListState.Stock
+                    mode != LiveBarState.Mode.Pill -> LiveBarList.State.Hidden
+                    else -> LiveBarList.State.Stock
                 }
             }
             .distinctUntilChanged()
-            .collectLatest { (list, state) ->
-                if (list == null) return@collectLatest
+            .collectLatest { (view, state) ->
+                if (view == null) return@collectLatest
                 val before = last
                 last = state
-                list.animate().cancel()
+                view.animate().cancel()
+                list.show(view, state)
+                // Out of the pill and back into it.
+                view.pivotX = view.width / 2f
+                view.pivotY = list.pillCenter
                 when (state) {
-                    ListState.Stock -> list.showAsUsual()
-                    ListState.Open -> {
-                        if (list.visibility != View.VISIBLE) {
-                            list.alpha = 0f
-                            list.translationY = list.resources.displayMetrics.density * RISE_DP
-                            list.visibility = View.VISIBLE
+                    LiveBarList.State.Stock -> view.showAsUsual()
+                    LiveBarList.State.Open -> {
+                        if (view.visibility != View.VISIBLE) {
+                            view.alpha = 0f
+                            view.scaleX = CLOSED_SCALE
+                            view.scaleY = CLOSED_SCALE
+                            view.visibility = View.VISIBLE
                         }
-                        list.animate()
+                        view.animate()
                             .alpha(1f)
-                            .translationY(0f)
+                            .scaleX(1f)
+                            .scaleY(1f)
                             .setInterpolator(Interpolators.EMPHASIZED_DECELERATE)
                             .setDuration(OPEN_MS)
                     }
-                    ListState.Hidden -> {
-                        if (before == ListState.Open) {
-                            list.animate()
+                    LiveBarList.State.Hidden -> {
+                        if (before == LiveBarList.State.Open) {
+                            view.animate()
                                 .alpha(0f)
-                                .translationY(list.resources.displayMetrics.density * RISE_DP)
+                                .scaleX(CLOSED_SCALE)
+                                .scaleY(CLOSED_SCALE)
                                 .setInterpolator(Interpolators.EMPHASIZED_ACCELERATE)
                                 .setDuration(CLOSE_MS)
                             delay(CLOSE_MS)
                         }
                         // Not only transparent, or it would still take touches.
-                        list.visibility = View.INVISIBLE
+                        view.visibility = View.INVISIBLE
                     }
                 }
             }
@@ -394,7 +409,8 @@ constructor(
 
     private fun View.showAsUsual() {
         alpha = 1f
-        translationY = 0f
+        scaleX = 1f
+        scaleY = 1f
         visibility = View.VISIBLE
     }
 
@@ -450,9 +466,9 @@ constructor(
 
     private companion object {
         const val SETTINGS_PACKAGE = "org.lineageos.enhanced.livebar.settings"
-        const val RISE_DP = 40f
+        const val CLOSED_SCALE = 0.6f
         const val OPEN_MS = 400L
-        const val CLOSE_MS = 150L
+        const val CLOSE_MS = 200L
         const val FADE_OUT_MS = 500L
     }
 }

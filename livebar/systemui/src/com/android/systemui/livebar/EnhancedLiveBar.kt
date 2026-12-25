@@ -6,7 +6,11 @@
 package com.android.systemui.livebar
 
 import android.transition.TransitionSet
+import android.view.MotionEvent
+import android.view.ViewGroup
+import com.android.systemui.common.shared.model.NotificationContainerBounds
 import com.android.systemui.plugins.keyguard.ui.clocks.ClockController
+import kotlinx.coroutines.flow.Flow
 
 /** The questions that the lock screen of Android asks the Live Bar. Without a host nothing changes. */
 object EnhancedLiveBar {
@@ -23,6 +27,15 @@ object EnhancedLiveBar {
         fun replacesNotificationShelf(): Boolean
 
         fun replacesChargingText(): Boolean
+
+        fun placeNotifications(
+            stock: Flow<NotificationContainerBounds>,
+            height: () -> Int,
+        ): Flow<NotificationContainerBounds>
+
+        fun interceptsListTouch(list: ViewGroup, event: MotionEvent): Boolean
+
+        fun onListTouch(list: ViewGroup, event: MotionEvent): Boolean
     }
 
     /** Set once on the main thread, before the lock screen exists. */
@@ -37,11 +50,23 @@ object EnhancedLiveBar {
     fun replacesAodIcons(): Boolean = host?.replacesAodIcons() == true
 
     /**
-     * The bar is where notifications collapse. So the list shows as many as fit, instead of one and
-     * a shelf with the others, and it is glass like the bar.
+     * The bar is where notifications collapse. So the lock screen has no shelf: the list has all of
+     * them, and it is glass like the bar.
      */
     @JvmStatic
     fun replacesNotificationShelf(): Boolean = host?.replacesNotificationShelf() == true
+
+    /** Lets the list stand on the bar. [height] is how high all of it is. */
+    fun placeNotifications(
+        stock: Flow<NotificationContainerBounds>,
+        height: () -> Int,
+    ): Flow<NotificationContainerBounds> = host?.placeNotifications(stock, height) ?: stock
+
+    fun interceptsListTouch(list: ViewGroup, event: MotionEvent): Boolean =
+        host?.interceptsListTouch(list, event) == true
+
+    fun onListTouch(list: ViewGroup, event: MotionEvent): Boolean =
+        host?.onListTouch(list, event) == true
 
     /** Whether the charging card says it already. A [problem] with charging is still a text. */
     @JvmStatic

@@ -105,7 +105,7 @@ index 305c1e8..30df26a 100644
          val isBypassNotEnabled = !bypassController.bypassEnabled
          val useSplitShade = useSplitShade
 diff --git a/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java b/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
-index 90f9eeb..b384ca8 100644
+index 90f9eeb..9f3d604 100644
 --- a/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
 +++ b/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
 @@ -128,6 +128,7 @@ import com.android.systemui.keyguard.ui.binder.KeyguardTouchViewBinder;
@@ -125,6 +125,15 @@ index 90f9eeb..b384ca8 100644
              return ClockSize.SMALL;
          }
          return ClockSize.LARGE;
+@@ -1967,7 +1968,7 @@ public final class NotificationPanelViewController implements
+         int emptyBottomMargin = mNotificationStackScrollLayoutController.getEmptyBottomMargin();
+         int maxHeight = mNotificationStackScrollLayoutController.getHeight() - emptyBottomMargin;
+ 
+-        if (mBarState == KEYGUARD) {
++        if (mBarState == KEYGUARD && !EnhancedLiveBar.replacesNotificationShelf()) {
+             int minKeyguardPanelBottom = mNotificationStackScrollLayoutController
+                     .getIntrinsicContentHeight();
+             return Math.max(maxHeight, minKeyguardPanelBottom);
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
 index 78b0da5..39d9151 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
@@ -167,6 +176,28 @@ index 78b0da5..39d9151 100644
                  newIndication = computePowerIndication();
              } else {
                  newIndication = NumberFormat.getPercentInstance()
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShelf.java b/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShelf.java
+index 8eae99b..88b7d41 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShelf.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShelf.java
+@@ -43,6 +43,7 @@ import com.android.app.animation.Interpolators;
+ import com.android.internal.annotations.VisibleForTesting;
+ import com.android.internal.policy.SystemBarUtils;
+ import com.android.systemui.animation.ShadeInterpolation;
++import com.android.systemui.livebar.EnhancedLiveBar;
+ import com.android.systemui.res.R;
+ import com.android.systemui.scene.shared.flag.SceneContainerFlag;
+ import com.android.systemui.shade.transition.LargeScreenShadeInterpolator;
+@@ -256,7 +257,8 @@ public class NotificationShelf extends ActivatableNotificationView {
+             viewState.hidden = !mAmbientState.isShadeExpanded()
+                     || mAmbientState.isPulsing()
+                     || algorithmState.firstViewInShelf == null
+-                    || (mAmbientState.isOnKeyguard() && mDisableNotificationShelfOnKeyguard);
++                    || (mAmbientState.isOnKeyguard() && (mDisableNotificationShelfOnKeyguard
++                    || EnhancedLiveBar.replacesNotificationShelf()));
+ 
+             final int indexOfFirstViewInShelf = algorithmState.visibleChildren.indexOf(
+                     algorithmState.firstViewInShelf);
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ActivatableNotificationView.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ActivatableNotificationView.java
 index 513611c..d08bbde 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ActivatableNotificationView.java
@@ -189,8 +220,30 @@ index 513611c..d08bbde 100644
      }
  
      @Override
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java
+index 8ebc4fa..9ec5ef0 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java
+@@ -96,6 +96,7 @@ import com.android.keyguard.KeyguardSliceView;
+ import com.android.systemui.Dependency;
+ import com.android.systemui.Dumpable;
+ import com.android.systemui.ExpandHelper;
++import com.android.systemui.livebar.EnhancedLiveBar;
+ import com.android.systemui.notifications.ui.YSpace;
+ import com.android.systemui.res.R;
+ import com.android.systemui.scene.shared.flag.SceneContainerFlag;
+@@ -2762,6 +2763,9 @@ public class NotificationStackScrollLayout
+         if (SceneContainerFlag.isEnabled()) {
+             return 0;
+         }
++        if (onKeyguard() && EnhancedLiveBar.replacesNotificationShelf()) {
++            return 0;
++        }
+         // In current design, it only use the top HUN to treat all of HUNs
+         // although there are more than one HUNs
+         int contentHeight = getContentHeight();
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt
-index 93dfc51..49957a9 100644
+index 93dfc51..faee0c1 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt
 @@ -22,6 +22,7 @@ import android.view.View.GONE
@@ -201,15 +254,67 @@ index 93dfc51..49957a9 100644
  import com.android.systemui.media.controls.domain.pipeline.MediaDataManager
  import com.android.systemui.res.R
  import com.android.systemui.scene.shared.flag.SceneContainerFlag
-@@ -84,7 +85,10 @@ constructor(
+@@ -196,6 +197,7 @@ constructor(
+                 "\n\tspaceForShelf $shelfSpace" +
+                 "\n\tshelfIntrinsicHeight $shelfHeight"
+         }
++        if (EnhancedLiveBar.replacesNotificationShelf()) return Int.MAX_VALUE
+         if (notifSpace + shelfSpace <= 0f) {
+             log { "--- No space to show anything. maxNotifs=0" }
+             return 0
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/ui/view/SharedNotificationContainer.kt b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/ui/view/SharedNotificationContainer.kt
+index 5a0b104..20c4996 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/ui/view/SharedNotificationContainer.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/ui/view/SharedNotificationContainer.kt
+@@ -18,6 +18,7 @@ package com.android.systemui.statusbar.notification.stack.ui.view
  
-     /** Whether we allow keyguard to show less important notifications above the shelf. */
-     private val limitLockScreenToOneImportant
--        get() = NotificationMinimalism.isEnabled && minimalismSettingEnabled
-+        get() =
-+            NotificationMinimalism.isEnabled &&
-+                minimalismSettingEnabled &&
-+                !EnhancedLiveBar.replacesNotificationShelf()
+ import android.content.Context
+ import android.util.AttributeSet
++import android.view.MotionEvent
+ import android.view.View
+ import androidx.constraintlayout.core.widgets.Optimizer
+ import androidx.constraintlayout.widget.ConstraintLayout
+@@ -28,6 +29,7 @@ import androidx.constraintlayout.widget.ConstraintSet.PARENT_ID
+ import androidx.constraintlayout.widget.ConstraintSet.START
+ import androidx.constraintlayout.widget.ConstraintSet.TOP
+ import androidx.constraintlayout.widget.ConstraintSet.VERTICAL
++import com.android.systemui.livebar.EnhancedLiveBar
+ import com.android.systemui.res.R
+ import com.android.systemui.scene.shared.flag.SceneContainerFlag
+ import com.android.systemui.statusbar.notification.stack.ui.viewmodel.SharedNotificationContainerViewModel.HorizontalPosition
+@@ -52,6 +54,12 @@ class SharedNotificationContainer(context: Context, attrs: AttributeSet?) :
+         baseConstraintSet.applyTo(this)
+     }
  
-     /** Minimum space between two notifications, see [calculateGapAndDividerHeight]. */
-     private var dividerHeight by notNull<Float>()
++    override fun onInterceptTouchEvent(event: MotionEvent): Boolean =
++        EnhancedLiveBar.interceptsListTouch(this, event) || super.onInterceptTouchEvent(event)
++
++    override fun onTouchEvent(event: MotionEvent): Boolean =
++        EnhancedLiveBar.onListTouch(this, event) || super.onTouchEvent(event)
++
+     fun addNotificationStackScrollLayout(nssl: View) {
+         addView(nssl)
+     }
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/ui/viewbinder/SharedNotificationContainerBinder.kt b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/ui/viewbinder/SharedNotificationContainerBinder.kt
+index 1d63f72..df012ab 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/ui/viewbinder/SharedNotificationContainerBinder.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/ui/viewbinder/SharedNotificationContainerBinder.kt
+@@ -30,6 +30,7 @@ import com.android.systemui.dagger.qualifiers.Main
+ import com.android.systemui.keyguard.domain.interactor.KeyguardInteractor
+ import com.android.systemui.keyguard.ui.viewmodel.ViewStateAccessor
+ import com.android.systemui.lifecycle.repeatWhenAttached
++import com.android.systemui.livebar.EnhancedLiveBar
+ import com.android.systemui.scene.shared.flag.SceneContainerFlag
+ import com.android.systemui.shared.Flags.extendedWallpaperEffects
+ import com.android.systemui.statusbar.notification.stack.NotificationStackScrollLayoutController
+@@ -136,7 +137,9 @@ constructor(
+ 
+                     if (!SceneContainerFlag.isEnabled) {
+                         launch {
+-                            viewModel.bounds.collect {
++                            EnhancedLiveBar.placeNotifications(viewModel.bounds) {
++                                controller.intrinsicContentHeight
++                            }.collect {
+                                 val animate =
+                                     it.isAnimated || controller.isAddOrRemoveAnimationPending
+                                 controller.updateTopPadding(it.top, animate)

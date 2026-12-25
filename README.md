@@ -131,9 +131,10 @@ It uses the Material You colors, and music uses the colors of its cover.
 - It is made of the frosted glass of the notification shade and Quick Settings, and follows the same
   switch. **Blur effects** on its page is that switch, the opposite of **Reduce blur effects** in the
   Accessibility settings. Without a blur, also in Battery Saver, the bar is solid.
-- The notifications fold into the bar instead of the stock shelf and come out above it. A new one
-  brings its card to the front. The open list is glass too and shows as many as fit, also when Android
-  is set to the compact lock screen. Only what does not fit is in a shelf.
+- The notifications fold into the bar, and the lock screen has no stock shelf. The open list comes out
+  of the pill, stands on it and grows upwards. It has all notifications, also when Android is set to
+  the compact lock screen, and scrolls if they do not fit below the clock. A notification that is
+  expanded stays in view. A new one brings its card to the front.
 - When a charger is connected, the charging card comes to the front for a moment and the pill fills
   up to the battery level, together with the stock ripple.
 - The line of text of the lock screen moves below the fingerprint sensor. It leaves the charging to
