@@ -124,12 +124,12 @@ constructor(
         }
     }
 
-    private companion object {
+    companion object {
         /** Between the bar and the fingerprint sensor. */
         const val SENSOR_MARGIN_DP = 12f
-        val PLACE = SysUIR.id.ambient_indication_container
-        val TEXT = SysUIR.id.keyguard_indication_area
-        val BAR = R.id.enhanced_live_bar
-        val BACKDROP = R.id.enhanced_live_bar_backdrop
+        private val PLACE = SysUIR.id.ambient_indication_container
+        private val TEXT = SysUIR.id.keyguard_indication_area
+        private val BAR = R.id.enhanced_live_bar
+        private val BACKDROP = R.id.enhanced_live_bar_backdrop
     }
 }

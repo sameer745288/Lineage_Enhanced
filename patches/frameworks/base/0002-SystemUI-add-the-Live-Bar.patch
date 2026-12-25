@@ -38,6 +38,39 @@ index 1aa7e96..9c176b5 100644
          NotificationRowModule.class,
          PeopleHubModule.class,
          PeopleModule.class,
+diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/ui/preview/KeyguardPreviewRenderer.kt b/packages/SystemUI/src/com/android/systemui/keyguard/ui/preview/KeyguardPreviewRenderer.kt
+index 45f0075..cdbc5bc 100644
+--- a/packages/SystemUI/src/com/android/systemui/keyguard/ui/preview/KeyguardPreviewRenderer.kt
++++ b/packages/SystemUI/src/com/android/systemui/keyguard/ui/preview/KeyguardPreviewRenderer.kt
+@@ -64,6 +64,7 @@ import com.android.systemui.keyguard.ui.viewmodel.KeyguardPreviewClockViewModel
+ import com.android.systemui.keyguard.ui.viewmodel.KeyguardPreviewSmartspaceViewModel
+ import com.android.systemui.keyguard.ui.viewmodel.KeyguardPreviewViewModel
+ import com.android.systemui.keyguard.ui.viewmodel.KeyguardQuickAffordancesCombinedViewModel
++import com.android.systemui.livebar.EnhancedLiveBar
+ import com.android.systemui.monet.ColorScheme
+ import com.android.systemui.plugins.keyguard.data.model.WeatherData
+ import com.android.systemui.plugins.keyguard.ui.clocks.ClockController
+@@ -71,6 +72,7 @@ import com.android.systemui.plugins.keyguard.ui.clocks.ThemeConfig
+ import com.android.systemui.res.R
+ import com.android.systemui.shared.clocks.ClockRegistry
+ import com.android.systemui.shared.keyguard.shared.model.KeyguardQuickAffordanceSlots
++import com.android.systemui.shared.quickaffordance.shared.model.KeyguardPreviewConstants.DIM_ALPHA
+ import com.android.systemui.shared.quickaffordance.shared.model.KeyguardPreviewConstants.KEY_INITIALLY_SELECTED_SLOT_ID
+ import com.android.systemui.statusbar.KeyguardIndicationController
+ import com.android.systemui.statusbar.lockscreen.LockscreenSmartspaceController
+@@ -339,6 +341,12 @@ constructor(
+ 
+         setupShortcuts(keyguardRootView)
+ 
++        EnhancedLiveBar.addPreview(
++            keyguardRootView,
++            udfpsOverlayInteractor.udfpsOverlayParams.value.sensorBounds,
++            alpha = if (previewViewModel.shouldHighlightSelectedAffordance) DIM_ALPHA else 1f,
++        )
++
+         if (!clockViewModel.shouldHideClock) {
+             setUpClock(previewContext, rootView)
+             setUpSmartspace(previewContext, keyguardRootView)
 diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/transitions/ClockSizeTransition.kt b/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/transitions/ClockSizeTransition.kt
 index 26b0665..54b40c8 100644
 --- a/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/transitions/ClockSizeTransition.kt

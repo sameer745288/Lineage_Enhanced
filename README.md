@@ -140,6 +140,8 @@ It uses the Material You colors, and music uses the colors of its cover.
   **Original app icons** on the page of the bar chooses between the icons of the apps and their
   Material symbols, for the pill and the open list. The shade keeps those of Android and the
   always-on display its white symbols.
+  The preview of the lock screen in Wallpaper & style has the bar too, with examples instead of
+  your own notifications.
 - When a charger is connected, the charging card comes to the front for a moment and the pill fills
   up to the battery level, together with the stock ripple.
 - The line of text of the lock screen moves below the fingerprint sensor. It leaves the charging to

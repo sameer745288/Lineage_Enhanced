@@ -7,16 +7,20 @@ package com.android.systemui.livebar
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
 import android.os.PowerManager
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.runtime.snapshotFlow
+import androidx.constraintlayout.widget.ConstraintLayout
 import com.android.app.animation.Interpolators
 import com.android.systemui.CoreStartable
 import com.android.systemui.common.shared.model.NotificationContainerBounds
+import com.android.systemui.customization.clocks.R as ClocksR
 import com.android.systemui.dagger.SysUISingleton
 import com.android.systemui.dagger.qualifiers.Application
+import com.android.systemui.dagger.qualifiers.Background
 import com.android.systemui.keyguard.domain.interactor.KeyguardClockInteractor
 import com.android.systemui.keyguard.domain.interactor.KeyguardInteractor
 import com.android.systemui.keyguard.domain.interactor.KeyguardTransitionInteractor
@@ -35,9 +39,12 @@ import com.android.systemui.shared.settings.data.repository.SecureSettingsReposi
 import com.android.systemui.statusbar.notification.collection.NotifCollection
 import com.android.systemui.statusbar.notification.domain.interactor.ActiveNotificationsInteractor
 import com.android.systemui.user.domain.interactor.SelectedUserInteractor
+import com.android.systemui.window.domain.interactor.WindowRootViewBlurInteractor
 import dagger.Lazy
 import java.io.PrintWriter
 import javax.inject.Inject
+import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -99,6 +106,8 @@ constructor(
     private val keyguardMediaController: Lazy<KeyguardMediaController>,
     private val notifCollection: Lazy<NotifCollection>,
     private val activityStarter: Lazy<ActivityStarter>,
+    private val blurInteractor: WindowRootViewBlurInteractor,
+    @Background private val backgroundDispatcher: CoroutineDispatcher,
 ) : CoreStartable, EnhancedLiveBar.Host, AodLiveBarActions {
 
     /** Whether the build has the Live Bar. It is not made for the scene container lock screen. */
@@ -257,6 +266,45 @@ constructor(
         this.list.interceptsTouch(list, event)
 
     override fun onListTouch(list: ViewGroup, event: MotionEvent) = this.list.onTouch(list, event)
+
+    override fun addPreview(lockScreen: ConstraintLayout, sensor: Rect, alpha: Float) {
+        val context = lockScreen.context
+        val resources = context.resources
+        val density = resources.displayMetrics.density
+        // The lock icon has the place of the sensor on other phones.
+        val top =
+            if (!sensor.isEmpty) sensor.top
+            else {
+                resources.displayMetrics.heightPixels -
+                    resources.getDimensionPixelSize(ClocksR.dimen.lock_icon_margin_bottom) -
+                    (LOCK_ICON_DP * density).roundToInt()
+            }
+        val barBottom = top - (EnhancedLiveBarSection.SENSOR_MARGIN_DP * density).roundToInt()
+        val preview =
+            LiveBarPreview(
+                context,
+                barBottom,
+                active,
+                blurInteractor.isBlurCurrentlySupported,
+                backgroundDispatcher,
+            )
+        // The preview of the clock needs one for everything beside it.
+        preview.id = R.id.enhanced_live_bar
+        preview.alpha = alpha
+        lockScreen.addView(
+            preview,
+            ConstraintLayout.LayoutParams(
+                    ConstraintLayout.LayoutParams.MATCH_CONSTRAINT,
+                    ConstraintLayout.LayoutParams.MATCH_CONSTRAINT,
+                )
+                .apply {
+                    startToStart = ConstraintLayout.LayoutParams.PARENT_ID
+                    endToEnd = ConstraintLayout.LayoutParams.PARENT_ID
+                    topToTop = ConstraintLayout.LayoutParams.PARENT_ID
+                    bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID
+                },
+        )
+    }
 
     /** The window of the lock screen, which also holds the list of notifications. */
     fun attach(root: ViewGroup) {
@@ -499,6 +547,8 @@ constructor(
     private companion object {
         const val SETTINGS_PACKAGE = "org.lineageos.enhanced.livebar.settings"
         const val CLOSED_SCALE = 0.6f
+        const val LOCK_ICON_DP = 72f
+
         const val OPEN_MS = 400L
         const val CLOSE_MS = 200L
 

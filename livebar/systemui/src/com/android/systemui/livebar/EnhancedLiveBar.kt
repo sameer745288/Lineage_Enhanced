@@ -5,9 +5,11 @@
 
 package com.android.systemui.livebar
 
+import android.graphics.Rect
 import android.transition.TransitionSet
 import android.view.MotionEvent
 import android.view.ViewGroup
+import androidx.constraintlayout.widget.ConstraintLayout
 import com.android.systemui.common.shared.model.NotificationContainerBounds
 import com.android.systemui.plugins.keyguard.ui.clocks.ClockController
 import kotlinx.coroutines.flow.Flow
@@ -38,6 +40,8 @@ object EnhancedLiveBar {
         fun interceptsListTouch(list: ViewGroup, event: MotionEvent): Boolean
 
         fun onListTouch(list: ViewGroup, event: MotionEvent): Boolean
+
+        fun addPreview(lockScreen: ConstraintLayout, sensor: Rect, alpha: Float)
     }
 
     /** Set once on the main thread, before the lock screen exists. */
@@ -69,6 +73,14 @@ object EnhancedLiveBar {
 
     fun onListTouch(list: ViewGroup, event: MotionEvent): Boolean =
         host?.onListTouch(list, event) == true
+
+    /**
+     * Adds the bar to the preview of the [lockScreen] in Wallpaper & style. [sensor] is the place of
+     * the fingerprint sensor, or empty without one in the display.
+     */
+    fun addPreview(lockScreen: ConstraintLayout, sensor: Rect, alpha: Float) {
+        host?.addPreview(lockScreen, sensor, alpha)
+    }
 
     /** Whether the charging card says it already. A [problem] with charging is still a text. */
     @JvmStatic
