@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:key="enhanced_live_island"
+        android:persistent="false"
+        android:title="@string/live_island_enabled" />
+
+    <PreferenceCategory
+        android:key="island_cards"
+        android:title="@string/live_island_cards">
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_island"
+            android:key="enhanced_live_island_music"
+            android:persistent="false"
+            android:summary="@string/live_island_music_summary"
+            android:title="@string/live_island_music_title" />
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_island"
+            android:key="enhanced_live_island_live"
+            android:persistent="false"
+            android:summary="@string/live_island_live_summary"
+            android:title="@string/live_island_live_title" />
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_island"
+            android:key="enhanced_live_island_charging"
+            android:persistent="false"
+            android:summary="@string/live_island_charging_summary"
+            android:title="@string/live_island_charging_title" />
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_island"
+            android:key="enhanced_live_island_torch"
+            android:persistent="false"
+            android:summary="@string/live_island_torch_summary"
+            android:title="@string/live_island_torch_title" />
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_island"
+            android:key="enhanced_live_island_hotspot"
+            android:persistent="false"
+            android:summary="@string/live_island_hotspot_summary"
+            android:title="@string/live_island_hotspot_title" />
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_island"
+            android:key="enhanced_live_island_recording"
+            android:persistent="false"
+            android:summary="@string/live_island_recording_summary"
+            android:title="@string/live_island_recording_title" />
+    </PreferenceCategory>
+</PreferenceScreen>

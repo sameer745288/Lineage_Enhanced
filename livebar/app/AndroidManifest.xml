@@ -39,5 +39,28 @@
                 android:name="com.android.settings.profile"
                 android:value="primary_profile_only" />
         </activity>
+
+        <!-- Settings lists it on the Display page. -->
+        <activity
+            android:name=".LiveIslandSettingsActivity"
+            android:exported="true"
+            android:label="@string/live_island_title"
+            android:theme="@style/Theme.SubSettingsBase.Expressive">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.display" />
+            <meta-data
+                android:name="com.android.settings.group_key"
+                android:value="category_key_appearance" />
+            <meta-data
+                android:name="com.android.settings.summary"
+                android:resource="@string/live_island_summary" />
+            <meta-data
+                android:name="com.android.settings.profile"
+                android:value="primary_profile_only" />
+        </activity>
     </application>
 </manifest>

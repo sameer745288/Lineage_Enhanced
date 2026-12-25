@@ -35,6 +35,23 @@
     <string name="live_bar_blur_summary">Frosted glass for the Live bar, notifications and Quick Settings</string>
     <string name="live_bar_blur_battery_saver">Off while Battery Saver is on</string>
 
+    <string name="live_island_title">Live island</string>
+    <string name="live_island_summary">Music, calls, timers and more around the camera while you use the phone</string>
+    <string name="live_island_enabled">Use Live island</string>
+    <string name="live_island_cards">Show in the Live island</string>
+    <string name="live_island_music_title">Music</string>
+    <string name="live_island_music_summary">While it plays</string>
+    <string name="live_island_live_title">Live notifications</string>
+    <string name="live_island_live_summary">Calls, timers, navigation, deliveries and other things in progress</string>
+    <string name="live_island_charging_title">Charging</string>
+    <string name="live_island_charging_summary">For a moment after you connect a charger</string>
+    <string name="live_island_torch_title">Torch</string>
+    <string name="live_island_torch_summary">With its brightness and a button to turn it off</string>
+    <string name="live_island_hotspot_title">Hotspot</string>
+    <string name="live_island_hotspot_summary">How many devices are connected</string>
+    <string name="live_island_recording_title">Screen recording and casting</string>
+    <string name="live_island_recording_summary">While they are running</string>
+
     <!-- In the preview above the switches. -->
     <string name="live_bar_example_song">Song title</string>
     <string name="live_bar_example_artist">Artist</string>
