@@ -6,7 +6,9 @@
 
 package com.android.systemui.volume.enhanced
 
+import android.media.AudioManager
 import android.view.MotionEvent
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.Orientation
@@ -71,15 +73,16 @@ internal fun VolumeSlider(
     controller: EnhancedVolumeController,
     isShown: () -> Boolean,
 ) {
-    val media by controller.media.collectAsStateWithLifecycle()
-    val stream = media ?: return
+    val volume by controller.volume.collectAsStateWithLifecycle()
+    val stream = volume ?: return
+    val isCall = stream.audioStream.value == AudioManager.STREAM_VOICE_CALL
     if (stream.maxVolume <= stream.minVolume) return
     val range = stream.minVolume.toFloat()..stream.maxVolume.toFloat()
     val level = stream.volume
 
     // Follows the finger exactly, although there are only a few steps.
-    var dragged by remember { mutableStateOf<Float?>(null) }
-    var isDragging by remember { mutableStateOf(false) }
+    var dragged by remember(stream.audioStream) { mutableStateOf<Float?>(null) }
+    var isDragging by remember(stream.audioStream) { mutableStateOf(false) }
     LaunchedEffect(isDragging, level) {
         if (!isDragging && dragged != null) {
             // Until Android reports the new volume.
@@ -104,7 +107,8 @@ internal fun VolumeSlider(
             }
         val colors = SystemUISliderColors.Defaults
         val size = BrightnessSliderDimensions.Default
-        val description = stringResource(R.string.stream_music)
+        val description =
+            stringResource(if (isCall) R.string.stream_voice_call else R.string.stream_music)
         Slider(
             value = animatedValue,
             valueRange = range,
@@ -115,7 +119,9 @@ internal fun VolumeSlider(
                 isDragging = true
                 haptics.onValueChange(it)
                 dragged = it
-                if (it.roundToInt() != before) controller.setLevel(it.roundToInt())
+                if (it.roundToInt() != before) {
+                    controller.setLevel(stream.audioStream, it.roundToInt())
+                }
             },
             onValueChangeFinished = {
                 haptics.onValueChangeEnded()
@@ -134,7 +140,15 @@ internal fun VolumeSlider(
                     sliderState = state,
                     modifier =
                         Modifier.height(size.trackHeight)
-                            .volumeIcon(state, isMuted = value.roundToInt() <= stream.minVolume),
+                            .volumeIcon(
+                                state,
+                                when {
+                                    isCall -> R.drawable.ic_call
+                                    value.roundToInt() <= stream.minVolume ->
+                                        R.drawable.ic_music_note_off
+                                    else -> R.drawable.ic_music_note
+                                },
+                            ),
                     trackCornerSize = TrackCorner,
                     trackInsideCornerSize = 2.dp,
                     drawStopIndicator = null,
@@ -198,9 +212,8 @@ private fun ReportInView(
 /** At the end of the track, or at the end of its filled part once that is in the way. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Modifier.volumeIcon(state: SliderState, isMuted: Boolean): Modifier {
-    val painter =
-        painterResource(if (isMuted) R.drawable.ic_music_note_off else R.drawable.ic_music_note)
+private fun Modifier.volumeIcon(state: SliderState, @DrawableRes image: Int): Modifier {
+    val painter = painterResource(image)
     val colors = SystemUISliderColors.Defaults
     var isOnFilledPart by remember { mutableStateOf(false) }
     val filledAlpha by iconAlpha(isOnFilledPart)

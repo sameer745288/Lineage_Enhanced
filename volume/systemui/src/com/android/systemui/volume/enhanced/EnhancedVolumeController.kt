@@ -11,6 +11,7 @@ import android.os.Handler
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.android.settingslib.volume.domain.interactor.AudioModeInteractor
 import com.android.settingslib.volume.domain.interactor.AudioVolumeInteractor
 import com.android.settingslib.volume.shared.model.AudioStream
 import com.android.settingslib.volume.shared.model.AudioStreamModel
@@ -25,20 +26,28 @@ import com.android.systemui.plugins.VolumeDialogController
 import com.android.systemui.shared.settings.data.repository.SecureSettingsRepository
 import com.android.systemui.volume.Events
 import com.android.systemui.volume.VolumeComponent
+import com.android.systemui.volume.VolumeDialogControllerImpl
 import dagger.Lazy
 import java.io.PrintWriter
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.lineageos.enhanced.volume.R
 import org.lineageos.enhanced.volume.VolumeSliderOptions
 
-/** The media volume for the slider in Quick Settings, which replaces the dialog while in view. */
+/**
+ * The volume for the slider in Quick Settings, which replaces the dialog while in view. It is the
+ * one of a call while there is one, otherwise the one of media.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
 @SysUISingleton
 class EnhancedVolumeController
 @Inject
@@ -47,6 +56,7 @@ constructor(
     @Application private val scope: CoroutineScope,
     @Background private val backgroundHandler: Handler,
     private val audio: AudioVolumeInteractor,
+    audioMode: AudioModeInteractor,
     private val dialogController: VolumeDialogController,
     private val volumeComponent: Lazy<VolumeComponent>,
     private val falsing: FalsingInteractor,
@@ -54,16 +64,23 @@ constructor(
     val hapticsFactory: SliderHapticsViewModel.Factory,
 ) : CoreStartable {
 
+    private val stream: StateFlow<AudioStream> =
+        audioMode.isOngoingCall
+            .map { if (it) CALL else MEDIA }
+            .stateIn(scope, SharingStarted.Eagerly, MEDIA)
+
     /** Null until it is read. The volume is the lowest one while muted. */
-    val media: StateFlow<AudioStreamModel?> =
-        audio.getAudioStream(MEDIA).stateIn(scope, SharingStarted.WhileSubscribed(), null)
+    val volume: StateFlow<AudioStreamModel?> =
+        stream
+            .flatMapLatest { audio.getAudioStream(it) }
+            .stateIn(scope, SharingStarted.WhileSubscribed(), null)
 
     /** Null until they are read. */
     var options by mutableStateOf<VolumeSliderOptions?>(null)
         private set
 
     /** Only the latest one matters while a finger moves. */
-    private val requests = Channel<Int>(Channel.CONFLATED)
+    private val requests = Channel<Pair<AudioStream, Int>>(Channel.CONFLATED)
 
     /** Both forms of Quick Settings have a slider while one turns into the other. */
     private val slidersInView = mutableSetOf<Any>()
@@ -77,7 +94,9 @@ constructor(
         if (!context.resources.getBoolean(R.bool.config_enhancedVolumeSlider)) return
         // On the same thread as the requests for the dialog, so always ahead of them.
         dialogController.addCallback(ActiveStreamCallback(), backgroundHandler)
-        scope.launch { for (level in requests) audio.setVolume(MEDIA, level) }
+        scope.launch { for ((stream, level) in requests) audio.setVolume(stream, level) }
+        // A call can begin or end while the slider is in view.
+        scope.launch { stream.collect { if (isInView) takeKeys() } }
         scope.launch {
             val (show, position) =
                 VolumeSliderOptions.DEFAULTS.map { (key, default) ->
@@ -88,8 +107,8 @@ constructor(
         EnhancedVolume.controller = this
     }
 
-    fun setLevel(level: Int) {
-        requests.trySend(level)
+    fun setLevel(stream: AudioStream, level: Int) {
+        requests.trySend(stream to level)
     }
 
     fun onTouchEnd() {
@@ -101,18 +120,28 @@ constructor(
         if (inView) slidersInView += slider else slidersInView -= slider
         if (isInView == slidersInView.isNotEmpty()) return
         isInView = !isInView
-        if (isInView && isDialogVisible && activeStream == AudioManager.STREAM_MUSIC) {
+        if (isInView && isDialogVisible && isOfPhone(activeStream)) {
             volumeComponent.get().dismissNow()
         }
         // Without music the volume keys do nothing until Android knows of a visible control.
         dialogController.notifyVisible(isInView || isDialogVisible)
+        if (isInView) takeKeys()
     }
 
-    /** The slider is only for media here. Calls, alarms and cast devices still need the dialog. */
+    /**
+     * Lets the volume keys change what the slider shows. Otherwise they change the ringtone for a
+     * while after a notification. Android takes this back once no volume control is visible.
+     */
+    private fun takeKeys() {
+        dialogController.setActiveStream(stream.value.value, false)
+    }
+
+    /** Only the volume of a cast device still needs the dialog, because the slider has none. */
     fun replacesDialog(reason: Int): Boolean =
-        isInView &&
-            reason == Events.SHOW_REASON_VOLUME_CHANGED &&
-            activeStream == AudioManager.STREAM_MUSIC
+        isInView && reason == Events.SHOW_REASON_VOLUME_CHANGED && isOfPhone(activeStream)
+
+    private fun isOfPhone(stream: Int) =
+        stream < VolumeDialogControllerImpl.DYNAMIC_STREAM_BROADCAST
 
     fun onDialogVisible(isVisible: Boolean): Boolean {
         isDialogVisible = isVisible
@@ -122,12 +151,16 @@ constructor(
     override fun dump(pw: PrintWriter, args: Array<out String>) {
         pw.println("inView=$isInView dialogVisible=$isDialogVisible activeStream=$activeStream")
         pw.println("options=$options")
-        pw.println("volume=${media.value?.volume}")
+        pw.println("stream=${stream.value} volume=${volume.value?.volume}")
     }
 
     private inner class ActiveStreamCallback : VolumeDialogController.Callbacks {
         override fun onStateChanged(state: VolumeDialogController.State) {
             activeStream = state.activeStream
+            // Something else changed another volume, such as that of a sound that still plays.
+            if (isInView && isOfPhone(activeStream) && activeStream != stream.value.value) {
+                takeKeys()
+            }
         }
 
         override fun onShowRequested(
@@ -169,5 +202,6 @@ constructor(
 
     private companion object {
         val MEDIA = AudioStream(AudioManager.STREAM_MUSIC)
+        val CALL = AudioStream(AudioManager.STREAM_VOICE_CALL)
     }
 }

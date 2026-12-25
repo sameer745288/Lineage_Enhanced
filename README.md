@@ -179,8 +179,10 @@ that LineageOS has for the brightness slider, per user:
 - **Volume slider:** never, only in the expanded Quick Settings, or always.
 - **Volume slider position:** above or below the tiles.
 
-While the slider is in view, the volume keys move it and the volume dialog stays away. The dialog
-still comes for other volumes, such as a call or a cast device.
+While the slider is in view, the volume keys move it and the volume dialog stays away. During a call
+it is the slider for the volume of the call. Only for a cast device the dialog still comes. Where the
+slider is not in view, such as in the small Quick Settings with "Show when expanded", the dialog
+comes as always.
 
 ## Boot animation
 
