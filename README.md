@@ -124,7 +124,7 @@ The first three need the Launcher3 patches below.
 ## Live Bar
 
 A pill above the fingerprint sensor holds what is going on: music, live notifications, the other
-notifications and charging. Swipe up for the next card, tap to open it and hold for its options.
+notifications, charging and what is on in the phone itself. Swipe up for the next card, tap to open it and hold for its options.
 It uses the Material You colors, and music uses the colors of its cover.
 **Settings > Display > Lock screen > Live bar** turns it or single cards off, per user.
 
@@ -138,6 +138,10 @@ It uses the Material You colors, and music uses the colors of its cover.
   up to the battery level, together with the stock ripple.
 - The line of text of the lock screen moves below the fingerprint sensor. It leaves the charging to
   the bar and keeps the rest: messages about unlocking, problems with the charger and the owner info.
+- The torch, the hotspot, a mode such as Do Not Disturb, a screen recording and casting have a card
+  while they are on, with a button to turn them off. The torch also has its brightness. The next
+  alarm shows from 12 hours before it rings. Timers, the stopwatch, calls and navigation come as live
+  notifications from their apps.
 - While a card is open, the big clock moves up into the small one and the wallpaper blurs like behind
   the shade.
 - The always-on display shows only the notifications, in black and white. A tap on the pill lights

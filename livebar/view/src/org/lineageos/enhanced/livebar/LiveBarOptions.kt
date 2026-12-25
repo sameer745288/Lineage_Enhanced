@@ -15,6 +15,11 @@ data class LiveBarOptions(
     val live: Boolean,
     val notifications: Boolean,
     val charging: Boolean,
+    val torch: Boolean,
+    val alarm: Boolean,
+    val hotspot: Boolean,
+    val modes: Boolean,
+    val recording: Boolean,
     val aod: Boolean,
 ) {
     companion object {
@@ -24,9 +29,28 @@ data class LiveBarOptions(
         /** Off keeps the notification list of Android. */
         const val NOTIFICATIONS = "enhanced_live_bar_notifications"
         const val CHARGING = "enhanced_live_bar_charging"
+        const val TORCH = "enhanced_live_bar_torch"
+        const val ALARM = "enhanced_live_bar_alarm"
+        const val HOTSPOT = "enhanced_live_bar_hotspot"
+        const val MODES = "enhanced_live_bar_modes"
+        /** Screen recording and casting. */
+        const val RECORDING = "enhanced_live_bar_recording"
         /** The notifications on the always-on display. */
         const val AOD = "enhanced_live_bar_aod"
-        val KEYS = listOf(ENABLED, MUSIC, LIVE, NOTIFICATIONS, CHARGING, AOD)
+        val KEYS =
+            listOf(
+                ENABLED,
+                MUSIC,
+                LIVE,
+                NOTIFICATIONS,
+                CHARGING,
+                TORCH,
+                ALARM,
+                HOTSPOT,
+                MODES,
+                RECORDING,
+                AOD,
+            )
 
         /** [values] in the order of [KEYS]. */
         fun of(values: List<Boolean>) =
@@ -36,7 +60,12 @@ data class LiveBarOptions(
                 live = values[2],
                 notifications = values[3],
                 charging = values[4],
-                aod = values[5],
+                torch = values[5],
+                alarm = values[6],
+                hotspot = values[7],
+                modes = values[8],
+                recording = values[9],
+                aod = values[10],
             )
 
         fun read(resolver: ContentResolver, userId: Int) =

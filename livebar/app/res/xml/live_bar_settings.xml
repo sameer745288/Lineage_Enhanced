@@ -41,6 +41,41 @@
             android:persistent="false"
             android:summary="@string/live_bar_charging_summary"
             android:title="@string/live_bar_charging_title" />
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_bar"
+            android:key="enhanced_live_bar_torch"
+            android:persistent="false"
+            android:summary="@string/live_bar_torch_summary"
+            android:title="@string/live_bar_torch_title" />
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_bar"
+            android:key="enhanced_live_bar_alarm"
+            android:persistent="false"
+            android:summary="@string/live_bar_alarm_summary"
+            android:title="@string/live_bar_alarm_title" />
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_bar"
+            android:key="enhanced_live_bar_hotspot"
+            android:persistent="false"
+            android:summary="@string/live_bar_hotspot_summary"
+            android:title="@string/live_bar_hotspot_title" />
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_bar"
+            android:key="enhanced_live_bar_modes"
+            android:persistent="false"
+            android:summary="@string/live_bar_modes_summary"
+            android:title="@string/live_bar_modes_title" />
+
+        <SwitchPreferenceCompat
+            android:dependency="enhanced_live_bar"
+            android:key="enhanced_live_bar_recording"
+            android:persistent="false"
+            android:summary="@string/live_bar_recording_summary"
+            android:title="@string/live_bar_recording_title" />
     </PreferenceCategory>
 
     <PreferenceCategory

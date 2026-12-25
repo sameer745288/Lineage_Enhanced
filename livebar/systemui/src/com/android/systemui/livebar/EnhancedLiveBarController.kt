@@ -79,6 +79,7 @@ constructor(
     private val music: LiveBarMusic,
     private val notifications: LiveBarNotifications,
     private val battery: LiveBarBattery,
+    private val controls: LiveBarControls,
     private val tapSensor: AodTapSensor,
     private val alerts: AodAlerts,
     private val keyguardInteractor: KeyguardInteractor,
@@ -140,11 +141,13 @@ constructor(
                         if (options.music) music.card.onStart { emit(null) } else flowOf(null),
                         notifications.content(options.live),
                         if (options.charging) battery.card.onStart { emit(null) } else flowOf(null),
-                    ) { music, notifications, charging ->
+                        controls.cards(options),
+                    ) { music, notifications, charging, controls ->
                         val others = notifications.others.takeIf { options.notifications }
                         val live = if (options.live) notifications.live else emptyList()
                         Cards(
-                            (live + listOfNotNull(music, others, charging)).sortedBy { it.order },
+                            (live + controls + listOfNotNull(music, others, charging))
+                                .sortedBy { it.order },
                             if (options.notifications) notifications.arrivals else emptySet(),
                         )
                     }
