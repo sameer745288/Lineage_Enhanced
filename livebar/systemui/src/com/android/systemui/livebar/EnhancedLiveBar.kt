@@ -32,6 +32,10 @@ object EnhancedLiveBar {
 
         fun replacesAppIcons(): Boolean
 
+        fun repliesInPlace(): Boolean
+
+        val pull: LiveBarPull?
+
         fun placeNotifications(
             stock: Flow<NotificationContainerBounds>,
             height: () -> Int,
@@ -61,6 +65,16 @@ object EnhancedLiveBar {
      */
     @JvmStatic
     fun replacesNotificationShelf(): Boolean = host?.replacesNotificationShelf() == true
+
+    /**
+     * Whether a reply is written in the open list. Otherwise Android unlocks the phone first and
+     * opens the shade for it, also without a PIN.
+     */
+    @JvmStatic fun repliesInPlace(): Boolean = host?.repliesInPlace() == true
+
+    /** What lets the shade follow the finger over the lock screen, or null to leave it to Android. */
+    val pull: LiveBarPull?
+        get() = host?.pull
 
     /** Lets the list stand on the bar. [height] is how high all of it is. */
     fun placeNotifications(

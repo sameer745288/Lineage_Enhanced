@@ -12,6 +12,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -23,6 +24,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +35,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -150,7 +155,8 @@ object LiveBarDefaults {
  * is. [wallpaperText] is for what stands directly on the wallpaper. The cover shrinks to keep
  * everything within [maxExpandedHeight], so that it ends below the clock. [torch] draws the torch
  * with the slider for its brightness. An open list of notifications stays open for [onRemove],
- * which can swipe them out before it closes the list.
+ * which can swipe them out before it closes the list. While the phone wakes up, [awake] goes from 0,
+ * which is the look of [AodLiveBar], to 1. The pill then grows out of the card of an [alert].
  */
 @Composable
 fun LiveBar(
@@ -165,6 +171,8 @@ fun LiveBar(
     onSurfaceMoved: (Rect, Dp) -> Unit = { _, _ -> },
     onClearAllMoved: (Rect, Float) -> Unit = { _, _ -> },
     torch: @Composable (ControlLevel) -> Unit = {},
+    awake: () -> Float = { 1f },
+    alert: AodAlertPlace? = null,
 ) {
     if (cards.isEmpty()) return
     CompositionLocalProvider(LocalLiveBarGlass provides glass, LocalTorch provides torch) {
@@ -178,6 +186,8 @@ fun LiveBar(
             maxExpandedHeight,
             onSurfaceMoved,
             onClearAllMoved,
+            awake,
+            alert,
         )
     }
 }
@@ -193,6 +203,8 @@ private fun Bar(
     maxExpandedHeight: Dp,
     onSurfaceMoved: (Rect, Dp) -> Unit,
     onClearAllMoved: (Rect, Float) -> Unit,
+    awake: () -> Float,
+    alert: AodAlertPlace?,
 ) {
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -227,9 +239,15 @@ private fun Bar(
     val options by
         animateFloatAsState(if (state.mode == LiveBarState.Mode.Options) 1f else 0f, motion, label = "options")
 
-    // The pill makes room for the button to clear all notifications.
+    // The pill makes room for the button to clear all notifications. It starts in the middle, where
+    // the one of the always-on display was.
+    var isShown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { isShown = true }
+    val hasClearAll = state.showsNotifications && card is NotificationsCard && card.clearable
     val aside by
-        animateFloatAsState(if (state.showsNotifications && card is NotificationsCard && card.clearable) 1f else 0f, motion, label = "aside")
+        animateFloatAsState(if (isShown && hasClearAll) 1f else 0f, motion, label = "aside")
+
+    val isWaking by remember(awake) { derivedStateOf { awake() < 1f } }
 
     // From -1 (the card before) to 1 (the next card) while a finger or a spring moves the stack.
     val swipe = remember { Animatable(0f) }
@@ -334,16 +352,26 @@ private fun Bar(
         val cardWidth = minOf(maxWidth * LiveBarDefaults.CARD_WIDTH, 420.dp)
         val pillWidth = minOf(LiveBarDefaults.PillWidth, cardWidth)
         val open = maxOf(expansion, options)
-        val width = lerp(pillWidth, cardWidth, open)
+        val alertOpen = if (alert != null) alert.open * (1f - awake()) else 0f
+        val width = lerp(pillWidth, cardWidth, maxOf(open, alertOpen))
         val height =
             lerp(
-                lerp(LiveBarDefaults.PillHeight, card.expandedHeight, expansion),
-                OptionsHeight,
-                options,
+                lerp(
+                    lerp(LiveBarDefaults.PillHeight, card.expandedHeight, expansion),
+                    OptionsHeight,
+                    options,
+                ),
+                alert?.height ?: 0.dp,
+                alertOpen,
             )
-        val radius = lerp(LiveBarDefaults.PillHeight / 2, LiveBarDefaults.CardRadius, open)
+        val radius =
+            lerp(
+                LiveBarDefaults.PillHeight / 2,
+                LiveBarDefaults.CardRadius,
+                maxOf(open, alertOpen),
+            )
         val shape = RoundedCornerShape(radius.coerceAtLeast(0.dp))
-        val shift = -((maxWidth - pillWidth) / 2 - LiveBarDefaults.SideMargin) * aside
+        val shift = -((maxWidth - width) / 2 - LiveBarDefaults.SideMargin) * aside
         val stack = Modifier.offset(x = shift).padding(bottom = LiveBarDefaults.StackHeight)
 
         if (aside > 0f) {
@@ -370,7 +398,7 @@ private fun Bar(
                     .height(LiveBarDefaults.PillHeight)
                     .onGloballyPositioned { place = it.boundsInRoot() }
                     .graphicsLayer {
-                        alpha = shown
+                        alpha = shown * awake()
                         scaleX = scale
                         scaleY = scale
                         transformOrigin = TransformOrigin(1f, 0.5f)
@@ -381,7 +409,9 @@ private fun Bar(
         }
 
         for (depth in minOf(cards.size - 1, 2) downTo 1) {
-            StackEdge(cardAt(depth), depth, pillWidth, shift) { (1f - open * 3f).coerceIn(0f, 1f) }
+            StackEdge(cardAt(depth), depth, pillWidth, shift) {
+                (1f - open * 3f).coerceIn(0f, 1f) * awake()
+            }
         }
 
         val music = card as? MusicCard
@@ -433,6 +463,7 @@ private fun Bar(
                             Modifier
                         }
                     )
+                    .drawBehind { drawRect(Color.Black, alpha = 1f - awake()) }
             ) {
                 if (open < 0.5f) {
                     Pill(
@@ -441,10 +472,17 @@ private fun Bar(
                         haptics,
                         Modifier.align(Alignment.Center)
                             .size(pillWidth, LiveBarDefaults.PillHeight)
-                            .graphicsLayer { alpha = (1f - open * 3f).coerceIn(0f, 1f) },
+                            .graphicsLayer {
+                                alpha = (1f - open * 3f).coerceIn(0f, 1f)
+                                // Something else comes after what was there has faded out.
+                                if (card !is NotificationsCard || alert != null) {
+                                    alpha *= ((awake() - 0.4f) / 0.6f).coerceIn(0f, 1f)
+                                }
+                            },
                         ownSurface = false,
                         hideArtwork = expansion > 0f,
                         boltScale = { fill.boltScale },
+                        awake = awake,
                     )
                 }
                 val faded = ((open - 0.4f) / 0.6f).coerceIn(0f, 1f)
@@ -467,6 +505,25 @@ private fun Bar(
                             },
                         )
                     }
+                }
+                if (isWaking) {
+                    val notifications = cards.firstNotNullOfOrNull { it as? NotificationsCard }
+                    Box(
+                        // The symbol in a card that shrinks is not cut off.
+                        Modifier.align(Alignment.TopStart)
+                            .wrapContentSize(Alignment.TopStart, unbounded = true)
+                            .graphicsLayer { alpha = (1f - awake() * 2.5f).coerceIn(0f, 1f) }
+                    ) {
+                        if (alert != null) AlertContent(alert.alert, Modifier.width(cardWidth))
+                        else if (card !is NotificationsCard && notifications != null) {
+                            AodPill(notifications)
+                        }
+                    }
+                    Box(
+                        Modifier.fillMaxSize()
+                            .graphicsLayer { alpha = 1f - awake() }
+                            .border(1.dp, Color.White, shape)
+                    )
                 }
             }
         }

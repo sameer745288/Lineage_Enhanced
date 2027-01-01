@@ -39,11 +39,13 @@ import com.android.compose.theme.PlatformTheme
 import com.android.systemui.compose.ComposeInitializer
 import com.android.systemui.haptics.slider.compose.ui.SliderHapticsViewModel
 import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.StateFlow
 import org.lineageos.enhanced.livebar.CameraHole
 import org.lineageos.enhanced.livebar.LiveBarCard
 import org.lineageos.enhanced.livebar.LiveIsland
+import org.lineageos.enhanced.livebar.LiveIslandDefaults
 import org.lineageos.enhanced.livebar.LiveIslandState
 
 /**
@@ -121,8 +123,15 @@ private constructor(
 
     override fun onComputeInternalInsets(info: InternalInsetsInfo) {
         info.setTouchableInsets(InternalInsetsInfo.TOUCHABLE_INSETS_REGION)
-        info.touchableRegion.set(body)
-        info.touchableRegion.op(circle, Region.Op.UNION)
+        info.touchableRegion.set(touchArea(body))
+        info.touchableRegion.op(touchArea(circle), Region.Op.UNION)
+    }
+
+    /** A little more than what is visible, up to the edge of the screen: the pill is small. */
+    private fun touchArea(bounds: Rect): Rect {
+        if (bounds.isEmpty || state.isOpen) return bounds
+        val margin = (LiveIslandDefaults.TouchMargin.value * density).roundToInt()
+        return Rect(bounds.left - margin, 0, bounds.right + margin, bounds.bottom + margin)
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -146,17 +155,18 @@ private constructor(
         return isPulled || super.dispatchTouchEvent(event)
     }
 
-    /** A swipe down that starts on the pill opens the shade, as beside it. */
+    /**
+     * A swipe down that starts on the pill opens the shade, as beside it. Decided only once for
+     * every swipe, and like in the island itself: slanted ones turn the cards.
+     */
     private fun isPull(event: MotionEvent): Boolean {
         val start = pullStart ?: return false
         val down = event.rawY - start.rawY
         val sideways = abs(event.rawX - start.rawX)
-        if (sideways > touchSlop && sideways > down) {
-            // Turns the cards.
-            endPull()
-            return false
-        }
-        return down > touchSlop && down > sideways
+        if (hypot(sideways, down) <= touchSlop) return false
+        if (!LiveIslandDefaults.isSideways(sideways, down) && down > 0) return true
+        endPull()
+        return false
     }
 
     private fun startPull(event: MotionEvent) {

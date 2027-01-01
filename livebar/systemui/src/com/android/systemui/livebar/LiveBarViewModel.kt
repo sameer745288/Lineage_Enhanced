@@ -15,6 +15,8 @@ import com.android.systemui.window.domain.interactor.WindowRootViewBlurInteracto
 import javax.inject.Inject
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 
 /** When the bar can be seen. */
@@ -39,6 +41,16 @@ constructor(
         ) { aod, dozing ->
             aod + dozing
         }
+
+    /** Together with [aodAlpha], this is 1 on the way from one to the other. */
+    val lockScreenPart =
+        transitionInteractor.transitionValue(KeyguardState.LOCKSCREEN).onStart { emit(0f) }
+
+    /** Whether the lock screen is there or on its way. */
+    val isWaking =
+        transitionInteractor.startedKeyguardTransitionStep
+            .map { it.to != KeyguardState.AOD && it.to != KeyguardState.DOZING }
+            .distinctUntilChanged()
 
     /** Moves a little every minute on the always-on display. */
     val burnInMovement = burnIn.movement

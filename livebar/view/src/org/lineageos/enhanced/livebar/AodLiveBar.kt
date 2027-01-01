@@ -6,6 +6,7 @@
 package org.lineageos.enhanced.livebar
 
 import android.graphics.drawable.Drawable
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
@@ -19,6 +20,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -57,7 +60,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.semantics
@@ -69,6 +71,7 @@ import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
 import kotlin.math.abs
 import kotlin.math.sign
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -83,6 +86,9 @@ data class AodAlert(
     val text: String,
     val clearable: Boolean,
 )
+
+/** How high the card of an [alert] is, and how far it is [open]. */
+@Immutable data class AodAlertPlace(val alert: AodAlert, val height: Dp, val open: Float)
 
 /** What a touch does. The touchscreen only works while a notification lights up the display. */
 interface AodLiveBarActions {
@@ -118,6 +124,7 @@ fun AodLiveBar(
     actions: AodLiveBarActions,
     modifier: Modifier = Modifier,
     onMoved: (Rect) -> Unit = {},
+    onAlertMoved: (AodAlertPlace?) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
@@ -137,13 +144,20 @@ fun AodLiveBar(
     SideEffect { top = shown }
     val next = waiting.firstOrNull { it.key != shown?.key }
 
+    // Android counts a new notification before that lights up the display. Its card opens first.
+    var counted by remember { mutableStateOf(card) }
+    LaunchedEffect(card) {
+        if (card != null && card.count > (counted?.count ?: 0)) delay(COUNT_MS)
+        counted = card
+    }
+
     val opening = remember { Animatable(0f) }
     // The pill comes back after its card was swiped away.
     val returning = remember { Animatable(1f) }
     // From -1 (gone to the left) to 1.
     val swipe = remember { Animatable(0f) }
-    // The time of the card is over, but another one waits.
-    val sinking = remember { Animatable(0f) }
+    // The time of the card is over, and the next notification takes its place in it.
+    val changing = remember { Animatable(0f) }
     // From -1 (the card before) to 1 (the next card) while a finger or a spring moves the stack.
     val turning = remember { Animatable(0f) }
     var coming by remember { mutableStateOf<String?>(null) }
@@ -154,17 +168,19 @@ fun AodLiveBar(
         launch { swipe.animateTo(0f, motion) }
         launch { turning.animateTo(0f, motion) }
         if (first != null && top != null && first.key != top?.key && opening.value > 0f) {
-            sinking.animateTo(1f, fade)
+            changing.animateTo(1f, motion)
             top = currentFirst
-            sinking.snapTo(0f)
+            changing.snapTo(0f)
         } else {
-            launch { sinking.animateTo(0f, fade) }
+            launch { changing.animateTo(0f, fade) }
             if (first != null) top = first
         }
         opening.animateTo(if (first != null) 1f else 0f, motion)
     }
 
-    if (card == null && first == null && opening.value <= 0f) return
+    val isAlertShown by remember { derivedStateOf { opening.value > 0f } }
+    LaunchedEffect(isAlertShown) { if (!isAlertShown) onAlertMoved(null) }
+    if (counted == null && first == null && !isAlertShown) return
     DisposableEffect(Unit) { onDispose { onMoved(Rect.Zero) } }
 
     // Only the card on top can be touched, and not while it goes away.
@@ -317,23 +333,43 @@ fun AodLiveBar(
         if (arriving != null && open > 0f) {
             // The text of the card on top is almost gone before this one shows.
             NextCard(arriving, cardWidth, { (-turning.value).coerceIn(0f, 1f) }) {
-                maxOf(
-                        abs(swipe.value),
-                        sinking.value * 2f - 1f,
-                        abs(turning.value) * 1.5f - 0.5f,
-                    )
-                    .coerceIn(0f, 1f)
+                maxOf(abs(swipe.value), abs(turning.value) * 1.5f - 0.5f).coerceIn(0f, 1f)
             }
         }
+        val follower = first?.takeIf { !isLeaving && shown != null && it.key != shown.key }
         Layout(
             content = {
                 Box(Modifier.graphicsLayer { alpha = (1f - open * 3f).coerceIn(0f, 1f) }) {
-                    if (card != null && open < 0.5f) PillContent(card)
+                    if (open < 0.5f) {
+                        Crossfade(counted, animationSpec = fade, label = "pill") { pill ->
+                            if (pill != null) AodPill(pill) { if (traveling(opening.value) < 1f) 1f else 0f }
+                        }
+                    }
                 }
-                Box(Modifier.graphicsLayer { alpha = ((open - 0.4f) / 0.6f).coerceIn(0f, 1f) }) {
+                Box(
+                    Modifier.graphicsLayer {
+                        alpha = text(open) * (1f - changing.value * 4f).coerceIn(0f, 1f)
+                        translationY = -TextWay.toPx() * changing.value
+                    }
+                ) {
                     if (shown != null && open > 0f) {
                         // Only new text in the same card changes its height smoothly.
-                        key(shown.key) { AlertContent(shown, Modifier.animateContentSize()) }
+                        key(shown.key) {
+                            AlertContent(shown, Modifier.animateContentSize(), hasIcon = false)
+                        }
+                    }
+                }
+                Box(
+                    Modifier.graphicsLayer {
+                        alpha = text(open) * ((changing.value - 0.25f) / 0.5f).coerceIn(0f, 1f)
+                        translationY = TextWay.toPx() * (1f - changing.value)
+                    }
+                ) {
+                    if (follower != null) AlertContent(follower, hasIcon = false)
+                }
+                Box {
+                    if (shown != null && open > 0f) {
+                        TravelingIcon(shown.icon, follower?.icon, { open }) { changing.value }
                     }
                 }
             },
@@ -346,16 +382,14 @@ fun AodLiveBar(
                         translationX = swipe.value * way
                         val turned = turning.value
                         translationY =
-                            LiveBarDefaults.StackHeight.toPx() * sinking.value -
-                                LiveBarDefaults.Travel.toPx() * turned.coerceAtLeast(0f)
+                            -LiveBarDefaults.Travel.toPx() * turned.coerceAtLeast(0f)
                         scaleX = 1f + 0.1f * turned.coerceIn(-1f, 0f)
                         scaleY = scaleX
                         transformOrigin = TransformOrigin(0.5f, 1f)
                         alpha =
                             (1f - abs(swipe.value)) *
-                                (1f - sinking.value * 2f).coerceIn(0f, 1f) *
                                 (1f - abs(turned) * 1.5f).coerceIn(0f, 1f) *
-                                if (card == null) (open * 3f).coerceIn(0f, 1f) else returning.value
+                                if (counted == null) (open * 3f).coerceIn(0f, 1f) else returning.value
                     }
                     .clip(shape)
                     .background(Color.Black)
@@ -366,7 +400,7 @@ fun AodLiveBar(
                         onClickLabel = stringResource(R.string.livebar_expand),
                         onClick = actions::openNotifications,
                     ),
-        ) { (pill, alertCard), _ ->
+        ) { (pill, alertCard, followingCard, icon), _ ->
             val pillHeight = LiveBarDefaults.PillHeight.roundToPx()
             val openWidth = cardWidth.roundToPx()
             // As tall as its text.
@@ -375,16 +409,23 @@ fun AodLiveBar(
             val pillPlaceable =
                 pill.measure(Constraints.fixed(pillWidth.roundToPx(), pillHeight))
             val width = lerp(pillPlaceable.width, openWidth, open)
-            val height = lerp(pillHeight, maxOf(alertPlaceable.height, pillHeight), open)
+            val following =
+                followingCard.measure(Constraints(minWidth = openWidth, maxWidth = openWidth))
+            val iconPlaceable = icon.measure(Constraints())
+            val openHeight =
+                maxOf(
+                    if (follower == null) alertPlaceable.height
+                    else lerp(alertPlaceable.height, following.height, changing.value),
+                    pillHeight,
+                )
+            val height = lerp(pillHeight, openHeight, open)
+            if (shown != null && open > 0f) onAlertMoved(AodAlertPlace(shown, openHeight.toDp(), open))
             layout(width, height) {
-                pillPlaceable.place(
-                    (width - pillPlaceable.width) / 2,
-                    (height - pillPlaceable.height) / 2,
-                )
-                alertPlaceable.place(
-                    (width - alertPlaceable.width) / 2,
-                    (height - alertPlaceable.height) / 2,
-                )
+                // Everything stays at the edge where the symbols are, so that none is cut off.
+                pillPlaceable.place(0, (height - pillPlaceable.height) / 2)
+                alertPlaceable.place(0, 0)
+                following.place(0, 0)
+                iconPlaceable.place(0, 0)
             }
         }
     }
@@ -443,45 +484,93 @@ private fun NextCard(alert: AodAlert, width: Dp, fallen: () -> Float, shown: () 
     }
 }
 
+/** The text of a card comes as soon as the one of the pill has gone. */
+private fun text(open: Float) = ((open - 0.25f) / 0.6f).coerceIn(0f, 1f)
+
+/** How visible the symbol between the two is. It covers the first one of the pill, which then goes. */
+private fun traveling(open: Float) = (open * 16f).coerceIn(0f, 1f)
+
+/**
+ * The symbol of a notification on its way from its place in the pill into its circle in the card.
+ * In an open card, it gives way to [next].
+ */
 @Composable
-private fun PillContent(card: NotificationsCard) {
-    Row(
-        Modifier.size(LiveBarDefaults.PillWidth, LiveBarDefaults.PillHeight)
-            .padding(horizontal = 18.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+private fun TravelingIcon(
+    icon: Drawable?,
+    next: Drawable?,
+    open: () -> Float,
+    changed: () -> Float,
+) {
+    Box(
+        Modifier.size(AlertIcon).graphicsLayer {
+            val way = open()
+            alpha = traveling(way)
+            val middle = AlertIcon / 2
+            translationX = lerp(AodPillSymbol, AlertSide + middle, way).toPx() - middle.toPx()
+            translationY =
+                lerp(LiveBarDefaults.PillHeight / 2, AlertTop + middle, way).toPx() - middle.toPx()
+        },
+        contentAlignment = Alignment.Center,
     ) {
-        card.icons.take(3).forEach { DrawableIcon(it, Color.White, Modifier.size(18.dp)) }
-        Column(Modifier.weight(1f).padding(start = 4.dp)) {
-            Text(
-                pluralStringResource(R.plurals.livebar_notifications, card.count, card.count),
-                color = Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.titleSmall,
+        Box(
+            Modifier.fillMaxSize()
+                .graphicsLayer {
+                    alpha = ((open() - 0.1f) * 2f).coerceIn(0f, 1f)
+                    scaleX = lerp(0.5f, 1f, open())
+                    scaleY = scaleX
+                }
+                .border(1.dp, Color.White, CircleShape)
+        )
+        val symbol =
+            Modifier.size(20.dp).graphicsLayer {
+                // As large as in the pill at first.
+                scaleX = lerp(0.9f, 1f, open())
+                scaleY = scaleX
+            }
+        if (icon != null) {
+            DrawableIcon(
+                icon,
+                Color.White,
+                symbol.graphicsLayer {
+                    alpha = (1f - changed()).coerceIn(0f, 1f)
+                    scaleX = lerp(0.6f, 1f, alpha)
+                    scaleY = scaleX
+                },
             )
-            Text(
-                card.appNames.joinToString(),
-                color = Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.labelSmall,
+        }
+        if (next != null) {
+            DrawableIcon(
+                next,
+                Color.White,
+                symbol.graphicsLayer {
+                    alpha = changed().coerceIn(0f, 1f)
+                    scaleX = lerp(0.6f, 1f, alpha)
+                    scaleY = scaleX
+                },
             )
         }
     }
 }
 
 @Composable
-private fun AlertContent(alert: AodAlert, modifier: Modifier = Modifier) {
+internal fun AlertContent(
+    alert: AodAlert,
+    modifier: Modifier = Modifier,
+    hasIcon: Boolean = true,
+) {
     Row(
-        modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
+        modifier.fillMaxWidth().padding(horizontal = AlertSide, vertical = AlertTop),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Box(
-            Modifier.size(40.dp).border(1.dp, Color.White, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            alert.icon?.let { DrawableIcon(it, Color.White, Modifier.size(20.dp)) }
+        if (hasIcon) {
+            Box(
+                Modifier.size(AlertIcon).border(1.dp, Color.White, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                alert.icon?.let { DrawableIcon(it, Color.White, Modifier.size(20.dp)) }
+            }
+        } else {
+            Spacer(Modifier.size(AlertIcon))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             if (alert.appName != alert.title) {
@@ -512,6 +601,16 @@ private fun AlertContent(alert: AodAlert, modifier: Modifier = Modifier) {
         }
     }
 }
+
+private val AlertSide = 18.dp
+private val AlertTop = 16.dp
+private val AlertIcon = 40.dp
+
+/** How far the text of a card moves when the next notification takes its place. */
+private val TextWay = 24.dp
+
+/** Longer than Android takes to light up the display for a notification. */
+private const val COUNT_MS = 500L
 
 /** Per second. */
 private const val FLING_DP = 500

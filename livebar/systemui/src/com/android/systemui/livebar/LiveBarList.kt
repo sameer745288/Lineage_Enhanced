@@ -14,12 +14,15 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.view.WindowInsets
 import android.widget.OverScroller
 import androidx.core.view.children
+import com.android.app.animation.Interpolators
 import com.android.systemui.common.shared.model.NotificationContainerBounds
 import com.android.systemui.dagger.SysUISingleton
 import com.android.systemui.dagger.qualifiers.Application
 import com.android.systemui.res.R as SysUIR
+import com.android.systemui.shade.domain.interactor.ShadeInteractor
 import com.android.systemui.statusbar.notification.row.ExpandableNotificationRow
 import com.android.systemui.statusbar.notification.row.ExpandableView
 import com.android.systemui.statusbar.notification.stack.NotificationStackScrollLayout
@@ -41,7 +44,9 @@ import org.lineageos.enhanced.livebar.LiveBarDefaults
  * Places the notifications of the lock screen: they stand on the bar and grow upwards, up to the
  * clock. What does not fit there scrolls.
  *
- * The rows stay where Android draws them. Only the top edge of the list is another one.
+ * The rows stay where Android draws them. Only the top edge of the list is another one. While a
+ * finger pulls the shade down, the list is on its way to the place that it has there: an open one
+ * from the bar, and the one of a closed bar from above, right below quick settings.
  */
 @SysUISingleton
 class LiveBarList
@@ -49,16 +54,43 @@ class LiveBarList
 constructor(
     @Application private val context: Context,
     private val interactor: SharedNotificationContainerInteractor,
+    private val shadeInteractor: ShadeInteractor,
 ) {
     enum class State {
         /** Android places the list. */
         Stock,
         Hidden,
         Open,
+        /** Comes down with the shade. */
+        Pulled,
     }
+
+    private data class Place(
+        val state: State,
+        val scroll: Float,
+        val keyboard: Int,
+        val bounds: NotificationContainerBounds,
+        /** Whether it is not where [bounds] has it, as the shade is on its way. */
+        val isHeld: Boolean,
+    )
+
+    /** How far a finger has pulled each of them over the lock screen, from 0 to 1. */
+    private data class Pulled(val shade: Float, val quickSettings: Float)
 
     private val state = MutableStateFlow(State.Stock)
     private val scroll = MutableStateFlow(0f)
+
+    /** How high the keyboard is while a reply is written in the list, otherwise 0. */
+    private val keyboard = MutableStateFlow(0)
+
+    /** How far quick settings push an open list down. */
+    private var push = 0f
+
+    /** How far the list is on its way to the open shade, from 0 to 1, or null without a shade. */
+    private var way: Float? = null
+
+    /** Its top edge in the open shade, right below quick settings. */
+    private var shadeTop = 0f
 
     /** How far the list can scroll. */
     private var range = 0f
@@ -91,6 +123,10 @@ constructor(
     private var downX = 0f
     private var lastY = 0f
 
+    /** How far a finger pulls the edge of quick settings down to its place in the open shade. */
+    val pullDistance: Float
+        get() = ((headerHeight() ?: top) - LiveBarDefaults.SideMargin.value * density).coerceAtLeast(1f)
+
     /** The middle of the pill, out of which the list opens. */
     val pillCenter
         get() = bottom + gap + LiveBarDefaults.PillHeight.value / 2 * density
@@ -102,6 +138,7 @@ constructor(
             container.outlineProvider = edges
             container.viewTreeObserver.addOnPreDrawListener {
                 followSwipe()
+                followKeyboard()
                 true
             }
         }
@@ -119,35 +156,73 @@ constructor(
         stock: Flow<NotificationContainerBounds>,
         height: () -> Int,
     ): Flow<NotificationContainerBounds> {
-        var last: Triple<NotificationContainerBounds, State, Float>? = null
+        var last: Place? = null
         return combine(
                 stock,
                 state,
                 scroll,
-                interactor.notificationStackChanged.onStart { emit(0L) },
-            ) { bounds, state, scroll, _ ->
+                shadeInteractor.shadeExpansion.combine(shadeInteractor.qsExpansion, ::Pulled),
+                keyboard.combine(interactor.notificationStackChanged.onStart { emit(0L) }) {
+                    keyboard,
+                    _ ->
+                    keyboard
+                },
+            ) { bounds, state, scroll, pulled, keyboard ->
                 val before = last
-                last = Triple(bounds, state, scroll)
-                val wasOpen = before?.second == State.Open
+                val wasOpen = before?.state == State.Open
+                val isPulled = pulled.shade > 0f || pulled.quickSettings > 0f
+                // Android's place for the lock screen comes a moment after the shade has gone.
+                val isLate = before?.isHeld == true && before.bounds == bounds && bounds.top != top
+                val isHeld =
+                    when (state) {
+                        State.Open -> wasOpen && (isPulled || isLate)
+                        State.Pulled -> true
+                        State.Stock,
+                        State.Hidden -> false
+                    }
+                val now = Place(state, scroll, keyboard, bounds, isHeld)
+                last = now
+                push =
+                    if (isHeld && pulled.quickSettings > 0f)
+                        (bounds.top - maxOf(listTop, top)).coerceAtLeast(0f)
+                    else 0f
+                if (state == State.Pulled || (isHeld && pulled.shade > 0f)) {
+                    // Android has it where it will be, and it is only drawn on the way there. So it
+                    // is in its place when the shade is open.
+                    shadeTop = headerHeight() ?: bounds.top
+                    if (state == State.Pulled) content = height()
+                    // Like the edge of quick settings.
+                    move(Interpolators.FAST_OUT_SLOW_IN.getInterpolation(pulled.shade))
+                    return@combine NotificationContainerBounds(shadeTop, bounds.bottom)
+                }
+                move(null)
+                if (isHeld) return@combine NotificationContainerBounds(listTop + push, bounds.bottom)
                 if (state == State.Stock) {
-                    return@combine if (wasOpen) bounds.copy(isAnimated = true) else bounds
+                    val isOnItsWay = wasOpen || before?.isHeld == true
+                    return@combine if (isOnItsWay) bounds.copy(isAnimated = true) else bounds
+                }
+                // Only quick settings come down over a closed bar. They end where the list begins.
+                if (state == State.Hidden && pulled.quickSettings > 0f) {
+                    return@combine bounds.copy(isAnimated = false)
                 }
                 top = bounds.top
-                bottom = bounds.bottom - gap
+                bottom = bottomAbove(keyboard, bounds.bottom) - gap
                 content = height()
                 range = (content - (bottom - top)).coerceAtLeast(0f)
                 clip()
-                val offset = showExpanded(scroll).coerceIn(0f, range)
+                val isKeyboardNew = before != null && before.keyboard != keyboard
+                val wanted = if (isKeyboardNew) showReply(scroll) else showExpanded(scroll)
+                val offset = wanted.coerceIn(0f, range)
                 if (offset != scroll) {
                     this.scroll.value = offset
-                    last = Triple(bounds, state, offset)
+                    last = now.copy(scroll = offset)
                 }
                 listTop = if (range > 0f) top - offset else bottom - content
                 NotificationContainerBounds(
                     top = listTop,
                     bottom = bounds.bottom,
                     // The list follows the finger at once.
-                    isAnimated = wasOpen && before?.third == scroll,
+                    isAnimated = wasOpen && before?.scroll == scroll,
                 )
             }
             // A new place is a change of the list too, which would come back here.
@@ -167,10 +242,51 @@ constructor(
         return minOf(start, maxOf(scroll, end - (bottom - top)))
     }
 
-    /** What scrolls out goes below the clock and the bar, with the corners of the whole list. */
+    /** The new scroll position, so that the keyboard does not cover what is replied to. */
+    private fun showReply(scroll: Float): Float {
+        val row = rows?.focusedChild as? ExpandableView ?: return scroll
+        val end = row.y + row.actualHeight - listTop
+        return maxOf(scroll, end - (bottom - top))
+    }
+
+    private fun bottomAbove(keyboard: Int, bottom: Float): Float {
+        val height = container?.height ?: 0
+        return if (keyboard == 0 || height == 0) bottom else minOf(bottom, (height - keyboard).toFloat())
+    }
+
+    private fun followKeyboard() {
+        // The keyboard for the password of the phone does not belong to the list.
+        val isReplying = state.value == State.Open && rows?.focusedChild != null
+        val insets = if (isReplying) container?.rootWindowInsets else null
+        keyboard.value = insets?.getInsets(WindowInsets.Type.ime())?.bottom ?: 0
+    }
+
+    private fun headerHeight() = rows?.qsHeaderHeight?.takeIf { it > 0 }?.toFloat()
+
+    private fun move(way: Float?) {
+        this.way = way
+        container?.translationY =
+            when {
+                way == null -> 0f
+                state.value == State.Open -> (listTop - shadeTop) * (1f - way)
+                else -> -shadeTop * (1f - way)
+            }
+        clip()
+    }
+
+    /**
+     * What scrolls out goes below the clock and the bar, with the corners of the whole list. What
+     * comes down with the shade grows out of the edge of quick settings.
+     */
     private fun clip() {
         val container = container ?: return
-        container.clipToOutline = state.value != State.Stock && range > 0f
+        container.clipToOutline =
+            when (state.value) {
+                State.Hidden,
+                State.Open -> range > 0f
+                State.Pulled -> true
+                State.Stock -> false
+            }
         container.invalidateOutline()
     }
 
@@ -178,11 +294,29 @@ constructor(
         object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
                 val side = (LiveBarDefaults.SideMargin.value * density - pull).roundToInt()
+                val way = way
+                val start: Float
+                val end: Float
+                when {
+                    state.value == State.Pulled -> {
+                        start = shadeTop
+                        end = shadeTop + content * (way ?: 0f)
+                    }
+                    way != null -> {
+                        // The shade has room down to the edge of the screen.
+                        start = top + (shadeTop - top) * way - view.translationY
+                        end = bottom + (view.height - bottom) * way - view.translationY
+                    }
+                    else -> {
+                        start = top + push
+                        end = if (push > 0f) view.height.toFloat() else bottom
+                    }
+                }
                 outline.setRoundRect(
                     side,
-                    top.roundToInt(),
+                    start.roundToInt(),
                     view.width - side,
-                    bottom.roundToInt(),
+                    end.roundToInt(),
                     RADIUS_DP * density,
                 )
             }
