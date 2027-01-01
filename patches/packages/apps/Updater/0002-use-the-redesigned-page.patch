@@ -1,0 +1,92 @@
+diff --git a/app/Android.bp b/app/Android.bp
+index 2cbfcf9..249c8a0 100644
+--- a/app/Android.bp
++++ b/app/Android.bp
+@@ -9,6 +9,7 @@ android_app {
+     defaults: ["SpaPrivilegedLib-defaults"],
+ 
+     srcs: [
++        ":lineage-enhanced-updater",
+         "src/main/java/**/*.java",
+         "src/main/java/**/*.kt",
+     ],
+@@ -39,6 +40,8 @@ android_app {
+     ],
+ 
+     static_libs: [
++        "LineageEnhancedUpdaterView",
++
+         // DO NOT EDIT THIS SECTION MANUALLY
+         "androidx.activity_activity-compose",
+         "androidx.compose.animation_animation",
+diff --git a/app/src/main/java/org/lineageos/updater/UpdatesScaffoldActivity.kt b/app/src/main/java/org/lineageos/updater/UpdatesScaffoldActivity.kt
+index 368adc6..453cf49 100644
+--- a/app/src/main/java/org/lineageos/updater/UpdatesScaffoldActivity.kt
++++ b/app/src/main/java/org/lineageos/updater/UpdatesScaffoldActivity.kt
+@@ -40,12 +40,12 @@ import com.android.settingslib.spa.framework.compose.NavControllerWrapper
+ import com.android.settingslib.spa.framework.theme.SettingsTheme
+ import com.android.settingslib.spa.widget.preference.Preference
+ import com.android.settingslib.spa.widget.preference.PreferenceModel
+-import com.android.settingslib.spa.widget.scaffold.SettingsScaffold
+ import com.android.settingslib.spa.widget.ui.Category
+ import org.lineageos.updater.controller.UpdaterController
+ import org.lineageos.updater.data.Update
+ import org.lineageos.updater.data.UpdateStatus
+ import org.lineageos.updater.deviceinfo.DeviceInfoBanner
++import org.lineageos.updater.enhanced.EnhancedUpdates
+ import org.lineageos.updater.preferences.PreferencesActivity
+ import org.lineageos.updater.ui.tv.TvUpdatesScreen
+ import org.lineageos.updater.ui.tv.isTelevision
+@@ -163,35 +163,23 @@ private fun UpdatesScaffoldContent(
+         )
+     }
+ 
+-    SettingsScaffold(title = title) { paddingValues ->
+-        if (isWideScreen()) {
+-            WideUpdatesScaffold(
+-                paddingValues = paddingValues,
+-                updatesCheckModel = uiState.updatesCheckModel,
+-                updates = uiState.updates,
+-                updaterController = updaterController,
+-                controllerStateVersion = controllerStateVersion,
+-                showDialog = { actionDialogState.value = it },
+-                onControllerStateChanged = onControllerStateChanged,
+-                onRefreshClick = onRefreshClick,
+-                onLocalUpdateClick = onLocalUpdateClick,
+-                onPreferencesClick = onPreferencesClick,
+-            )
+-        } else {
+-            UpdatesScaffold(
+-                paddingValues = paddingValues,
+-                updatesCheckModel = uiState.updatesCheckModel,
+-                updates = uiState.updates,
+-                updaterController = updaterController,
+-                controllerStateVersion = controllerStateVersion,
+-                showDialog = { actionDialogState.value = it },
+-                onControllerStateChanged = onControllerStateChanged,
+-                onRefreshClick = onRefreshClick,
+-                onLocalUpdateClick = onLocalUpdateClick,
+-                onPreferencesClick = onPreferencesClick,
+-            )
+-        }
+-    }
++    val actionState = rememberUpdatesActionState(
++        model = uiState.updatesCheckModel,
++        updates = uiState.updates,
++        updaterController = updaterController,
++        controllerStateVersion = controllerStateVersion,
++        showDialog = { actionDialogState.value = it },
++        onControllerStateChanged = onControllerStateChanged,
++    )
++    EnhancedUpdates(
++        check = actionState.checkUiState.displayedState,
++        lastChecked = uiState.lastCheckedTimestamp,
++        items = actionState.items,
++        onAction = actionState.onAction,
++        onCheck = onRefreshClick,
++        onInstallFile = onLocalUpdateClick,
++        onPreferences = onPreferencesClick,
++    )
+ }
+ 
+ @Composable

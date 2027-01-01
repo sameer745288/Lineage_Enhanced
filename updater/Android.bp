@@ -1,0 +1,32 @@
+//
+// SPDX-FileCopyrightText: 2027 sameer745288
+// SPDX-License-Identifier: Apache-2.0
+//
+
+package {
+    default_applicable_licenses: ["Lineage_Enhanced_license"],
+}
+
+// The page of the updater, without anything that updates.
+android_library {
+    name: "LineageEnhancedUpdaterView",
+    manifest: "view/AndroidManifest.xml",
+    srcs: ["view/src/**/*.kt"],
+    resource_dirs: ["view/res"],
+    platform_apis: true,
+    static_libs: [
+        "LineageEnhancedArtwork",
+        "androidx.compose.foundation_foundation",
+        "androidx.compose.foundation_foundation-layout",
+        "androidx.compose.material3_material3",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.ui_ui",
+    ],
+    use_resource_processor: true,
+}
+
+// Compiled into Updater by the packages/apps/Updater patch.
+filegroup {
+    name: "lineage-enhanced-updater",
+    srcs: ["app/src/**/*.kt"],
+}

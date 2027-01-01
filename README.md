@@ -1,7 +1,7 @@
 # Lineage_Enhanced
 
 Additions to LineageOS 24 (Android 17) that stay out of the LineageOS repositories.
-It has a redesigned **About phone** page, optional **Google apps**
+It has redesigned **About phone** and **System updates** pages, optional **Google apps**
 (BiTGApps Core), the **Pixel lock screen clocks**, a lock screen **Live Bar**, a
 **volume slider** in Quick Settings, more
 **home screen options** and a **boot animation**. This is an unofficial project and not a LineageOS release. The page shows the
@@ -108,8 +108,8 @@ Download the [latest release](https://github.com/sameer745288/Lineage_Enhanced/r
 
 3. Create the Google apps and clock files (see below), or set `LINEAGE_ENHANCED_GAPPS := false`
    and `LINEAGE_ENHANCED_CLOCKS := false` before that line.
-4. Run `vendor/Lineage_Enhanced/tools/enhanced.py patch apply`. The Live Bar, the volume slider and the
-   home screen options need it.
+4. Run `vendor/Lineage_Enhanced/tools/enhanced.py patch apply`. The Live Bar, the volume slider, the
+   home screen options and the System updates page need it.
 5. Run `vendor/Lineage_Enhanced/tools/enhanced.py check`, then build as usual.
 
 ## Turn it off or remove it
@@ -145,6 +145,7 @@ does not keep the old apps.
 | `launcher/` | Home screen options, the most used apps service and the overlay that selects it |
 | `livebar/` | Live Bar and Live Island, their settings pages and the overlay that turns them on |
 | `volume/` | Volume slider in Quick Settings, its settings page and the overlay that turns it on |
+| `updater/` | System updates page, see below |
 | `bootanimation/` | Boot animation, see below |
 | `settings/` | App manifest and the replaced Settings resources |
 | `tools/enhanced.py`, `compat/` | Compatibility check and its baseline |
@@ -296,6 +297,20 @@ it is the slider for the volume of the call. Only for a cast device the dialog s
 slider is not in view, such as in the small Quick Settings with "Show when expanded", the dialog
 comes as always.
 
+## System updates
+
+The Updater app of LineageOS with a new page. A moon circles Jupiter, and shows how far a download or
+an installation is: in front of the planet up to half, then behind it.
+
+- `updater/view/` is the page and `updater/app/` fills it from the state of the app. The Updater
+  patch compiles both into the app. Checking, downloading, installing and every question
+  before it are the stock code.
+- While an update is shown, **Check for updates** moves from the large button to a row below it, and
+  older builds are behind **Other builds**.
+- **Recent changes** and **Report an issue** open the releases and the issues of this repository. The
+  addresses are in `updater/view/res/values/strings.xml`.
+- TVs keep the stock page. Reverting `0002-use-the-redesigned-page.patch` brings it back on phones.
+
 ## Boot animation
 
 `bootanimation/bootanimation.zip` replaces the LineageOS boot animation through its own
@@ -325,7 +340,7 @@ Update the file it names. If the app module changed, mirror that in `Android.bp`
 
 `patches/` holds a Launcher3 crash fix, the launcher side of the home screen options and of the Live
 Island's preview, the vibration for the volume keys, the SystemUI side of the Live Bar, the volume
-slider and the Live Island, and the Updater's question about OEM unlocking. The build does not apply them. Run this after every sync and before a
+slider and the Live Island, and the Updater's page and question about OEM unlocking. The build does not apply them. Run this after every sync and before a
 build. It is safe to repeat, and `patch revert` removes them again:
 
 ```sh

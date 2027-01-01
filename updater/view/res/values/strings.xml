@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2027 sameer745288
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="updates_back">Back</string>
+    <string name="updates_title">System updates</string>
+    <string name="updates_preferences">Update preferences</string>
+
+    <string name="updates_current">You’re up to date</string>
+    <string name="updates_current_detail"><xliff:g id="build" example="LineageOS 24.0">%1$s</xliff:g> on Android <xliff:g id="version" example="17">%2$s</xliff:g>.</string>
+    <string name="updates_checked">Checked <xliff:g id="time" example="9:00 am">%1$s</xliff:g>.</string>
+    <string name="updates_check">Check for updates</string>
+    <string name="updates_checking">Checking for updates</string>
+    <string name="updates_checking_detail">This usually takes a few seconds.</string>
+    <string name="updates_offline">You’re offline</string>
+    <string name="updates_offline_detail">Connect to Wi-Fi or mobile data, then try again.</string>
+    <string name="updates_check_failed">The check failed</string>
+    <string name="updates_check_failed_detail">The server did not answer. Try again later.</string>
+    <string name="updates_try_again">Try again</string>
+
+    <string name="updates_available">Update available</string>
+    <string name="updates_ready">Ready to install</string>
+    <string name="updates_downloading">Downloading</string>
+    <string name="updates_downloading_detail">Downloading in the background.</string>
+    <string name="updates_paused">Paused</string>
+    <string name="updates_paused_detail">Resume whenever you like.</string>
+    <string name="updates_download_failed">The download stopped</string>
+    <string name="updates_download_failed_detail">Check your connection, then resume.</string>
+    <string name="updates_verifying">Verifying</string>
+    <string name="updates_verifying_detail">Making sure that the file is complete.</string>
+    <string name="updates_verify_failed">The file is damaged</string>
+    <string name="updates_verify_failed_detail">Delete it, then download it again.</string>
+    <string name="updates_installing">Installing</string>
+    <string name="updates_installing_detail">This runs in the background.</string>
+    <string name="updates_finishing">Finishing</string>
+    <string name="updates_install_failed">The update failed</string>
+    <string name="updates_install_failed_detail">Your phone still runs the old build. You can try again.</string>
+    <string name="updates_blocked">This build cannot be installed here</string>
+    <string name="updates_restart">Restart to finish</string>
+    <string name="updates_restart_detail">Restart to use the new build.</string>
+    <string name="updates_restart_now">Restart now</string>
+    <string name="updates_later">Later</string>
+    <string name="updates_later_title">Restart later</string>
+    <string name="updates_later_detail">The new build starts the next time you restart your phone.</string>
+    <string name="updates_whats_new">What’s new</string>
+    <string name="updates_done">Done</string>
+
+    <string name="updates_build_date">Build date</string>
+    <string name="updates_new_build">New build</string>
+    <string name="updates_security_patch">Security patch</string>
+    <string name="updates_changes">Recent changes</string>
+    <string name="updates_changes_summary">View the release notes</string>
+    <string name="updates_report">Report an issue</string>
+    <string name="updates_report_summary">Opens the issue tracker</string>
+    <string name="updates_file">Install from file</string>
+    <string name="updates_file_summary">Select an update ZIP</string>
+    <string name="updates_export">Export this update</string>
+    <string name="updates_delete">Delete the download</string>
+    <string name="updates_others">Other builds</string>
+    <plurals name="updates_others_summary">
+        <item quantity="one"><xliff:g id="count" example="1">%d</xliff:g> more build available</item>
+        <item quantity="other"><xliff:g id="count" example="3">%d</xliff:g> more builds available</item>
+    </plurals>
+
+    <string name="updates_changes_url" translatable="false">https://github.com/sameer745288/Lineage_Enhanced/releases</string>
+    <string name="updates_report_url" translatable="false">https://github.com/sameer745288/Lineage_Enhanced/issues/new</string>
+</resources>
