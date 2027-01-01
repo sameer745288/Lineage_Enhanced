@@ -21,6 +21,17 @@ license {
     ],
 }
 
+// Jupiter and its moon, drawn in the colors of the system. Used by About phone and the updater.
+android_library {
+    name: "LineageEnhancedArtwork",
+    manifest: "artwork/AndroidManifest.xml",
+    srcs: ["artwork/src/**/*.java"],
+    resource_dirs: ["artwork/res"],
+    static_libs: ["androidx.core_core"],
+    platform_apis: true,
+    use_resource_processor: true,
+}
+
 // About phone code and its own resources, built against the unmodified Settings-core.
 android_library {
     name: "LineageEnhancedAbout",

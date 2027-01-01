@@ -137,6 +137,7 @@ does not keep the old apps.
 
 | Path | Content |
 | --- | --- |
+| `artwork/` | Jupiter and the name of the ROM, and the script that turns them into files for the apps |
 | `about/` | Code, resources and tests, for any device |
 | `devices/asteroids/` | Nothing Phone (3a): device app entries and processor name |
 | `gapps/` | BiTGApps Core import, see above |
