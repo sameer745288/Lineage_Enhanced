@@ -38,6 +38,7 @@ import com.android.systemui.shade.domain.interactor.ShadeModeInteractor
 import com.android.systemui.shared.settings.data.repository.SecureSettingsRepository
 import com.android.systemui.statusbar.notification.collection.NotifCollection
 import com.android.systemui.statusbar.notification.domain.interactor.ActiveNotificationsInteractor
+import com.android.systemui.statusbar.policy.KeyguardStateController
 import com.android.systemui.user.domain.interactor.SelectedUserInteractor
 import com.android.systemui.window.domain.interactor.WindowRootViewBlurInteractor
 import dagger.Lazy
@@ -107,6 +108,7 @@ constructor(
     private val keyguardMediaController: Lazy<KeyguardMediaController>,
     private val notifCollection: Lazy<NotifCollection>,
     private val activityStarter: Lazy<ActivityStarter>,
+    private val keyguardStateController: Lazy<KeyguardStateController>,
     private val blurInteractor: WindowRootViewBlurInteractor,
     @Background private val backgroundDispatcher: CoroutineDispatcher,
 ) : CoreStartable, EnhancedLiveBar.Host, AodLiveBarActions {
@@ -260,6 +262,10 @@ constructor(
     override fun replacesChargingText() = active.value?.charging == true
 
     override fun replacesAppIcons() = icons.showsSymbols
+
+    // Nobody may write from a phone that is still locked.
+    override fun repliesInPlace() =
+        bar.showsNotifications && keyguardStateController.get().canDismissLockScreen()
 
     override val pull
         get() =

@@ -278,6 +278,29 @@ index 3f71cf260..e6efe845d 100644
          return expandCallback.getChildAtRawPosition(x, y)
      }
  }
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/NotificationRemoteInputManager.java b/packages/SystemUI/src/com/android/systemui/statusbar/NotificationRemoteInputManager.java
+index 8298b0a7b..dc9acc7a2 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/NotificationRemoteInputManager.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/NotificationRemoteInputManager.java
+@@ -50,6 +50,7 @@ import com.android.internal.statusbar.NotificationVisibility;
+ import com.android.systemui.CoreStartable;
+ import com.android.systemui.Dumpable;
+ import com.android.systemui.dagger.SysUISingleton;
++import com.android.systemui.livebar.EnhancedLiveBar;
+ import com.android.systemui.plugins.statusbar.StatusBarStateController;
+ import com.android.systemui.power.domain.interactor.PowerInteractor;
+ import com.android.systemui.res.R;
+@@ -593,6 +594,10 @@ public class NotificationRemoteInputManager implements CoreStartable {
+             isParentUserLocked = false;
+         }
+ 
++        if (!isLockedManagedProfile && EnhancedLiveBar.repliesInPlace()) {
++            return false;
++        }
++
+         if ((mLockscreenUserManager.isLockscreenPublicMode(userId)
+                 || mStatusBarStateController.getState() == StatusBarState.KEYGUARD)) {
+             // If the parent user is no longer locked, and the user to which the remote
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShelf.java b/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShelf.java
 index 8eae99b..88b7d41 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShelf.java
@@ -322,6 +345,30 @@ index 513611c..d08bbde 100644
      }
  
      @Override
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ExpandableNotificationRow.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ExpandableNotificationRow.java
+index 05c6bffd2..ffd4b8c2a 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ExpandableNotificationRow.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/ExpandableNotificationRow.java
+@@ -91,6 +91,7 @@ import com.android.internal.widget.CallLayout;
+ import com.android.internal.widget.ConversationLayout;
+ import com.android.internal.widget.MessagingLayout;
+ import com.android.systemui.Flags;
++import com.android.systemui.livebar.EnhancedLiveBar;
+ import com.android.systemui.plugins.FalsingManager;
+ import com.android.systemui.plugins.PluginListener;
+ import com.android.systemui.plugins.statusbar.NotificationMenuRowPlugin;
+@@ -3349,6 +3350,11 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
+             return canPromotedNotificationShowExpanded(allowOnKeyguard);
+         }
+ 
++        // The list of the Live Bar expands what the user taps, and nothing on its own.
++        if (mOnKeyguard && !allowOnKeyguard && EnhancedLiveBar.replacesNotificationShelf()) {
++            return !shouldShowPublic() && isUserExpanded();
++        }
++
+         return (!shouldShowPublic()) && (!mOnKeyguard || allowOnKeyguard)
+                 && (!hasUserChangedExpansion()
+                 && (isSystemExpanded() || isSystemChildExpanded())
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/icon/NotificationRowIconViewInflaterFactory.kt b/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/icon/NotificationRowIconViewInflaterFactory.kt
 index e59d4ee5a..d77b0b2f1 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/row/icon/NotificationRowIconViewInflaterFactory.kt
@@ -382,7 +429,7 @@ index 8ebc4fae5..4c63fe7d3 100644
          // although there are more than one HUNs
          int contentHeight = getContentHeight();
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt
-index 93dfc51..faee0c1 100644
+index 93dfc5196..98e2c8f0c 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt
 @@ -22,6 +22,7 @@ import android.view.View.GONE
@@ -401,6 +448,14 @@ index 93dfc51..faee0c1 100644
          if (notifSpace + shelfSpace <= 0f) {
              log { "--- No space to show anything. maxNotifs=0" }
              return 0
+@@ -483,6 +485,7 @@ constructor(
+                 if (
+                     view is ExpandableNotificationRow &&
+                         (canPeek ||
++                            EnhancedLiveBar.replacesNotificationShelf() ||
+                             view.isPromotedOngoing ||
+                             (view.isBundle && view.isGroupExpanded) ||
+                             (SceneContainerFlag.isEnabled &&
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/ui/view/SharedNotificationContainer.kt b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/ui/view/SharedNotificationContainer.kt
 index 5a0b104..20c4996 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/ui/view/SharedNotificationContainer.kt
@@ -457,3 +512,45 @@ index 1d63f72..df012ab 100644
                                  val animate =
                                      it.isAnimated || controller.isAddOrRemoveAnimationPending
                                  controller.updateTopPadding(it.top, animate)
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarNotificationPresenter.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarNotificationPresenter.java
+index 5e03bc5f5..789152c94 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarNotificationPresenter.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarNotificationPresenter.java
+@@ -37,6 +37,7 @@ import com.android.internal.statusbar.IStatusBarService;
+ import com.android.systemui.InitController;
+ import com.android.systemui.dagger.SysUISingleton;
+ import com.android.systemui.deviceentry.domain.interactor.DeviceUnlockedInteractor;
++import com.android.systemui.livebar.EnhancedLiveBar;
+ import com.android.systemui.media.NotificationMediaManager;
+ import com.android.systemui.plugins.ActivityStarter;
+ import com.android.systemui.plugins.ActivityStarter.OnDismissAction;
+@@ -247,6 +248,7 @@ class StatusBarNotificationPresenter implements NotificationPresenter, CommandQu
+         mPowerInteractor.wakeUpIfDozing("NOTIFICATION_CLICK", PowerManager.WAKE_REASON_GESTURE);
+         if (nowExpanded) {
+             if (mStatusBarStateController.getState() == StatusBarState.KEYGUARD) {
++                if (EnhancedLiveBar.replacesNotificationShelf()) return;
+                 mShadeTransitionController.goToLockedShade(row, /* needsQSAnimation = */ true);
+             } else if (clickedEntry.isSensitive().getValue()
+                         && mShadeTransitionController.isLockdownShade()) {
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarRemoteInputCallback.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarRemoteInputCallback.java
+index 1971e90e9..daad83039 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarRemoteInputCallback.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarRemoteInputCallback.java
+@@ -39,6 +39,7 @@ import com.android.systemui.ActivityIntentHelper;
+ import com.android.systemui.dagger.SysUISingleton;
+ import com.android.systemui.dagger.qualifiers.Main;
+ import com.android.systemui.deviceentry.domain.interactor.DeviceUnlockedInteractor;
++import com.android.systemui.livebar.EnhancedLiveBar;
+ import com.android.systemui.plugins.ActivityStarter;
+ import com.android.systemui.plugins.statusbar.StatusBarStateController;
+ import com.android.systemui.scene.domain.interactor.SceneInteractor;
+@@ -210,7 +211,8 @@ public class StatusBarRemoteInputCallback implements Callback, Callbacks,
+     @Override
+     public void onMakeExpandedVisibleForRemoteInput(ExpandableNotificationRow row,
+             View clickedView, boolean deferBouncer, Runnable runnable) {
+-        if (!deferBouncer && mKeyguardStateController.isShowing()) {
++        if (!deferBouncer && mKeyguardStateController.isShowing()
++                && !EnhancedLiveBar.repliesInPlace()) {
+             onLockedRemoteInput(row, clickedView);
+         } else {
+             if (ExpandHeadsUpOnInlineReply.isEnabled()) {

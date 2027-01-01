@@ -14,6 +14,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.view.WindowInsets
 import android.widget.OverScroller
 import androidx.core.view.children
 import com.android.app.animation.Interpolators
@@ -67,6 +68,7 @@ constructor(
     private data class Place(
         val state: State,
         val scroll: Float,
+        val keyboard: Int,
         val bounds: NotificationContainerBounds,
         /** Whether it is not where [bounds] has it, as the shade is on its way. */
         val isHeld: Boolean,
@@ -77,6 +79,9 @@ constructor(
 
     private val state = MutableStateFlow(State.Stock)
     private val scroll = MutableStateFlow(0f)
+
+    /** How high the keyboard is while a reply is written in the list, otherwise 0. */
+    private val keyboard = MutableStateFlow(0)
 
     /** How far quick settings push an open list down. */
     private var push = 0f
@@ -133,6 +138,7 @@ constructor(
             container.outlineProvider = edges
             container.viewTreeObserver.addOnPreDrawListener {
                 followSwipe()
+                followKeyboard()
                 true
             }
         }
@@ -156,8 +162,12 @@ constructor(
                 state,
                 scroll,
                 shadeInteractor.shadeExpansion.combine(shadeInteractor.qsExpansion, ::Pulled),
-                interactor.notificationStackChanged.onStart { emit(0L) },
-            ) { bounds, state, scroll, pulled, _ ->
+                keyboard.combine(interactor.notificationStackChanged.onStart { emit(0L) }) {
+                    keyboard,
+                    _ ->
+                    keyboard
+                },
+            ) { bounds, state, scroll, pulled, keyboard ->
                 val before = last
                 val wasOpen = before?.state == State.Open
                 val isPulled = pulled.shade > 0f || pulled.quickSettings > 0f
@@ -170,7 +180,7 @@ constructor(
                         State.Stock,
                         State.Hidden -> false
                     }
-                val now = Place(state, scroll, bounds, isHeld)
+                val now = Place(state, scroll, keyboard, bounds, isHeld)
                 last = now
                 push =
                     if (isHeld && pulled.quickSettings > 0f)
@@ -196,11 +206,13 @@ constructor(
                     return@combine bounds.copy(isAnimated = false)
                 }
                 top = bounds.top
-                bottom = bounds.bottom - gap
+                bottom = bottomAbove(keyboard, bounds.bottom) - gap
                 content = height()
                 range = (content - (bottom - top)).coerceAtLeast(0f)
                 clip()
-                val offset = showExpanded(scroll).coerceIn(0f, range)
+                val isKeyboardNew = before != null && before.keyboard != keyboard
+                val wanted = if (isKeyboardNew) showReply(scroll) else showExpanded(scroll)
+                val offset = wanted.coerceIn(0f, range)
                 if (offset != scroll) {
                     this.scroll.value = offset
                     last = now.copy(scroll = offset)
@@ -228,6 +240,25 @@ constructor(
         val start = touchedAt - ROW_HALF_DP * density
         val end = touchedAt + ROW_HALF_DP * density + growth
         return minOf(start, maxOf(scroll, end - (bottom - top)))
+    }
+
+    /** The new scroll position, so that the keyboard does not cover what is replied to. */
+    private fun showReply(scroll: Float): Float {
+        val row = rows?.focusedChild as? ExpandableView ?: return scroll
+        val end = row.y + row.actualHeight - listTop
+        return maxOf(scroll, end - (bottom - top))
+    }
+
+    private fun bottomAbove(keyboard: Int, bottom: Float): Float {
+        val height = container?.height ?: 0
+        return if (keyboard == 0 || height == 0) bottom else minOf(bottom, (height - keyboard).toFloat())
+    }
+
+    private fun followKeyboard() {
+        // The keyboard for the password of the phone does not belong to the list.
+        val isReplying = state.value == State.Open && rows?.focusedChild != null
+        val insets = if (isReplying) container?.rootWindowInsets else null
+        keyboard.value = insets?.getInsets(WindowInsets.Type.ime())?.bottom ?: 0
     }
 
     private fun headerHeight() = rows?.qsHeaderHeight?.takeIf { it > 0 }?.toFloat()
