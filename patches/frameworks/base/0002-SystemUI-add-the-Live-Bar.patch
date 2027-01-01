@@ -209,6 +209,75 @@ index 78b0da5..39d9151 100644
                  newIndication = computePowerIndication();
              } else {
                  newIndication = NumberFormat.getPercentInstance()
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/LockscreenShadeTransitionController.kt b/packages/SystemUI/src/com/android/systemui/statusbar/LockscreenShadeTransitionController.kt
+index 3f71cf260..e6efe845d 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/LockscreenShadeTransitionController.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/LockscreenShadeTransitionController.kt
+@@ -23,6 +23,7 @@ import com.android.systemui.deviceentry.domain.interactor.DeviceEntryInteractor
+ import com.android.systemui.dump.DumpManager
+ import com.android.systemui.keyguard.WakefulnessLifecycle
+ import com.android.systemui.keyguard.domain.interactor.NaturalScrollingSettingObserver
++import com.android.systemui.livebar.EnhancedLiveBar
+ import com.android.systemui.media.controls.ui.controller.KeyguardMediaController
+ import com.android.systemui.media.controls.ui.controller.MediaHierarchyManager
+ import com.android.systemui.plugins.ActivityStarter
+@@ -328,6 +329,13 @@ constructor(
+ 
+     /** Called by the touch helper when when a gesture has completed all the way and released. */
+     internal fun onDraggedDown(startingChild: View?, dragLengthY: Int) {
++        val isOnItsWay =
++            EnhancedLiveBar.pull?.finish({ dragDownAmount = it }) {
++                // The screen may have gone off on the way.
++                if (ambientState.isDozing()) dragDownAmount = 0f
++                else onDraggedDown(startingChild, dragLengthY)
++            }
++        if (isOnItsWay == true) return
+         if (canDragDown(startingChild)) {
+             val cancelRunnable = Runnable {
+                 logger.logGoingToLockedShadeAborted()
+@@ -497,6 +505,7 @@ constructor(
+         endlistener: (() -> Unit)? = null,
+     ) {
+         logger.logDragDownAnimation(target)
++        if (target == 0f && EnhancedLiveBar.pull?.goBack { dragDownAmount = it } != null) return
+         val dragDownAnimator = ValueAnimator.ofFloat(dragDownAmount, target)
+         dragDownAnimator.interpolator = Interpolators.FAST_OUT_SLOW_IN
+         dragDownAnimator.duration = SPRING_BACK_ANIMATION_LENGTH_MS
+@@ -863,7 +872,8 @@ class DragDownHelper(
+                     initialTouchY = y
+                     initialTouchX = x
+                     dragDownCallback.onDragDownStarted(startingChild)
+-                    dragDownAmountOnStart = dragDownCallback.dragDownAmount
++                    dragDownAmountOnStart =
++                        dragDownCallback.dragDownAmount.let { EnhancedLiveBar.pull?.start(it) ?: it }
+                     val intercepted =
+                         startingChild != null || dragDownCallback.isDragDownAnywhereEnabled
+                     if (intercepted) {
+@@ -900,11 +910,13 @@ class DragDownHelper(
+             MotionEvent.ACTION_MOVE -> {
+                 lastHeight = y - initialTouchY
+                 captureStartingChild(initialTouchX, initialTouchY)
+-                dragDownCallback.dragDownAmount = lastHeight + dragDownAmountOnStart
++                val dragDown = lastHeight + dragDownAmountOnStart
++                dragDownCallback.dragDownAmount =
++                    EnhancedLiveBar.pull?.follow(event, dragDown) ?: dragDown
+                 if (startingChild != null && !SceneContainerFlag.isEnabled) {
+                     handleExpansion(lastHeight, startingChild!!)
+                 }
+-                if (lastHeight > minDragDistance) {
++                if (dragDown > minDragDistance) {
+                     if (!draggedFarEnough) {
+                         draggedFarEnough = true
+                         dragDownCallback.onCrossedThreshold(true)
+@@ -1030,6 +1042,8 @@ class DragDownHelper(
+     }
+ 
+     private fun findView(x: Float, y: Float): ExpandableView? {
++        // The whole list of the Live Bar moves, and no notification grows under the finger.
++        if (EnhancedLiveBar.pull != null) return null
+         return expandCallback.getChildAtRawPosition(x, y)
+     }
+ }
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShelf.java b/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShelf.java
 index 8eae99b..88b7d41 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/NotificationShelf.java
@@ -278,7 +347,7 @@ index e59d4ee5a..d77b0b2f1 100644
                      } else {
                          ICON_TYPE_SMALL_ICON
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java
-index 8ebc4fa..9ec5ef0 100644
+index 8ebc4fae5..4c63fe7d3 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java
 @@ -96,6 +96,7 @@ import com.android.keyguard.KeyguardSliceView;
@@ -289,7 +358,20 @@ index 8ebc4fa..9ec5ef0 100644
  import com.android.systemui.notifications.ui.YSpace;
  import com.android.systemui.res.R;
  import com.android.systemui.scene.shared.flag.SceneContainerFlag;
-@@ -2762,6 +2763,9 @@ public class NotificationStackScrollLayout
+@@ -2221,6 +2222,12 @@ public class NotificationStackScrollLayout
+         mQSHeaderBoundsProvider = qsHeaderBoundsProvider;
+     }
+ 
++    /** How high quick settings are above the notifications in the open shade. */
++    public int getQsHeaderHeight() {
++        return mQSHeaderBoundsProvider == null
++                ? 0 : mQSHeaderBoundsProvider.getHeightProvider().invoke();
++    }
++
+     public static boolean isPinnedHeadsUp(View v) {
+         if (v instanceof ExpandableNotificationRow row) {
+             return row.isHeadsUp() && row.isPinned();
+@@ -2762,6 +2769,9 @@ public class NotificationStackScrollLayout
          if (SceneContainerFlag.isEnabled()) {
              return 0;
          }

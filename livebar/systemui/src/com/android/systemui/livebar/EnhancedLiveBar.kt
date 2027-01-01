@@ -32,6 +32,8 @@ object EnhancedLiveBar {
 
         fun replacesAppIcons(): Boolean
 
+        val pull: LiveBarPull?
+
         fun placeNotifications(
             stock: Flow<NotificationContainerBounds>,
             height: () -> Int,
@@ -61,6 +63,10 @@ object EnhancedLiveBar {
      */
     @JvmStatic
     fun replacesNotificationShelf(): Boolean = host?.replacesNotificationShelf() == true
+
+    /** What lets the shade follow the finger over the lock screen, or null to leave it to Android. */
+    val pull: LiveBarPull?
+        get() = host?.pull
 
     /** Lets the list stand on the bar. [height] is how high all of it is. */
     fun placeNotifications(

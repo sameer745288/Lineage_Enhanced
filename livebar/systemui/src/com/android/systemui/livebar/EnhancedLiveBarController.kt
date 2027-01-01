@@ -91,6 +91,7 @@ constructor(
     private val battery: LiveBarBattery,
     private val controls: LiveBarControls,
     private val list: LiveBarList,
+    private val livePull: LiveBarPull,
     private val icons: LiveBarIcons,
     private val tapSensor: AodTapSensor,
     private val alerts: AodAlerts,
@@ -207,6 +208,7 @@ constructor(
     var isOnAodPill: (Float, Float) -> Boolean = { _, _ -> false }
 
     private var opensAfterWaking = false
+    private var isLockScreenShown = false
     private var clearing: Job? = null
     private val notificationList = MutableStateFlow<ViewGroup?>(null)
 
@@ -220,6 +222,7 @@ constructor(
         scope.launch { followNotificationList() }
         scope.launch { followAodTaps() }
         scope.launch { followWaking() }
+        scope.launch { followShade() }
         scope.launch { followAlerts() }
         scope.launch {
             active.map { it?.music == true }.distinctUntilChanged().collect {
@@ -257,6 +260,13 @@ constructor(
     override fun replacesChargingText() = active.value?.charging == true
 
     override fun replacesAppIcons() = icons.showsSymbols
+
+    override val pull
+        get() =
+            livePull.takeIf {
+                replacesNotificationShelf() &&
+                    keyguardInteractor.statusBarState.value == StatusBarState.KEYGUARD
+            }
 
     override fun placeNotifications(
         stock: Flow<NotificationContainerBounds>,
@@ -314,7 +324,10 @@ constructor(
 
     /** The bar appears on the lock screen or leaves it. */
     fun onLockScreenShown(isShown: Boolean) {
-        if (isShown) openAfterWaking() else bar.collapse()
+        isLockScreenShown = isShown
+        if (isShown) openAfterWaking()
+        // A shade that is pulled down only covers it, and may go up again.
+        else if (!shadeInteractor.isAnyExpansionGreaterThanZero.value) bar.collapse()
     }
 
     private fun openAfterWaking() {
@@ -330,6 +343,13 @@ constructor(
     private suspend fun followWaking() {
         transitionInteractor.startedKeyguardTransitionStep.collect { step ->
             if (step.to == KeyguardState.LOCKSCREEN) openAfterWaking()
+        }
+    }
+
+    /** What [onLockScreenShown] left open, if the lock screen did not come back. */
+    private suspend fun followShade() {
+        shadeInteractor.isAnyExpansionGreaterThanZero.collect { isPulled ->
+            if (!isPulled && !isLockScreenShown) bar.collapse()
         }
     }
 
@@ -428,29 +448,30 @@ constructor(
                 keyguardInteractor.statusBarState,
                 keyguardInteractor.isKeyguardOccluded,
                 isStockPulse,
-                shadeInteractor.isAnyExpansionGreaterThanZero,
-            ) { state, isOccluded, isStockPulse, isShadeOpening ->
-                state == StatusBarState.KEYGUARD && !isOccluded && !isStockPulse && !isShadeOpening
+            ) { state, isOccluded, isStockPulse ->
+                state == StatusBarState.KEYGUARD && !isOccluded && !isStockPulse
             }
         var last = LiveBarList.State.Stock
         combine(
                 notificationList,
                 active,
                 isPlainLockScreen,
+                // Not for quick settings alone, which a finger pulls out of the status bar.
+                shadeInteractor.shadeExpansion.map { it > 0f }.distinctUntilChanged(),
                 snapshotFlow { bar.mode to bar.showsNotifications },
-            ) { list, options, isPlain, (mode, isOpen) ->
+            ) { list, options, isPlain, isPulled, (mode, isOpen) ->
+                val closed = if (isPulled) LiveBarList.State.Pulled else LiveBarList.State.Hidden
                 val state =
                     when {
                         // Unlocked, in the shade, or lighting up the always-on display.
                         options == null || !isPlain -> LiveBarList.State.Stock
-                        options.notifications ->
-                            if (isOpen) LiveBarList.State.Open else LiveBarList.State.Hidden
+                        options.notifications -> if (isOpen) LiveBarList.State.Open else closed
                         // Only makes room for an open card.
-                        mode != LiveBarState.Mode.Pill -> LiveBarList.State.Hidden
+                        mode != LiveBarState.Mode.Pill -> closed
                         else -> LiveBarList.State.Stock
                     }
                 val showsSymbols =
-                    state != LiveBarList.State.Stock &&
+                    (state == LiveBarList.State.Hidden || state == LiveBarList.State.Open) &&
                         options?.notifications == true &&
                         !options.appIcons
                 Triple(list, state, showsSymbols)
@@ -467,7 +488,13 @@ constructor(
                 view.pivotX = view.width / 2f
                 view.pivotY = list.pillCenter
                 when (state) {
-                    LiveBarList.State.Stock -> view.showAsUsual()
+                    LiveBarList.State.Stock -> {
+                        view.showAsUsual()
+                        if (keyguardInteractor.statusBarState.value == StatusBarState.SHADE_LOCKED) {
+                            bar.collapse()
+                        }
+                    }
+                    LiveBarList.State.Pulled -> view.showAsUsual()
                     LiveBarList.State.Open -> {
                         if (view.visibility != View.VISIBLE) {
                             view.alpha = 0f
