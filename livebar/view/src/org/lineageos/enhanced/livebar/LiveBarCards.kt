@@ -110,6 +110,9 @@ private val PillArtwork = 42.dp
 internal val ClearAllHeight = 48.dp
 private val PillInset = 8.dp
 
+/** From the edge of the always-on pill to the middle of its first symbol. */
+internal val AodPillSymbol = PillInset + 16.dp + 3.dp
+
 /** The small form. Without [state], it is only a picture of a card that slides in. */
 @Composable
 internal fun Pill(
@@ -179,16 +182,16 @@ internal fun CardContent(card: LiveBarCard, content: @Composable () -> Unit) {
     )
 }
 
-/** The pill of the always-on display, in white on black. */
+/** The pill of the always-on display, in white on black. [first] is the alpha of its first symbol. */
 @Composable
-internal fun AodPill(card: NotificationsCard) {
+internal fun AodPill(card: NotificationsCard, first: () -> Float = { 1f }) {
     CardContent(card) {
         Row(
             Modifier.size(LiveBarDefaults.PillWidth, LiveBarDefaults.PillHeight)
                 .padding(horizontal = PillInset),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            NotificationsPill(card, open = false, awake = { 0f }, isStill = true)
+            NotificationsPill(card, open = false, awake = { 0f }, isStill = true, first)
         }
     }
 }
@@ -203,6 +206,7 @@ private fun RowScope.NotificationsPill(
     open: Boolean,
     awake: () -> Float,
     isStill: Boolean = false,
+    first: () -> Float = { 1f },
 ) {
     val colors = LocalCardColors.current
     val count = card.icons.take(3).size
@@ -215,6 +219,7 @@ private fun RowScope.NotificationsPill(
                 awake,
                 Modifier.offset(x = 16.dp * index).size(32.dp).graphicsLayer {
                     translationX = (3.dp + 10.dp * index).toPx() * (1f - awake())
+                    if (index == 0) alpha = first()
                 },
             )
         }

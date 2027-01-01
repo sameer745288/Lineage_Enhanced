@@ -509,8 +509,9 @@ private fun Bar(
                 if (isWaking) {
                     val notifications = cards.firstNotNullOfOrNull { it as? NotificationsCard }
                     Box(
-                        Modifier.align(Alignment.Center)
-                            .wrapContentSize(unbounded = true)
+                        // The symbol in a card that shrinks is not cut off.
+                        Modifier.align(Alignment.TopStart)
+                            .wrapContentSize(Alignment.TopStart, unbounded = true)
                             .graphicsLayer { alpha = (1f - awake() * 2.5f).coerceIn(0f, 1f) }
                     ) {
                         if (alert != null) AlertContent(alert.alert, Modifier.width(cardWidth))
