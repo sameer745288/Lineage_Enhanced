@@ -298,8 +298,10 @@ comes as always.
 ## Boot animation
 
 `bootanimation/bootanimation.zip` replaces the LineageOS boot animation through its own
-`TARGET_BOOTANIMATION` setting. It has to be a ZIP without compression: 1080 x 360, 60 frames per
-second, with an intro, a loop and an ending.
+`TARGET_BOOTANIMATION` setting. It has to be a ZIP without compression: 1084 x 2392, 60 frames per
+second, with an intro, a loop of 3.6 seconds and an ending of 2 seconds. The frames are cut to the
+part that is drawn, and `trim.txt` tells where it goes. The colors are fixed: without a
+`dynamic_colors` line in `desc.txt`, Android does not tint the animation with the wallpaper.
 
 The build does not notice a new file with the same name. After replacing it, run this before the
 next build:
