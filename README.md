@@ -321,15 +321,16 @@ Update the file it names. If the app module changed, mirror that in `Android.bp`
 ## Patches
 
 `patches/` holds a Launcher3 crash fix, the launcher side of the home screen options and of the Live
-Island's preview, the vibration for the volume keys and the SystemUI side of the Live Bar, the volume
-slider and the Live Island. The build does not apply them. Run this after every sync and before a
+Island's preview, the vibration for the volume keys, the SystemUI side of the Live Bar, the volume
+slider and the Live Island, and the Updater's question about OEM unlocking. The build does not apply them. Run this after every sync and before a
 build. It is safe to repeat, and `patch revert` removes them again:
 
 ```sh
 vendor/Lineage_Enhanced/tools/enhanced.py patch apply
 ```
 
-If a sync stops at Launcher3 or frameworks/base because of local changes, revert, sync and apply again.
+If a sync stops at Launcher3, Updater or frameworks/base because of local changes, revert, sync and
+apply again.
 
 ## Tests
 

@@ -1,0 +1,128 @@
+diff --git a/app/org.lineageos.updater.xml b/app/org.lineageos.updater.xml
+index 0d3ced7..5da6c07 100644
+--- a/app/org.lineageos.updater.xml
++++ b/app/org.lineageos.updater.xml
+@@ -7,6 +7,7 @@
+     <privapp-permissions package="org.lineageos.updater">
+         <permission name="android.permission.ACCESS_CACHE_FILESYSTEM"/>
+         <permission name="android.permission.MANAGE_USERS" />
++        <permission name="android.permission.READ_OEM_UNLOCK_STATE"/>
+         <permission name="android.permission.REBOOT"/>
+         <permission name="android.permission.RECOVERY"/>
+         <permission name="android.permission.START_ACTIVITIES_FROM_BACKGROUND"/>
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 1cfa4d1..be3eef3 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -13,6 +13,7 @@
+     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+     <uses-permission android:name="android.permission.INTERNET" />
+     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
++    <uses-permission android:name="android.permission.READ_OEM_UNLOCK_STATE" />
+     <uses-permission android:name="android.permission.REBOOT" />
+     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+     <uses-permission android:name="android.permission.RECOVERY" />
+diff --git a/app/src/main/java/org/lineageos/updater/updates/action/UpdateActionHandler.kt b/app/src/main/java/org/lineageos/updater/updates/action/UpdateActionHandler.kt
+index 8c0ab12..f26a70f 100644
+--- a/app/src/main/java/org/lineageos/updater/updates/action/UpdateActionHandler.kt
++++ b/app/src/main/java/org/lineageos/updater/updates/action/UpdateActionHandler.kt
+@@ -23,6 +23,7 @@ import org.lineageos.updater.deviceinfo.DeviceInfoUtils
+ import org.lineageos.updater.misc.Utils
+ import org.lineageos.updater.util.BatteryMonitor.BatteryState
+ import org.lineageos.updater.util.InstallUtils
++import org.lineageos.updater.util.OemUnlockUtils
+ import org.lineageos.updater.util.StringUtil
+ import java.time.format.FormatStyle
+ 
+@@ -99,6 +100,15 @@ class UpdateActionHandler(
+                     return
+                 }
+ 
++                if (OemUnlockUtils.isNeeded(activity)) {
++                    showConfirmDialog(
++                        title = activity.getString(R.string.oem_unlock_dialog_title),
++                        message = OemUnlockUtils.getMessage(activity),
++                        onConfirm = { OemUnlockUtils.openSettings(activity) },
++                    )
++                    return
++                }
++
+                 val confirmInstall = { showInstallConfirmation(update) }
+                 if (InstallUtils.canStreamUpdate(
+                         update,
+diff --git a/app/src/main/java/org/lineageos/updater/util/OemUnlockUtils.kt b/app/src/main/java/org/lineageos/updater/util/OemUnlockUtils.kt
+new file mode 100644
+index 0000000..12f441c
+--- /dev/null
++++ b/app/src/main/java/org/lineageos/updater/util/OemUnlockUtils.kt
+@@ -0,0 +1,54 @@
++/*
++ * SPDX-FileCopyrightText: 2027 sameer745288
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package org.lineageos.updater.util
++
++import android.content.Context
++import android.content.Intent
++import android.os.SystemProperties
++import android.provider.Settings
++import android.service.oemlock.OemLockManager
++import org.lineageos.updater.R
++
++object OemUnlockUtils {
++    private const val PROP_VERIFIED_BOOT_STATE = "ro.boot.verifiedbootstate"
++
++    /**
++     * A phone that is locked with the key of its own ROM is "yellow". If an update breaks it while
++     * OEM unlocking is off, it can't be unlocked anymore to repair it.
++     */
++    fun isNeeded(context: Context): Boolean {
++        if (SystemProperties.get(PROP_VERIFIED_BOOT_STATE) != "yellow") return false
++        // Null if the device can't be unlocked at all.
++        val oemLock = context.getSystemService(OemLockManager::class.java) ?: return false
++        return !oemLock.isOemUnlockAllowed
++    }
++
++    fun getMessage(context: Context) =
++        context.getString(
++            if (isDeveloper(context)) R.string.oem_unlock_dialog_message
++            else R.string.oem_unlock_dialog_message_hidden,
++            context.getString(android.R.string.ok),
++        )
++
++    /** Android asks for the PIN there. Without developer options, About phone is the way to them. */
++    fun openSettings(context: Context) {
++        val intent =
++            if (isDeveloper(context)) {
++                Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
++                    .putExtra(":settings:fragment_args_key", "oem_unlock_enable")
++            } else {
++                Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)
++            }
++        context.startActivity(intent)
++    }
++
++    private fun isDeveloper(context: Context) =
++        Settings.Global.getInt(
++            context.contentResolver,
++            Settings.Global.DEVELOPMENT_SETTINGS_ENABLED,
++            0,
++        ) != 0
++}
+diff --git a/app/src/main/res/values/oem_unlock_strings.xml b/app/src/main/res/values/oem_unlock_strings.xml
+new file mode 100644
+index 0000000..7cb6fb2
+--- /dev/null
++++ b/app/src/main/res/values/oem_unlock_strings.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2027 sameer745288
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="oem_unlock_dialog_title">Turn on OEM unlocking first</string>
++    <string name="oem_unlock_dialog_message">If this update does not start, the phone can only be repaired while OEM unlocking is on.\n\nPress <xliff:g id="ok">%1$s</xliff:g> to open Developer options, turn on OEM unlocking and then install the update.\n\nLeave it on until the new version has run well for a while.</string>
++    <string name="oem_unlock_dialog_message_hidden">If this update does not start, the phone can only be repaired while OEM unlocking is on.\n\nDeveloper options are hidden. Press <xliff:g id="ok">%1$s</xliff:g> to open About phone and tap the build number seven times. Then turn on OEM unlocking in Developer options and install the update.\n\nLeave it on until the new version has run well for a while.</string>
++</resources>
