@@ -227,9 +227,13 @@ private fun Bar(
     val options by
         animateFloatAsState(if (state.mode == LiveBarState.Mode.Options) 1f else 0f, motion, label = "options")
 
-    // The pill makes room for the button to clear all notifications.
+    // The pill makes room for the button to clear all notifications. It starts in the middle, where
+    // the one of the always-on display was.
+    var isShown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { isShown = true }
+    val hasClearAll = state.showsNotifications && card is NotificationsCard && card.clearable
     val aside by
-        animateFloatAsState(if (state.showsNotifications && card is NotificationsCard && card.clearable) 1f else 0f, motion, label = "aside")
+        animateFloatAsState(if (isShown && hasClearAll) 1f else 0f, motion, label = "aside")
 
     // From -1 (the card before) to 1 (the next card) while a finger or a spring moves the stack.
     val swipe = remember { Animatable(0f) }

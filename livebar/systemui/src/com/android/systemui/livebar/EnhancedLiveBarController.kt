@@ -219,6 +219,7 @@ constructor(
         scope.launch { followClockSize() }
         scope.launch { followNotificationList() }
         scope.launch { followAodTaps() }
+        scope.launch { followWaking() }
         scope.launch { followAlerts() }
         scope.launch {
             active.map { it?.music == true }.distinctUntilChanged().collect {
@@ -313,11 +314,22 @@ constructor(
 
     /** The bar appears on the lock screen or leaves it. */
     fun onLockScreenShown(isShown: Boolean) {
-        if (!isShown) {
-            bar.collapse()
-        } else if (opensAfterWaking) {
-            opensAfterWaking = false
-            if (cards.value.any { it.key == NotificationsCard.KEY }) bar.open(NotificationsCard.KEY)
+        if (isShown) openAfterWaking() else bar.collapse()
+    }
+
+    private fun openAfterWaking() {
+        if (!opensAfterWaking) return
+        opensAfterWaking = false
+        if (cards.value.any { it.key == NotificationsCard.KEY }) bar.open(NotificationsCard.KEY)
+    }
+
+    /**
+     * Opens as soon as the phone wakes up. The list then grows out of the pill of the always-on
+     * display while the clock moves and the wallpaper lights up, not after that.
+     */
+    private suspend fun followWaking() {
+        transitionInteractor.startedKeyguardTransitionStep.collect { step ->
+            if (step.to == KeyguardState.LOCKSCREEN) openAfterWaking()
         }
     }
 

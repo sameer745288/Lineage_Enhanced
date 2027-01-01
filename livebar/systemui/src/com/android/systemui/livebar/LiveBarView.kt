@@ -182,7 +182,8 @@ class LiveBarView(
         LaunchedEffect(isOnLockScreen) { controller.onLockScreenShown(isOnLockScreen) }
         Box(Modifier.fillMaxSize()) {
             if (isOnLockScreen) LockScreenBar(bottom) { lockScreenAlpha }
-            if (isOnAod) AodBar(bottom) { aodAlpha }
+            // One pill takes over from the other, which may already be on its way to the side.
+            if (isOnAod) AodBar(bottom) { aodAlpha * (1f - lockScreenAlpha) }
         }
     }
 
