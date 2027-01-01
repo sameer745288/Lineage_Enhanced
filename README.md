@@ -4,8 +4,9 @@ Additions to LineageOS 24 (Android 17) that stay out of the LineageOS repositori
 It has redesigned **About phone** and **System updates** pages, optional **Google apps**
 (BiTGApps Core), the **Pixel lock screen clocks**, a lock screen **Live Bar**, a
 **volume slider** in Quick Settings, more
-**home screen options** and a **boot animation**. This is an unofficial project and not a LineageOS release. The page shows the
-version and release type that the build itself reports.
+**home screen options**, a **boot animation** and its own **recovery screens**. This is an unofficial
+project and not a LineageOS release. The pages show the version and release type that the build
+itself reports.
 
 ## Screenshots
 
@@ -115,7 +116,8 @@ Download the [latest release](https://github.com/sameer745288/Lineage_Enhanced/r
 ## Turn it off or remove it
 
 - **Off:** set `LINEAGE_ENHANCED_ABOUT`, `LINEAGE_ENHANCED_GAPPS`, `LINEAGE_ENHANCED_CLOCKS`,
-  `LINEAGE_ENHANCED_LAUNCHER`, `LINEAGE_ENHANCED_LIVEBAR`, `LINEAGE_ENHANCED_VOLUME` or `LINEAGE_ENHANCED_BOOTANIMATION` to `false` before the line above.
+  `LINEAGE_ENHANCED_LAUNCHER`, `LINEAGE_ENHANCED_LIVEBAR`, `LINEAGE_ENHANCED_VOLUME`,
+  `LINEAGE_ENHANCED_BOOTANIMATION` or `LINEAGE_ENHANCED_RECOVERY` to `false` before the line above.
 - **Removed:** run `tools/enhanced.py patch revert`, then delete that line and the manifest entry.
 
 Without the About phone feature, the build has the stock Settings app again. Run `m installclean` before the next build, so the output
@@ -147,6 +149,7 @@ does not keep the old apps.
 | `volume/` | Volume slider in Quick Settings, its settings page and the overlay that turns it on |
 | `updater/` | System updates page, see below |
 | `bootanimation/` | Boot animation, see below |
+| `recovery/` | Recovery, fastbootd and sideload screens, see below |
 | `settings/` | App manifest and the replaced Settings resources |
 | `tools/enhanced.py`, `compat/` | Compatibility check and its baseline |
 | `patches/` | Small fixes for other repositories, see below |
@@ -326,6 +329,23 @@ next build:
 rm -r out/soong/.intermediates/vendor/lineage/bootanimation
 ```
 
+## Recovery
+
+`recovery/` has the screens of recovery, fastbootd and the ADB sideload, in the same look and with
+fixed colors. They are a library for the `TARGET_RECOVERY_UI_LIB` setting of recovery, so nothing in
+`bootable/recovery` changes. Installing, erasing, checking signatures and every menu entry are the
+stock code.
+
+- The volume keys move and the power key selects, as always. The keys at the bottom of the screen do
+  the same, and a tap on a row selects it.
+- The sideload shows its log while it runs, and the result stays on the main page.
+- While an update is installed or data is erased, the moon shows how far it is.
+- The menus are in English. In other languages, the messages during an installation are the
+  translated pictures of Android.
+- Recovery has no fonts for this and cannot read vectors, so the library draws both itself. The
+  letters come from `letters.txt`, which `artwork/generate.py` writes.
+- If the display has a format the library does not know, the LineageOS screens come back.
+
 ## After a LineageOS update
 
 ```sh
@@ -356,4 +376,5 @@ apply again.
 
 ## Licenses
 
-Apache 2.0, see `LICENSE`. Icons are from Lucide, see `NOTICE`.
+Apache 2.0, see `LICENSE`. Icons are from Lucide and the letters of recovery from Roboto Flex and
+Droid Sans Mono, see `NOTICE`.

@@ -54,3 +54,11 @@ LINEAGE_ENHANCED_BOOTANIMATION ?= true
 ifeq ($(LINEAGE_ENHANCED_BOOTANIMATION),true)
 TARGET_BOOTANIMATION := vendor/Lineage_Enhanced/bootanimation/bootanimation.zip
 endif
+
+# Recovery, fastbootd and sideload screens. Set to false before the inclusion to keep the LineageOS
+# ones.
+LINEAGE_ENHANCED_RECOVERY ?= true
+
+ifeq ($(LINEAGE_ENHANCED_RECOVERY),true)
+TARGET_RECOVERY_UI_LIB := librecovery_ui_lineage_enhanced
+endif

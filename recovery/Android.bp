@@ -1,0 +1,54 @@
+//
+// SPDX-FileCopyrightText: 2027 sameer745288
+// SPDX-License-Identifier: Apache-2.0
+//
+
+package {
+    default_applicable_licenses: ["Lineage_Enhanced_license"],
+}
+
+// Recovery has no fonts and cannot read vectors, so the library brings its letters and pictures.
+genrule {
+    name: "librecovery_ui_lineage_enhanced_artwork",
+    srcs: [
+        "letters.txt",
+        "name.txt",
+        ":lineage-enhanced-jupiter",
+    ],
+    out: ["recovery_artwork.h"],
+    cmd: "(echo '#pragma once' && " +
+        "echo 'namespace lineage_enhanced {' && " +
+        "echo -n 'inline constexpr char kLetters[] = R\"~(' && cat $(location letters.txt) && " +
+        "echo ')~\";' && " +
+        "echo -n 'inline constexpr char kPlanet[] = R\"~(' && " +
+        "cat $(location :lineage-enhanced-jupiter) && echo ')~\";' && " +
+        "echo -n 'inline constexpr char kName[] = R\"~(' && cat $(location name.txt) && " +
+        "echo ')~\";' && " +
+        "echo '}') > $(out)",
+}
+
+// The screens of recovery, fastbootd and the sideload. See TARGET_RECOVERY_UI_LIB in
+// bootable/recovery/Android.bp.
+cc_library_static {
+    name: "librecovery_ui_lineage_enhanced",
+    recovery: true,
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+    srcs: [
+        "canvas.cpp",
+        "pages.cpp",
+        "planet.cpp",
+        "recovery_ui.cpp",
+        "session.cpp",
+    ],
+    generated_headers: ["librecovery_ui_lineage_enhanced_artwork"],
+    shared_libs: [
+        "libbase",
+        "librecovery_ui",
+    ],
+    // Only for the header. librecovery_ui has the code.
+    static_libs: ["libminui"],
+}

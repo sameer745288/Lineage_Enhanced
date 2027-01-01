@@ -14,6 +14,7 @@ license {
         "SPDX-license-identifier-Apache-2.0",
         "SPDX-license-identifier-ISC",
         "SPDX-license-identifier-MIT",
+        "SPDX-license-identifier-OFL-1.1",
     ],
     license_text: [
         "LICENSE",
@@ -30,6 +31,12 @@ android_library {
     static_libs: ["androidx.core_core"],
     platform_apis: true,
     use_resource_processor: true,
+}
+
+// The same Jupiter for recovery, which has no resources.
+filegroup {
+    name: "lineage-enhanced-jupiter",
+    srcs: ["artwork/res/raw/lineage_enhanced_jupiter.txt"],
 }
 
 // About phone code and its own resources, built against the unmodified Settings-core.
