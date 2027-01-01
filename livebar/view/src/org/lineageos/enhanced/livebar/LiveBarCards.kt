@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -52,6 +53,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -63,8 +65,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -73,6 +78,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedback
@@ -114,6 +120,7 @@ internal fun Pill(
     ownSurface: Boolean = true,
     hideArtwork: Boolean = false,
     boltScale: () -> Float = { 1f },
+    awake: () -> Float = { 1f },
 ) {
     val surface =
         if (ownSurface) Modifier.clip(CircleShape).background(surfaceColor(card))
@@ -154,7 +161,7 @@ internal fun Pill(
                     Spacer(Modifier.width(10.dp))
                     BigAndSmall(stringResource(R.string.livebar_percent, card.level), card.status(), true)
                 }
-                is NotificationsCard -> NotificationsPill(card, state?.showsNotifications == true)
+                is NotificationsCard -> NotificationsPill(card, state?.showsNotifications == true, awake)
                 is ControlCard -> ControlPill(card)
             }
         }
@@ -172,37 +179,109 @@ internal fun CardContent(card: LiveBarCard, content: @Composable () -> Unit) {
     )
 }
 
+/** The pill of the always-on display, in white on black. */
 @Composable
-private fun RowScope.NotificationsPill(card: NotificationsCard, open: Boolean) {
-    val icons = card.icons.take(3)
-    Box(Modifier.width(32.dp + 16.dp * (icons.size - 1).coerceAtLeast(0))) {
+internal fun AodPill(card: NotificationsCard) {
+    CardContent(card) {
+        Row(
+            Modifier.size(LiveBarDefaults.PillWidth, LiveBarDefaults.PillHeight)
+                .padding(horizontal = PillInset),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            NotificationsPill(card, open = false, awake = { 0f }, isStill = true)
+        }
+    }
+}
+
+/**
+ * While the phone wakes up, [awake] goes from 0 to 1: symbols side by side move together and get
+ * their circles. Nothing in it moves by itself if it [isStill].
+ */
+@Composable
+private fun RowScope.NotificationsPill(
+    card: NotificationsCard,
+    open: Boolean,
+    awake: () -> Float,
+    isStill: Boolean = false,
+) {
+    val colors = LocalCardColors.current
+    val count = card.icons.take(3).size
+    Box(Modifier.width(32.dp + 16.dp * (count - 1).coerceAtLeast(0))) {
         // The newest one lies on top.
-        for (index in icons.indices.reversed()) {
-            Box(
-                Modifier.offset(x = 16.dp * index)
-                    .size(32.dp)
-                    .background(LocalCardColors.current.surface, CircleShape)
-                    .padding(1.5.dp)
-            ) {
-                NotificationIcon(card, index, 29.dp)
-            }
+        for (index in (0 until count).reversed()) {
+            WakingIcon(
+                card,
+                index,
+                awake,
+                Modifier.offset(x = 16.dp * index).size(32.dp).graphicsLayer {
+                    translationX = (3.dp + 10.dp * index).toPx() * (1f - awake())
+                },
+            )
         }
     }
     Spacer(Modifier.width(10.dp))
-    Column(Modifier.weight(1f)) {
-        Line(
+    Column(
+        Modifier.weight(1f).graphicsLayer {
+            translationX = (10.dp * count - 12.dp).toPx() * (1f - awake())
+        }
+    ) {
+        WakingLine(
             pluralStringResource(R.plurals.livebar_notifications, card.count, card.count),
             type.titleSmallEmphasized,
-        )
-        Line(card.appNames.joinToString(), type.labelSmall, color = LocalCardColors.current.softText)
+            isStill,
+        ) {
+            lerp(Color.White, colors.text, awake())
+        }
+        WakingLine(card.appNames.joinToString(), type.labelSmall, isStill) {
+            lerp(Color.White, colors.softText, awake())
+        }
     }
     val turn by animateFloatAsState(if (open) 180f else 0f, label = "arrow")
     Icon(
         painterResource(R.drawable.livebar_expand),
         contentDescription = null,
         tint = LocalCardColors.current.softText,
-        modifier = Modifier.padding(start = 4.dp, end = 6.dp).size(22.dp).graphicsLayer { rotationZ = turn },
+        modifier = Modifier.padding(start = 4.dp, end = 6.dp).size(22.dp).graphicsLayer {
+            rotationZ = turn
+            alpha = awake()
+        },
     )
+}
+
+@Composable
+private fun WakingLine(text: String, style: TextStyle, isStill: Boolean, color: () -> Color) {
+    BasicText(
+        text,
+        if (isStill) Modifier else Modifier.basicMarquee(),
+        style.copy(fontFeatureSettings = "tnum"),
+        overflow = if (isStill) TextOverflow.Ellipsis else TextOverflow.Clip,
+        maxLines = 1,
+        color = color,
+    )
+}
+
+/** The symbol of a notification. Its circle or the icon of its app grows over it. */
+@Composable
+private fun WakingIcon(card: NotificationsCard, index: Int, awake: () -> Float, modifier: Modifier) {
+    val colors = LocalCardColors.current
+    Box(modifier, contentAlignment = Alignment.Center) {
+        card.icons.getOrNull(index)?.let {
+            // Not behind the whole circle, whose edge would get a white line.
+            val isCovered by remember(awake) { derivedStateOf { awake() > 0.9f } }
+            if (!isCovered) DrawableIcon(it, Color.White, Modifier.size(18.dp))
+        }
+        Box(
+            Modifier.fillMaxSize()
+                .graphicsLayer {
+                    clip = true
+                    shape = GrowingCircle(awake())
+                }
+                .background(colors.surface, CircleShape)
+                .padding(1.5.dp)
+        ) {
+            NotificationIcon(card, index, 29.dp)
+        }
+    }
 }
 
 @Composable
@@ -715,6 +794,17 @@ private fun Modifier.fadedEdges() =
             )
         }
         .padding(horizontal = 4.dp)
+
+/** A circle around the middle, [part] of the size. */
+private class GrowingCircle(private val part: Float) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density) =
+        Outline.Rounded(
+            RoundRect(
+                Rect(size.center, size.minDimension / 2 * part),
+                CornerRadius(size.minDimension / 2 * part),
+            )
+        )
+}
 
 /** Cuts off everything but the lowest [height] pixels. */
 internal class BottomEdge(private val height: Float) : Shape {

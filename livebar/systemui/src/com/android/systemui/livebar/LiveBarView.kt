@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.theme.LocalAndroidColorScheme
@@ -50,6 +52,9 @@ import org.lineageos.enhanced.livebar.LiveBar
 import org.lineageos.enhanced.livebar.LiveBarDefaults
 import org.lineageos.enhanced.livebar.LiveBarGlass
 import org.lineageos.enhanced.livebar.LiveBarState
+import org.lineageos.enhanced.livebar.LiveBarWaking
+import org.lineageos.enhanced.livebar.NotificationsCard
+import org.lineageos.enhanced.livebar.rememberLiveBarWaking
 
 /** Covers the lock screen, but only the bar in it is visible and takes touches. */
 @SuppressLint("ViewConstructor")
@@ -173,22 +178,29 @@ class LiveBarView(
     // Not "Content": ComposeView has a function with that name, which would be called instead.
     @Composable
     private fun Bars() {
-        val lockScreenAlpha by viewModel.lockScreenAlpha.collectAsStateWithLifecycle(0f)
-        val aodAlpha by viewModel.aodAlpha.collectAsStateWithLifecycle(0f)
-        val isOnLockScreen by remember { derivedStateOf { lockScreenAlpha > 0f } }
-        val isOnAod by remember { derivedStateOf { aodAlpha > 0f } }
+        val lockScreenAlpha = viewModel.lockScreenAlpha.collectAsStateWithLifecycle(0f)
+        val isOnLockScreen by remember { derivedStateOf { lockScreenAlpha.value > 0f } }
+        val aodCard by controller.aodCard.collectAsStateWithLifecycle()
+        val movement by viewModel.burnInMovement.collectAsStateWithLifecycle(BurnInModel())
+        val waking =
+            rememberLiveBarWaking(
+                aod = viewModel.aodAlpha.collectAsStateWithLifecycle(0f),
+                lockScreen = viewModel.lockScreenPart.collectAsStateWithLifecycle(0f),
+                shortcuts = lockScreenAlpha,
+                hasPill = aodCard != null,
+                isWaking = viewModel.isWaking.collectAsStateWithLifecycle(true).value,
+            )
         val bottom = with(LocalDensity.current) { barBottom.toDp() }
 
         LaunchedEffect(isOnLockScreen) { controller.onLockScreenShown(isOnLockScreen) }
         Box(Modifier.fillMaxSize()) {
-            if (isOnLockScreen) LockScreenBar(bottom) { lockScreenAlpha }
-            // One pill takes over from the other, which may already be on its way to the side.
-            if (isOnAod) AodBar(bottom) { aodAlpha * (1f - lockScreenAlpha) }
+            if (waking.showsLiveBar) LockScreenBar(bottom, waking) { movement }
+            if (waking.showsAodLiveBar) AodBar(bottom, aodCard, waking) { movement }
         }
     }
 
     @Composable
-    private fun LockScreenBar(bottom: Dp, alpha: () -> Float) {
+    private fun LockScreenBar(bottom: Dp, waking: LiveBarWaking, movement: () -> BurnInModel) {
         val cards by controller.cards.collectAsStateWithLifecycle()
         val blurs by viewModel.blurs.collectAsStateWithLifecycle(false)
         val bar = controller.bar
@@ -204,7 +216,7 @@ class LiveBarView(
             )
         val textColor = remember(isOpen) { Color(LiveBarBackdrop.textColor(context)) }
         LaunchedEffect(blurs) {
-            snapshotFlow { opening.value * alpha() }.collect { backdrop.show(it, blurs) }
+            snapshotFlow { opening.value * waking.alpha() * waking.awake() }.collect { backdrop.show(it, blurs) }
         }
         val colors = LocalAndroidColorScheme.current
         DisposableEffect(blurs) {
@@ -221,9 +233,9 @@ class LiveBarView(
         }
         Box(
             Modifier.fillMaxSize().graphicsLayer {
-                this.alpha = alpha()
-                barBlur.fade(alpha())
-                clearAllBlur.fade(alpha() * clearAllAlpha)
+                alpha = waking.alpha()
+                barBlur.fade(alpha * waking.awake())
+                clearAllBlur.fade(alpha * waking.awake() * clearAllAlpha)
             }
         ) {
             if (bar.mode != LiveBarState.Mode.Pill) {
@@ -245,7 +257,14 @@ class LiveBarView(
                     wallpaperText = textColor,
                     onRemove = controller::onRemove,
                     onSettings = controller::openSettings,
-                    modifier = Modifier.align(Alignment.BottomCenter),
+                    modifier =
+                        Modifier.align(Alignment.BottomCenter).offset {
+                            val asleep = 1f - waking.awake()
+                            IntOffset(
+                                (movement().translationX * asleep).roundToInt(),
+                                (movement().translationY * asleep).roundToInt(),
+                            )
+                        },
                     maxExpandedHeight = minOf(LiveBarDefaults.ExpandedMaxHeight, bottom - ClockHeight),
                     onSurfaceMoved = { bounds, radius ->
                         barBlur.move(bounds, radius.value * resources.displayMetrics.density)
@@ -255,15 +274,20 @@ class LiveBarView(
                         clearAllBlur.move(bounds, bounds.height / 2)
                     },
                     torch = { LiveBarTorch(it, viewModel.sliderHaptics) },
+                    awake = waking::awake,
+                    alert = waking.alert,
                 )
             }
         }
     }
 
     @Composable
-    private fun AodBar(bottom: Dp, alpha: () -> Float) {
-        val card by controller.aodCard.collectAsStateWithLifecycle()
-        val movement by viewModel.burnInMovement.collectAsStateWithLifecycle(BurnInModel())
+    private fun AodBar(
+        bottom: Dp,
+        card: NotificationsCard?,
+        waking: LiveBarWaking,
+        movement: () -> BurnInModel,
+    ) {
         val alerts by controller.aodAlerts.collectAsStateWithLifecycle()
         if (bottom <= 0.dp) return
         Box(Modifier.fillMaxWidth().height(bottom)) {
@@ -273,9 +297,9 @@ class LiveBarView(
                 controller,
                 Modifier.align(Alignment.BottomCenter)
                     .graphicsLayer {
-                        this.alpha = alpha()
-                        translationX = movement.translationX.toFloat()
-                        translationY = movement.translationY.toFloat()
+                        alpha = waking.aodAlpha()
+                        translationX = movement().translationX.toFloat()
+                        translationY = movement().translationY.toFloat()
                     },
                 onMoved = { bounds ->
                     aodPill.set(
@@ -285,6 +309,7 @@ class LiveBarView(
                         bounds.bottom.roundToInt(),
                     )
                 },
+                onAlertMoved = { waking.shownAlert = it },
             )
         }
     }

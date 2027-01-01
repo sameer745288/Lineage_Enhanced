@@ -210,6 +210,7 @@ constructor(
     var isOnAodPill: (Float, Float) -> Boolean = { _, _ -> false }
 
     private var opensAfterWaking = false
+    private var isOpenedByWaking = false
     private var isLockScreenShown = false
     private var clearing: Job? = null
     private val notificationList = MutableStateFlow<ViewGroup?>(null)
@@ -339,16 +340,24 @@ constructor(
     private fun openAfterWaking() {
         if (!opensAfterWaking) return
         opensAfterWaking = false
-        if (cards.value.any { it.key == NotificationsCard.KEY }) bar.open(NotificationsCard.KEY)
+        if (cards.value.none { it.key == NotificationsCard.KEY }) return
+        isOpenedByWaking = true
+        bar.open(NotificationsCard.KEY)
     }
 
     /**
      * Opens as soon as the phone wakes up. The list then grows out of the pill of the always-on
-     * display while the clock moves and the wallpaper lights up, not after that.
+     * display while the clock moves and the wallpaper lights up, not after that. It goes back into it
+     * when the phone goes to sleep.
      */
     private suspend fun followWaking() {
         transitionInteractor.startedKeyguardTransitionStep.collect { step ->
-            if (step.to == KeyguardState.LOCKSCREEN) openAfterWaking()
+            when (step.to) {
+                KeyguardState.LOCKSCREEN -> openAfterWaking()
+                KeyguardState.AOD,
+                KeyguardState.DOZING -> bar.collapse()
+                else -> {}
+            }
         }
     }
 
@@ -512,8 +521,13 @@ constructor(
                             .alpha(1f)
                             .scaleX(1f)
                             .scaleY(1f)
-                            .setInterpolator(Interpolators.EMPHASIZED_DECELERATE)
-                            .setDuration(OPEN_MS)
+                            .setInterpolator(
+                                // As the pill changes its look on the way.
+                                if (isOpenedByWaking) Interpolators.STANDARD
+                                else Interpolators.EMPHASIZED_DECELERATE
+                            )
+                            .setDuration(if (isOpenedByWaking) WAKE_MS else OPEN_MS)
+                        isOpenedByWaking = false
                     }
                     LiveBarList.State.Hidden -> {
                         if (before == LiveBarList.State.Open) {
@@ -595,6 +609,7 @@ constructor(
         const val LOCK_ICON_DP = 72f
 
         const val OPEN_MS = 400L
+        const val WAKE_MS = 500L
         const val CLOSE_MS = 200L
 
         /** Until the bar has turned to the next card. */

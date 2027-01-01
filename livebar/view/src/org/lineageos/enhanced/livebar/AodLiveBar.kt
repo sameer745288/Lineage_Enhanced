@@ -57,7 +57,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.semantics
@@ -83,6 +82,9 @@ data class AodAlert(
     val text: String,
     val clearable: Boolean,
 )
+
+/** How high the card of an [alert] is, and how far it is [open]. */
+@Immutable data class AodAlertPlace(val alert: AodAlert, val height: Dp, val open: Float)
 
 /** What a touch does. The touchscreen only works while a notification lights up the display. */
 interface AodLiveBarActions {
@@ -118,6 +120,7 @@ fun AodLiveBar(
     actions: AodLiveBarActions,
     modifier: Modifier = Modifier,
     onMoved: (Rect) -> Unit = {},
+    onAlertMoved: (AodAlertPlace?) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
@@ -164,7 +167,9 @@ fun AodLiveBar(
         opening.animateTo(if (first != null) 1f else 0f, motion)
     }
 
-    if (card == null && first == null && opening.value <= 0f) return
+    val isAlertShown by remember { derivedStateOf { opening.value > 0f } }
+    LaunchedEffect(isAlertShown) { if (!isAlertShown) onAlertMoved(null) }
+    if (card == null && first == null && !isAlertShown) return
     DisposableEffect(Unit) { onDispose { onMoved(Rect.Zero) } }
 
     // Only the card on top can be touched, and not while it goes away.
@@ -328,7 +333,7 @@ fun AodLiveBar(
         Layout(
             content = {
                 Box(Modifier.graphicsLayer { alpha = (1f - open * 3f).coerceIn(0f, 1f) }) {
-                    if (card != null && open < 0.5f) PillContent(card)
+                    if (card != null && open < 0.5f) AodPill(card)
                 }
                 Box(Modifier.graphicsLayer { alpha = ((open - 0.4f) / 0.6f).coerceIn(0f, 1f) }) {
                     if (shown != null && open > 0f) {
@@ -375,7 +380,9 @@ fun AodLiveBar(
             val pillPlaceable =
                 pill.measure(Constraints.fixed(pillWidth.roundToPx(), pillHeight))
             val width = lerp(pillPlaceable.width, openWidth, open)
-            val height = lerp(pillHeight, maxOf(alertPlaceable.height, pillHeight), open)
+            val openHeight = maxOf(alertPlaceable.height, pillHeight)
+            val height = lerp(pillHeight, openHeight, open)
+            if (shown != null && open > 0f) onAlertMoved(AodAlertPlace(shown, openHeight.toDp(), open))
             layout(width, height) {
                 pillPlaceable.place(
                     (width - pillPlaceable.width) / 2,
@@ -444,35 +451,7 @@ private fun NextCard(alert: AodAlert, width: Dp, fallen: () -> Float, shown: () 
 }
 
 @Composable
-private fun PillContent(card: NotificationsCard) {
-    Row(
-        Modifier.size(LiveBarDefaults.PillWidth, LiveBarDefaults.PillHeight)
-            .padding(horizontal = 18.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        card.icons.take(3).forEach { DrawableIcon(it, Color.White, Modifier.size(18.dp)) }
-        Column(Modifier.weight(1f).padding(start = 4.dp)) {
-            Text(
-                pluralStringResource(R.plurals.livebar_notifications, card.count, card.count),
-                color = Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Text(
-                card.appNames.joinToString(),
-                color = Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.labelSmall,
-            )
-        }
-    }
-}
-
-@Composable
-private fun AlertContent(alert: AodAlert, modifier: Modifier = Modifier) {
+internal fun AlertContent(alert: AodAlert, modifier: Modifier = Modifier) {
     Row(
         modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
