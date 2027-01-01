@@ -700,6 +700,14 @@ private fun Island(
                 }
             }
             if (showsCard) {
+                if (card is MusicCard) {
+                    ArtworkReflection(
+                        card.artwork,
+                        Modifier.matchParentSize().graphicsLayer {
+                            alpha = ((open() - 0.3f) / 0.7f).coerceIn(0f, 1f)
+                        },
+                    )
+                }
                 Box(
                     Modifier.align(Alignment.TopCenter)
                         .requiredWidth(cardWidth)
