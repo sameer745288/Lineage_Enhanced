@@ -15,7 +15,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/about_hero_shape"
-        android:clipToOutline="true">
+        android:clipToOutline="true"
+        android:foreground="?android:attr/selectableItemBackground">
 
         <org.lineageos.enhanced.about.HeroArtworkView
             android:layout_width="match_parent"
@@ -24,46 +25,71 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
+            android:layout_height="match_parent"
             android:gravity="start"
             android:orientation="vertical"
-            android:paddingStart="22dp"
-            android:paddingTop="20dp"
-            android:paddingEnd="22dp"
-            android:paddingBottom="14dp">
+            android:paddingVertical="21dp"
+            android:paddingStart="21dp">
 
-            <TextView
-                android:id="@+id/about_hero_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.SettingsLib.HeadlineLarge.Emphasized"
-                android:textFontWeight="700"
-                android:textColor="@color/lineage_card_text" />
-
-            <!-- Large text wraps here before it reaches the planet and its moon. -->
+            <!-- The name keeps its share of the card on every screen. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:weightSum="100">
+
+                <ImageView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="63"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@string/about_rom_name"
+                    android:src="@drawable/lineage_enhanced_name"
+                    android:tint="@color/lineage_card_text" />
+            </LinearLayout>
+
+            <!-- Large text wraps here before it reaches the planet. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
                 android:weightSum="100">
 
                 <TextView
                     android:id="@+id/about_hero_version"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="65"
-                    android:textAppearance="@style/TextAppearance.SettingsLib.BodyMedium"
-                    android:textColor="@color/lineage_card_text" />
+                    android:layout_weight="60"
+                    android:textAppearance="@style/AboutTileValue"
+                    android:textColor="@color/lineage_card_text"
+                    android:textFontWeight="650" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/about_hero_build"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="@style/AboutTileLabel"
+                android:textColor="@color/lineage_card_text" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:minHeight="12dp" />
 
             <TextView
                 android:id="@+id/about_hero_chip"
                 style="@style/AboutChip"
-                android:layout_marginTop="10dp"
                 android:background="@drawable/about_hero_chip"
-                android:drawableTint="@color/lineage_card_chip_text"
-                android:textColor="@color/lineage_card_chip_text" />
+                android:drawablePadding="8dp"
+                android:drawableTint="@color/lineage_card_base"
+                android:minHeight="44dp"
+                android:paddingStart="20dp"
+                android:paddingEnd="16dp"
+                android:textColor="@color/lineage_card_base"
+                android:textFontWeight="600"
+                android:textSize="15sp" />
         </LinearLayout>
     </FrameLayout>
 </FrameLayout>

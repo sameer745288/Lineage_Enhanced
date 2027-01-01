@@ -5,6 +5,8 @@
 -->
 <resources>
     <dimen name="about_card_radius">28dp</dimen>
-    <dimen name="about_tile_radius">24dp</dimen>
+    <dimen name="about_group_radius">24dp</dimen>
+    <dimen name="about_tile_radius">6dp</dimen>
     <dimen name="about_gap">4dp</dimen>
+    <dimen name="about_group_gap">12dp</dimen>
 </resources>

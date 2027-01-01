@@ -4,20 +4,20 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
+    <style name="AboutTileLabel" parent="@style/TextAppearance.SettingsLib.BodySmall">
+        <item name="android:textColor">@color/about_icon</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+    <style name="AboutTileNote" parent="@style/TextAppearance.SettingsLib.BodySmall">
+        <item name="android:textColor">@color/about_tile_label</item>
+        <item name="android:textSize">13sp</item>
+    </style>
     <style name="AboutTileValue" parent="@style/TextAppearance.SettingsLib.TitleMedium.Emphasized">
         <item name="android:textColor">@color/about_tile_text</item>
         <item name="android:textFontWeight">600</item>
-    </style>
-    <style name="AboutTileLabel" parent="@style/TextAppearance.SettingsLib.BodySmall">
-        <item name="android:textColor">@color/about_tile_label</item>
-    </style>
-    <style name="AboutTileIcon">
-        <item name="android:layout_width">40dp</item>
-        <item name="android:layout_height">40dp</item>
-        <item name="android:layout_marginEnd">10dp</item>
-        <item name="android:background">@drawable/about_icon_background</item>
-        <item name="android:importantForAccessibility">no</item>
-        <item name="android:padding">9dp</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:letterSpacing">-0.015</item>
     </style>
     <style name="AboutChip">
         <item name="android:layout_width">wrap_content</item>

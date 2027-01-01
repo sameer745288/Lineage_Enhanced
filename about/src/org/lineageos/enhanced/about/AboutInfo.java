@@ -5,6 +5,10 @@
 
 package org.lineageos.enhanced.about;
 
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.StringJoiner;
 
 /** Text and number rules of the About phone page. No Android types, so it runs in host tests. */
@@ -43,10 +47,17 @@ final class AboutInfo {
         return Math.min(1f, Math.max(0f, (float) ((double) usedBytes / totalBytes)));
     }
 
-    /** Filled meter segments. Only a really empty or full device shows an empty or full meter. */
-    static int filledSegments(float fraction, int segments) {
-        if (fraction <= 0f) return 0;
-        if (fraction >= 1f) return segments;
-        return Math.min(segments - 1, Math.max(1, Math.round(fraction * segments)));
+    /**
+     * Month of a security patch such as "2026-10-05", or the text itself when it is not a date.
+     *
+     * @param pattern how the locale writes a month with its year
+     */
+    static String patchMonth(String patch, String pattern, Locale locale) {
+        if (patch == null) return "";
+        try {
+            return LocalDate.parse(patch).format(DateTimeFormatter.ofPattern(pattern, locale));
+        } catch (DateTimeException | IllegalArgumentException e) {
+            return patch;
+        }
     }
 }

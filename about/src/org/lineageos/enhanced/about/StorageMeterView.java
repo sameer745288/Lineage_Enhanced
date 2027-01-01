@@ -13,44 +13,40 @@ import android.util.AttributeSet;
 import android.view.View;
 import android.view.animation.PathInterpolator;
 
-/** Segmented share of the storage in use. The text next to it says the same to screen readers. */
+/** Two rounded bars: the used and the free share of the storage. */
 public class StorageMeterView extends View {
 
-    private static final int SEGMENTS = 20;
+    private static final int TRACK_ALPHA = 71;
 
     private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float mGap;
-    private final float mRadius;
     private final int mUsedColor;
     private final int mTrackColor;
-    private float mFilled;
-    private int mTarget;
+    private float mShown;
+    private float mTarget;
     private ValueAnimator mAnimator;
 
     public StorageMeterView(Context context, AttributeSet attrs) {
         super(context, attrs);
-        float density = getResources().getDisplayMetrics().density;
-        mGap = 3 * density;
-        mRadius = 3 * density;
+        mGap = 4 * getResources().getDisplayMetrics().density;
         mUsedColor = context.getColor(R.color.about_icon);
-        mTrackColor = context.getColor(R.color.about_meter_track);
+        mTrackColor = context.getColor(R.color.about_tile_label);
     }
 
     void setFraction(float fraction) {
-        int target = AboutInfo.filledSegments(fraction, SEGMENTS);
-        if (target == mTarget) return;
-        mTarget = target;
+        if (fraction == mTarget) return;
+        mTarget = fraction;
         if (mAnimator != null) mAnimator.cancel();
         if (!ValueAnimator.areAnimatorsEnabled()) {
-            mFilled = target;
+            mShown = fraction;
             invalidate();
             return;
         }
-        mAnimator = ValueAnimator.ofFloat(mFilled, target);
+        mAnimator = ValueAnimator.ofFloat(mShown, fraction);
         mAnimator.setDuration(500);
         mAnimator.setInterpolator(new PathInterpolator(0.2f, 0f, 0f, 1f));
         mAnimator.addUpdateListener(animator -> {
-            mFilled = (float) animator.getAnimatedValue();
+            mShown = (float) animator.getAnimatedValue();
             invalidate();
         });
         mAnimator.start();
@@ -64,18 +60,32 @@ public class StorageMeterView extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        float width = (getWidth() - mGap * (SEGMENTS - 1)) / SEGMENTS;
-        boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
-        for (int i = 0; i < SEGMENTS; i++) {
-            float left = (rtl ? SEGMENTS - 1 - i : i) * (width + mGap);
-            mPaint.setColor(mTrackColor);
-            canvas.drawRoundRect(left, 0, left + width, getHeight(), mRadius, mRadius, mPaint);
-            float share = Math.min(1f, Math.max(0f, mFilled - i));
-            if (share > 0f) {
-                mPaint.setColor(mUsedColor);
-                mPaint.setAlpha(Math.round(share * mPaint.getAlpha()));
-                canvas.drawRoundRect(left, 0, left + width, getHeight(), mRadius, mRadius, mPaint);
+        if (getLayoutDirection() == LAYOUT_DIRECTION_RTL) {
+            canvas.scale(-1, 1, getWidth() / 2f, 0);
+        }
+        float split = getWidth() * mShown;
+        // Each bar needs its two round ends. Without room for them, one bar fills the view.
+        float least = getHeight();
+        if (mShown > 0) split = Math.clamp(split, least, getWidth());
+        float trackStart = split > 0 ? split + mGap : 0;
+        if (getWidth() - trackStart < least) {
+            if (mShown < 1) {
+                trackStart = getWidth() - least;
+                split = trackStart - mGap;
+            } else {
+                trackStart = getWidth();
+                split = getWidth();
             }
         }
+        bar(canvas, 0, split, mUsedColor, 255);
+        bar(canvas, trackStart, getWidth(), mTrackColor, TRACK_ALPHA);
+    }
+
+    private void bar(Canvas canvas, float start, float end, int color, int alpha) {
+        if (end <= start) return;
+        float radius = getHeight() / 2f;
+        mPaint.setColor(color);
+        mPaint.setAlpha(alpha);
+        canvas.drawRoundRect(start, 0, end, getHeight(), radius, radius, mPaint);
     }
 }

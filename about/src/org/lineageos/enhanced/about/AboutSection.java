@@ -18,7 +18,7 @@ enum AboutSection {
             List.of("imei_info", "eid_info", "wifi_ip_address",
                     "saved_accesspoints_wifi_mac_address", "wifi_mac_address", "bt_address",
                     "fcc_equipment_id")),
-    SOFTWARE("software", List.of("enhanced_software_category"),
+    SOFTWARE("software", List.of("enhanced_software_category", "enhanced_more_category"),
             List.of("firmware_version", "lineage_os_version", "build_number", "up_time")),
     LEGAL("legal", List.of("legal_category"),
             List.of("legal_container", "regulatory_info", "safety_info", "manual",

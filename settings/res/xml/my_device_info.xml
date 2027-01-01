@@ -49,7 +49,7 @@
             settings:widgetLayout="@layout/about_chevron"
             android:icon="@drawable/ic_about_owner"
             android:order="1"
-            android:title="@string/about_owner"
+            android:title="@string/about_user"
             settings:searchable="false"
             settings:controller="org.lineageos.enhanced.about.AboutOwnerController" />
 
@@ -65,7 +65,7 @@
         <Preference
             android:key="enhanced_open_sim"
             settings:widgetLayout="@layout/about_chevron"
-            android:icon="@drawable/ic_about_phone"
+            android:icon="@drawable/ic_about_sim"
             android:order="10"
             android:title="@string/about_section_sim"
             android:fragment="org.lineageos.enhanced.about.AboutSectionFragment">
@@ -80,40 +80,11 @@
             android:icon="@drawable/ic_about_identifiers"
             android:order="11"
             android:title="@string/about_section_identifiers"
+            android:summary="@string/about_identifiers_summary"
             android:fragment="org.lineageos.enhanced.about.AboutSectionFragment">
             <extra
                 android:name="about_section"
                 android:value="identifiers" />
-        </Preference>
-
-        <Preference
-            android:key="enhanced_open_legal"
-            settings:widgetLayout="@layout/about_chevron"
-            android:icon="@drawable/ic_about_legal"
-            android:order="12"
-            android:title="@string/about_section_legal"
-            android:fragment="org.lineageos.enhanced.about.AboutSectionFragment">
-            <extra
-                android:name="about_section"
-                android:value="legal" />
-        </Preference>
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:key="enhanced_device_card_category"
-        android:order="-60"
-        settings:layout="@layout/about_plain_category">
-
-        <Preference
-            android:key="enhanced_device_card"
-            settings:widgetLayout="@layout/about_chevron"
-            android:icon="@drawable/ic_about_orbit"
-            android:title="@string/config_about_device_title"
-            android:fragment="org.lineageos.enhanced.about.AboutSectionFragment"
-            settings:controller="org.lineageos.enhanced.about.AboutDeviceController">
-            <extra
-                android:name="about_section"
-                android:value="device" />
         </Preference>
     </PreferenceCategory>
 
@@ -348,6 +319,36 @@
             android:title="@string/system_update_settings_list_item_title"
             settings:searchable="false"
             settings:controller="com.android.settings.system.SystemUpdatePreferenceController" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="enhanced_more_category"
+        settings:layout="@layout/about_plain_category">
+
+        <Preference
+            android:key="enhanced_device_card"
+            settings:widgetLayout="@layout/about_chevron"
+            android:icon="@drawable/ic_about_orbit"
+            android:order="1"
+            android:title="@string/config_about_device_title"
+            android:fragment="org.lineageos.enhanced.about.AboutSectionFragment"
+            settings:controller="org.lineageos.enhanced.about.AboutDeviceController">
+            <extra
+                android:name="about_section"
+                android:value="device" />
+        </Preference>
+
+        <Preference
+            android:key="enhanced_open_legal"
+            settings:widgetLayout="@layout/about_chevron"
+            android:icon="@drawable/ic_about_legal"
+            android:order="2"
+            android:title="@string/about_section_legal"
+            android:fragment="org.lineageos.enhanced.about.AboutSectionFragment">
+            <extra
+                android:name="about_section"
+                android:value="legal" />
+        </Preference>
     </PreferenceCategory>
 
     <PreferenceCategory

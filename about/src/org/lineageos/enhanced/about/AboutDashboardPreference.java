@@ -9,17 +9,13 @@ import android.content.Context;
 import android.text.format.Formatter;
 import android.util.AttributeSet;
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.TextView;
 
-import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceViewHolder;
 
 import com.android.settingslib.widget.GroupSectionDividerMixin;
-
-import java.text.NumberFormat;
 
 /** Hardware tiles. {@link AboutHomeController} supplies the values and the actions. */
 public class AboutDashboardPreference extends Preference implements GroupSectionDividerMixin {
@@ -30,6 +26,8 @@ public class AboutDashboardPreference extends Preference implements GroupSection
         String processor = "";
         String memory = "";
         String androidVersion = "";
+        /** Month of the security patch. */
+        String securityPatch = "";
         /** Zero until the storage service answers. */
         long storageTotal;
         long storageUsed;
@@ -60,62 +58,49 @@ public class AboutDashboardPreference extends Preference implements GroupSection
         State state = mState;
 
         View name = holder.findViewById(R.id.about_tile_name);
-        bindTile(name, R.drawable.ic_about_device, state.deviceName, context.getString(
+        bindTile(name, state.deviceName, context.getString(
                 com.android.settings.R.string.my_device_info_device_name_preference_title),
-                false, state.rename);
+                state.rename);
         if (state.rename != null) {
             AboutLinks.describeClick(name, context.getString(R.string.about_rename));
         }
-        bindTile(holder.findViewById(R.id.about_tile_model), R.drawable.ic_about_model,
-                state.model, context.getString(com.android.settings.R.string.model_info),
-                true, state.openHardware);
-        bindTile(holder.findViewById(R.id.about_tile_processor), R.drawable.ic_about_processor,
-                state.processor, context.getString(R.string.about_processor),
-                false, state.openHardware);
-        bindTile(holder.findViewById(R.id.about_tile_memory), R.drawable.ic_about_memory,
-                state.memory, context.getString(R.string.about_memory),
-                true, state.openHardware);
+        bindTile(holder.findViewById(R.id.about_tile_model), state.model,
+                context.getString(com.android.settings.R.string.model_info), state.openHardware);
+        // On a narrow screen, "Gen 3" moves to the next line as a whole.
+        bindTile(holder.findViewById(R.id.about_tile_processor),
+                state.processor.replaceFirst(" (?=\\S+$)", "\u00a0"),
+                context.getString(R.string.about_processor), state.openHardware);
+        bindTile(holder.findViewById(R.id.about_tile_memory), state.memory,
+                context.getString(R.string.about_memory), state.openHardware);
         bindStorage(holder, state);
 
         setText(holder, R.id.about_android_number, state.androidVersion);
+        setText(holder, R.id.about_android_patch, state.securityPatch.isEmpty() ? ""
+                : context.getString(R.string.about_security_patch, state.securityPatch));
         bindClick(holder.findViewById(R.id.about_android), state.openSoftware);
     }
 
     private void bindStorage(PreferenceViewHolder holder, State state) {
         Context context = getContext();
         boolean known = state.storageTotal > 0;
-        float fraction = AboutInfo.usedFraction(state.storageUsed, state.storageTotal);
         setText(holder, R.id.about_storage_label,
                 context.getString(com.android.settings.R.string.storage_settings));
-        setText(holder, R.id.about_storage_value, !known ? "" : context.getString(
-                R.string.about_storage_value,
+        setText(holder, R.id.about_storage_free, !known ? "" : context.getString(
+                R.string.about_storage_free, Formatter.formatShortFileSize(
+                        context, state.storageTotal - state.storageUsed)));
+        setText(holder, R.id.about_storage_used, !known ? "" : context.getString(
+                R.string.about_storage_used,
                 Formatter.formatShortFileSize(context, state.storageUsed),
                 Formatter.formatShortFileSize(context, state.storageTotal)));
-        setText(holder, R.id.about_storage_used, !known ? "" : context.getString(
-                R.string.about_storage_used, NumberFormat.getPercentInstance().format(fraction)));
-        setText(holder, R.id.about_storage_free, !known ? "" : context.getString(
-                R.string.about_storage_available, Formatter.formatShortFileSize(
-                        context, state.storageTotal - state.storageUsed)));
-        ((StorageMeterView) holder.findViewById(R.id.about_storage_meter)).setFraction(fraction);
+        ((StorageMeterView) holder.findViewById(R.id.about_storage_meter)).setFraction(
+                AboutInfo.usedFraction(state.storageUsed, state.storageTotal));
         bindClick(holder.findViewById(R.id.about_storage), state.openStorage);
     }
 
-    private void bindTile(View tile, @DrawableRes int icon, String value, String label,
-            boolean tonal, @Nullable Runnable action) {
-        ImageView iconView = tile.findViewById(R.id.about_tile_icon);
-        TextView valueView = tile.findViewById(R.id.about_tile_value);
-        TextView labelView = tile.findViewById(R.id.about_tile_label);
-        iconView.setImageResource(icon);
-        valueView.setText(value);
-        labelView.setText(label);
-        if (tonal) {
-            int color = getContext().getColor(R.color.about_tonal_tile_text);
-            tile.setBackgroundResource(R.drawable.about_tonal_tile_background);
-            iconView.setBackground(null);
-            iconView.setColorFilter(color);
-            valueView.setTextColor(color);
-            labelView.setTextColor(color);
-        }
+    private static void bindTile(View tile, String value, String label,
+            @Nullable Runnable action) {
+        ((TextView) tile.findViewById(R.id.about_tile_label)).setText(label);
+        ((TextView) tile.findViewById(R.id.about_tile_value)).setText(value);
         bindClick(tile, action);
     }
 

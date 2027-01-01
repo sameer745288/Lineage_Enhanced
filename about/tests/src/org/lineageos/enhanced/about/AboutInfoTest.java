@@ -19,8 +19,7 @@ public class AboutInfoTest {
 
     @Test
     public void versionSkipsMissingParts() {
-        assertEquals("24.0 · UNOFFICIAL · asteroids",
-                AboutInfo.joinPresent("24.0", "UNOFFICIAL", "asteroids"));
+        assertEquals("24.0 · asteroids", AboutInfo.joinPresent("24.0", "asteroids"));
         assertEquals("24.0 · asteroids", AboutInfo.joinPresent("24.0", "", null, " asteroids"));
         assertEquals("", AboutInfo.joinPresent());
     }
@@ -43,12 +42,12 @@ public class AboutInfoTest {
     }
 
     @Test
-    public void meterShowsAlmostEmptyAndAlmostFull() {
-        assertEquals(0, AboutInfo.filledSegments(0f, 20));
-        assertEquals(1, AboutInfo.filledSegments(0.001f, 20));
-        assertEquals(10, AboutInfo.filledSegments(0.5f, 20));
-        assertEquals(19, AboutInfo.filledSegments(0.999f, 20));
-        assertEquals(20, AboutInfo.filledSegments(1f, 20));
+    public void securityPatchShowsItsMonth() {
+        assertEquals("October 2026",
+                AboutInfo.patchMonth("2026-10-05", "MMMM yyyy", java.util.Locale.US));
+        assertEquals("soon", AboutInfo.patchMonth("soon", "MMMM yyyy", java.util.Locale.US));
+        assertEquals("2026-10-05", AboutInfo.patchMonth("2026-10-05", "b", java.util.Locale.US));
+        assertEquals("", AboutInfo.patchMonth(null, "MMMM yyyy", java.util.Locale.US));
     }
 
     @Test

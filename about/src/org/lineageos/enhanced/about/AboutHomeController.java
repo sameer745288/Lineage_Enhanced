@@ -17,6 +17,7 @@ import android.os.UserManager;
 import android.os.storage.StorageManager;
 import android.provider.Settings;
 import android.text.TextUtils;
+import android.text.format.DateFormat;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
@@ -34,6 +35,8 @@ import com.android.settingslib.deviceinfo.StorageManagerVolumeProvider;
 import com.android.settingslib.metadata.PreferenceSearchIndexablesProvider;
 import com.android.settingslib.utils.ThreadUtils;
 
+import java.util.Locale;
+
 /** Fills the dashboard and keeps the detail categories off the home page. */
 public class AboutHomeController extends BasePreferenceController
         implements LifecycleObserver, OnCreate, OnStart, OnStop {
@@ -47,6 +50,7 @@ public class AboutHomeController extends BasePreferenceController
                 }
             };
     private final AboutDashboardPreference.State mState = new AboutDashboardPreference.State();
+    private PreferenceScreen mScreen;
     private AboutDashboardPreference mDashboard;
     private boolean mHome = true;
 
@@ -88,11 +92,13 @@ public class AboutHomeController extends BasePreferenceController
     @Override
     public void displayPreference(PreferenceScreen screen) {
         super.displayPreference(screen);
+        mScreen = screen;
         mDashboard = screen.findPreference(getPreferenceKey());
         for (AboutSection section : AboutSection.values()) {
             for (String category : section.categories) hide(screen, category);
         }
         hide(screen, "enhanced_hidden_category");
+        if (mHome) hide(screen, "enhanced_credits");
         if (!hasPhone()) hide(screen, "enhanced_open_sim");
         if (!mHome) return;
 
@@ -101,6 +107,9 @@ public class AboutHomeController extends BasePreferenceController
         mState.processor = AboutHardware.processor(mContext);
         mState.memory = AboutHardware.memory(mContext);
         mState.androidVersion = Build.VERSION.RELEASE_OR_PREVIEW_DISPLAY;
+        mState.securityPatch = AboutInfo.patchMonth(Build.VERSION.SECURITY_PATCH,
+                DateFormat.getBestDateTimePattern(Locale.getDefault(), "MMMMyyyy"),
+                Locale.getDefault());
         // The stock preferences stay on the screen, so their own dialogs and rules apply.
         mState.rename = forward(screen, "device_name",
                 com.android.settings.R.bool.config_show_device_name);
@@ -117,6 +126,10 @@ public class AboutHomeController extends BasePreferenceController
     @Override
     public void onStart() {
         if (!mHome) return;
+        // The stock controller has set its intent by now, or removed the row without an updater.
+        Preference updates = mScreen.findPreference("enhanced_system_update");
+        ((AboutHeroPreference) mScreen.findPreference("enhanced_hero")).setOpenUpdates(
+                updates == null || updates.getIntent() == null ? null : updates::performClick);
         mContext.getContentResolver().registerContentObserver(
                 Settings.Global.getUriFor(Settings.Global.DEVICE_NAME), false, mNameObserver);
         mNameObserver.onChange(true);

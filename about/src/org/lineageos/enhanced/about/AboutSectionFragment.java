@@ -83,8 +83,8 @@ public class AboutSectionFragment extends MyDeviceInfoFragment {
 
         AboutSection section = section();
         screen.setTitle(title(screen.getContext(), section));
-        for (String key : List.of("enhanced_hero", "enhanced_dashboard", "enhanced_home_category",
-                "enhanced_device_card_category")) {
+        for (String key : List.of("enhanced_hero", "enhanced_dashboard",
+                "enhanced_home_category")) {
             screen.findPreference(key).setVisible(false);
         }
         for (String key : section.categories) {

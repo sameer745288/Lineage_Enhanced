@@ -41,7 +41,10 @@ android_library {
         "about/res",
         "devices/asteroids/res",
     ],
-    static_libs: ["Settings-core"],
+    static_libs: [
+        "LineageEnhancedArtwork",
+        "Settings-core",
+    ],
     libs: ["telephony-common"],
     platform_apis: true,
     use_resource_processor: true,

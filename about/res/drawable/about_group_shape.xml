@@ -3,7 +3,8 @@
      SPDX-FileCopyrightText: 2026 sameer745288
      SPDX-License-Identifier: Apache-2.0
 -->
+<!-- Rounds the outer corners of the tiles in it -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <corners android:radius="13dp" />
-    <solid android:color="@color/about_icon_container" />
+    <corners android:radius="@dimen/about_group_radius" />
+    <solid android:color="@android:color/transparent" />
 </shape>

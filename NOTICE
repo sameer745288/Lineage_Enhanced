@@ -1,5 +1,6 @@
 Icons in about/res/drawable/ic_about_*.xml are Lucide icons (https://lucide.dev),
-converted to Android vector drawables.
+converted to Android vector drawables, except for ic_about_chevron, ic_about_identifiers,
+ic_about_open, ic_about_owner and ic_about_sim, which belong to this project.
 
 ISC License
 

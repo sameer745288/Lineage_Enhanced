@@ -132,13 +132,13 @@ does not keep the old apps.
   and SIM handling are the stock code.
 - The detail pages are the stock About phone fragment, reduced to some of its categories.
 - Search results and deep links for a row that moved open the page that now has it.
-- `JupiterArtwork` draws the planet on the hero card. Its clouds and dust come from fixed seeds, and
-  all its tones from the system colours in `about/res/values/colors.xml`.
+- The card with the planet opens the system updates. The names of the contributors, the licenses and
+  the page of the device are on the **Android version** page.
 
 | Path | Content |
 | --- | --- |
 | `artwork/` | Jupiter and the name of the ROM, and the script that turns them into files for the apps |
-| `about/` | Code, resources and tests, for any device |
+| `about/` | Code, resources and tests of About phone, for any device |
 | `devices/asteroids/` | Nothing Phone (3a): device app entries and processor name |
 | `gapps/` | BiTGApps Core import, see above |
 | `clocks/` | Pixel clocks import and the SystemUI overlay that allows them |

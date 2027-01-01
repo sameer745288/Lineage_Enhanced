@@ -30,7 +30,7 @@ public class TilePairLayout extends LinearLayout {
             View tile = getChildAt(i);
             LayoutParams params = stacked
                     ? new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-                    : new LayoutParams(0, LayoutParams.MATCH_PARENT, i == 0 ? 1.4f : 1f);
+                    : new LayoutParams(0, LayoutParams.MATCH_PARENT, 1f);
             if (i > 0) {
                 if (stacked) params.topMargin = gap; else params.setMarginStart(gap);
             }

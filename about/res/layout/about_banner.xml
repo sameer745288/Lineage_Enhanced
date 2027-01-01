@@ -13,7 +13,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/about_tonal_tile_background"
+        android:background="@drawable/about_banner_background"
         android:orientation="vertical"
         android:padding="20dp">
 

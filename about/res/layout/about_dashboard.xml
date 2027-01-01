@@ -8,124 +8,99 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingHorizontal="16dp"
-    android:paddingTop="4dp"
-    android:paddingBottom="8dp">
-
-    <org.lineageos.enhanced.about.TilePairLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/about_gap">
-
-        <include
-            android:id="@+id/about_tile_name"
-            layout="@layout/about_tile" />
-
-        <include
-            android:id="@+id/about_tile_model"
-            layout="@layout/about_tile" />
-    </org.lineageos.enhanced.about.TilePairLayout>
+    android:paddingTop="@dimen/about_group_gap"
+    android:paddingBottom="@dimen/about_group_gap">
 
     <LinearLayout
-        android:id="@+id/about_storage"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/about_gap"
-        android:background="@drawable/about_tile_background"
-        android:orientation="vertical"
-        android:paddingHorizontal="14dp"
-        android:paddingVertical="14dp">
+        android:background="@drawable/about_group_shape"
+        android:clipToOutline="true"
+        android:orientation="vertical">
 
-        <LinearLayout
+        <org.lineageos.enhanced.about.TilePairLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <include
+                android:id="@+id/about_tile_name"
+                layout="@layout/about_tile" />
+
+            <include
+                android:id="@+id/about_tile_model"
+                layout="@layout/about_tile" />
+        </org.lineageos.enhanced.about.TilePairLayout>
+
+        <org.lineageos.enhanced.about.TilePairLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:baselineAligned="false"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_marginTop="@dimen/about_gap">
 
-            <ImageView
-                style="@style/AboutTileIcon"
-                android:src="@drawable/ic_about_storage" />
+            <include
+                android:id="@+id/about_tile_processor"
+                layout="@layout/about_tile" />
+
+            <include
+                android:id="@+id/about_tile_memory"
+                layout="@layout/about_tile" />
+        </org.lineageos.enhanced.about.TilePairLayout>
+
+        <LinearLayout
+            android:id="@+id/about_storage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/about_gap"
+            android:background="@drawable/about_tile_background"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="18dp">
+
+            <TextView
+                android:id="@+id/about_storage_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/AboutTileNote" />
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:layout_marginTop="2dp"
+                android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/about_storage_label"
-                    android:layout_width="match_parent"
+                    android:id="@+id/about_storage_free"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:textAlignment="viewStart"
-                    android:textAppearance="@style/AboutTileLabel" />
+                    android:textAppearance="@style/AboutTileValue"
+                    android:textSize="16sp" />
 
                 <TextView
-                    android:id="@+id/about_storage_value"
-                    android:layout_width="match_parent"
+                    android:id="@+id/about_storage_used"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textAlignment="viewStart"
-                    android:textAppearance="@style/AboutTileValue" />
+                    android:layout_marginStart="12dp"
+                    android:textAppearance="@style/AboutTileNote" />
             </LinearLayout>
 
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_about_chevron"
-                android:tint="@color/about_tile_label" />
-        </LinearLayout>
-
-        <org.lineageos.enhanced.about.StorageMeterView
-            android:id="@+id/about_storage_meter"
-            android:layout_width="match_parent"
-            android:layout_height="8dp"
-            android:layout_marginTop="12dp"
-            android:importantForAccessibility="no" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/about_storage_used"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textAlignment="viewStart"
-                android:textAppearance="@style/AboutTileLabel" />
-
-            <TextView
-                android:id="@+id/about_storage_free"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textAlignment="viewEnd"
-                android:textAppearance="@style/AboutTileLabel" />
+            <org.lineageos.enhanced.about.StorageMeterView
+                android:id="@+id/about_storage_meter"
+                android:layout_width="match_parent"
+                android:layout_height="10dp"
+                android:layout_marginTop="12dp"
+                android:importantForAccessibility="no" />
         </LinearLayout>
     </LinearLayout>
-
-    <org.lineageos.enhanced.about.TilePairLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/about_gap">
-
-        <include
-            android:id="@+id/about_tile_processor"
-            layout="@layout/about_tile" />
-
-        <include
-            android:id="@+id/about_tile_memory"
-            layout="@layout/about_tile" />
-    </org.lineageos.enhanced.about.TilePairLayout>
 
     <LinearLayout
         android:id="@+id/about_android"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/about_gap"
-        android:background="@drawable/about_tonal_tile_background"
+        android:layout_marginTop="@dimen/about_group_gap"
+        android:background="@drawable/about_android_background"
         android:baselineAligned="false"
         android:gravity="center_vertical"
         android:minHeight="88dp"
@@ -137,13 +112,16 @@
             android:id="@+id/about_android_number"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="18dp"
+            android:layout_marginEnd="12dp"
             android:includeFontPadding="false"
+            android:letterSpacing="-0.07"
             android:maxLines="1"
-            android:rotation="-6"
+            android:paddingEnd="4dp"
+            android:rotation="-7"
             android:textAppearance="@style/TextAppearance.SettingsLib.DisplayLarge.Emphasized"
+            android:textColor="@color/about_icon"
             android:textFontWeight="700"
-            android:textColor="@color/about_tonal_tile_text" />
+            android:textSize="60sp" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -152,28 +130,27 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/about_android_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/firmware_version"
                 android:textAlignment="viewStart"
-                android:textAppearance="@style/AboutTileValue"
-                android:textColor="@color/about_tonal_tile_text" />
+                android:textAppearance="@style/AboutTileValue" />
 
             <TextView
+                android:id="@+id/about_android_patch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/about_section_software"
+                android:layout_marginTop="2dp"
                 android:textAlignment="viewStart"
-                android:textAppearance="@style/AboutTileLabel"
-                android:textColor="@color/about_tonal_tile_text" />
+                android:textAppearance="@style/AboutTileNote"
+                android:textSize="14sp" />
         </LinearLayout>
 
         <ImageView
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_about_chevron"
-            android:tint="@color/about_tonal_tile_text" />
+            android:tint="@color/about_tile_label" />
     </LinearLayout>
 </LinearLayout>
